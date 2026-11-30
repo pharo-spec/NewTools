@@ -19,7 +19,7 @@ StDependencyCheckerTest >> setUp [
 StDependencyCheckerTest >> testShouldGetDirectDependencies [
 	self
 		assert: (checker dependenciesOf: 'NewTools-DependencyAnalyser-Tests-Data')
-		equals: #(#Kernel #'Kernel-BytecodeEncoders')
+		equals: { #Kernel . StDependencyChecker package name }
 ]
 
 { #category : 'tests' }
