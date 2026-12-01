@@ -529,7 +529,7 @@ CavroisWindowManager >> addExtraWindowPlaceholders: placeholders [
 
 	placeholders do: [ :ph |
 			| validWindows |
-			validWindows := ph windows select: [ :window | window owner notNil ].
+			validWindows := ph windows select: [ :window | window owner isNotNil ].
 			validWindows allButFirst do: [ :window |
 				self currentProfile add: (self placeHolderFromWindow: window) ] ]
 ]
@@ -736,7 +736,7 @@ CavroisWindowManager >> initializeBlocks [
 							| dragProcess |
 							self cellDisplay.
 							dragProcess := [
-								               [ aClient owner notNil ] whileTrue: [
+								               [ aClient owner isNotNil ] whileTrue: [
 										               self handleWindowDrag: aClient at: aClient position.
 										               (Delay forMilliseconds: 2) wait ] ] forkAt: Processor userBackgroundPriority.
 							aClient setProperty: #cavroisDragProcess toValue: dragProcess ] ] ].
@@ -888,7 +888,7 @@ CavroisWindowManager >> updatePlaceholderBounds: placeholders [
 
 	placeholders do: [ :ph |
 			ph windows
-				detect: [ :window | window owner notNil ]
+				detect: [ :window | window owner isNotNil ]
 				ifFound: [ :firstValidWindow |
 						ph
 							extent: firstValidWindow extent;
@@ -925,7 +925,7 @@ CavroisWindowManager >> updateProfile [
 { #category : 'accessing' }
 CavroisWindowManager >> validPlaceholders [
 	^ self currentProfile placeHolders select: [ :placeholder |
-		placeholder windows anySatisfy: [ :window | window owner notNil ] ]
+		placeholder windows anySatisfy: [ :window | window owner isNotNil ] ]
 
 ]
 
@@ -933,5 +933,5 @@ CavroisWindowManager >> validPlaceholders [
 CavroisWindowManager >> windowsFromPlaceholders: placeholders [
 
 	^ placeholders flatCollect: [ :ph |
-		  ph windows select: [ :window | window owner notNil ] ]
+		  ph windows select: [ :window | window owner isNotNil ] ]
 ]

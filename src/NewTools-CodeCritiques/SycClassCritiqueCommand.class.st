@@ -12,7 +12,7 @@ Class {
 { #category : 'testing' }
 SycClassCritiqueCommand >> canBeExecuted [ 
 
-	^ context lastSelectedClass realClass notNil
+	^ context lastSelectedClass realClass isNotNil
 ]
 
 { #category : 'execution' }

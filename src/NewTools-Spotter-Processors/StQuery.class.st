@@ -40,7 +40,7 @@ StQuery >> categoriesSelected [
 { #category : 'testing' }
 StQuery >> hasAnyCategory [
 
-	^ self categoriesSelected notEmpty
+	^ self categoriesSelected isNotEmpty
 ]
 
 { #category : 'testing' }

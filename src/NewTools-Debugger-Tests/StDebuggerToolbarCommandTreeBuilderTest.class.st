@@ -172,7 +172,7 @@ StDebuggerToolbarCommandTreeBuilderTest >> testExecutionControlShortcuts [
 	commandsWithShortcuts := builder executionControlCommandClasses 
 		                         select: [ :class | 
 		                         class defaultShortcut isNotNil ].
-	self assert: commandsWithShortcuts notEmpty.
+	self assert: commandsWithShortcuts isNotEmpty.
 	commandsWithShortcuts do: [ :class | 
 		| command |
 		command := builder buildSpecCommand: class forContext: self.

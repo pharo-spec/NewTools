@@ -165,14 +165,14 @@ StProcessBrowser >> buildProcessToolbarActions [
 			description: 'Terminate selected process.';
 			shortcutKey: $x actionModifier;
 			action: [ self terminateSelectedProcess ];
-			actionEnabled: [ self selectedProcess notNil ] ];
+			actionEnabled: [ self selectedProcess isNotNil ] ];
 		addActionWith: [ :action | action 
 			name: 'Suspend';
 			iconName: #pause; 
 			description: 'Suspend selected process.';
 			shortcutKey: $s actionModifier;
 			action: [ self suspendSelectedProcess ];
-			actionEnabled: [ self selectedProcess notNil ] ];
+			actionEnabled: [ self selectedProcess isNotNil ] ];
 		addActionWith: [ :action | action 
 			name: 'Resume';
 			iconName: #smallForward ; 
@@ -186,21 +186,21 @@ StProcessBrowser >> buildProcessToolbarActions [
 			description: 'Signal this process semaphore.';
 			shortcutKey: $s shift actionModifier;
 			action: [ self signalSelectedProcess ];
-			actionEnabled: [ self selectedProcess notNil ] ];
+			actionEnabled: [ self selectedProcess isNotNil ] ];
 		addActionWith: [ :action | action 
 			name: 'Priority';
 			iconName: #up; 
 			description: 'Change priority of selected process.';
 			shortcutKey: $p actionModifier;
 			action: [ self changePriorityOfSelectedProcess ];
-			actionEnabled: [ self selectedProcess notNil ] ];
+			actionEnabled: [ self selectedProcess isNotNil ] ];
 		addActionWith: [ :action | action 
 			name: 'Debug';
 			iconName: #smallDebug; 
 			description: 'Debug selected process.';
 			shortcutKey: $d actionModifier;
 			action: [ self debugSelectedProcess ];
-			actionEnabled: [ self selectedProcess notNil ] ];
+			actionEnabled: [ self selectedProcess isNotNil ] ];
 		"addActionWith: [ :action | action 
 			name: 'Profile';
 			iconName: #smallProfile; 
@@ -213,7 +213,7 @@ StProcessBrowser >> buildProcessToolbarActions [
 			description: 'Inspect selected process.';
 			shortcutKey: $i actionModifier;
 			action: [ self inspectSelectedProcess ];
-			actionEnabled: [ self selectedProcess notNil ] ];
+			actionEnabled: [ self selectedProcess isNotNil ] ];
 		yourself
 ]
 
@@ -222,7 +222,7 @@ StProcessBrowser >> canResumeSelectedProcess [
 
 	| process |
 	process := self selectedProcess.
-	^ process notNil and: [ process isSuspended ]
+	^ process isNotNil and: [ process isSuspended ]
 ]
 
 { #category : 'actions' }

@@ -21,7 +21,7 @@ CavPopUpStrategy >> findSameKindWindowAs: aWidget [
 	^ World submorphs
 		  detect: [ :each |
 				  each isSystemWindow and: [
-						  each model notNil and: [
+						  each model isNotNil and: [
 								  (each model presenter
 									   ifNotNil: [ each model presenter class = aWidget class ]
 									   ifNil: [ each model class = aWidget model class ]) and: [

@@ -3,7 +3,7 @@ Extension { #name : 'CompiledCode' }
 { #category : '*NewTools-Inspector-Extensions' }
 CompiledCode >> hasPragmas [
 
-	^ self pragmas notEmpty
+	^ self pragmas isNotEmpty
 ]
 
 { #category : '*NewTools-Inspector-Extensions' }
