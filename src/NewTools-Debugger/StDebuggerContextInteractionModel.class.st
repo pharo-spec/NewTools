@@ -40,18 +40,6 @@ StDebuggerContextInteractionModel >> bindings [
 	^ bindings ifNil: [ bindings := Dictionary new ] 
 ]
 
-{ #category : 'accessing' }
-StDebuggerContextInteractionModel >> compiler [
-	"Provide a compiler set up on the current context/class/receiver"
-
-	^ self doItReceiver class compiler
-		context: self doItContext;
-		receiver: self doItReceiver;
-		isScripting: self isScripting;
-		requestor: self;
-		yourself
-]
-
 { #category : 'testing' }
 StDebuggerContextInteractionModel >> hasBindingInContextOf: aString [
 	^ (context lookupVar: aString) isNotNil

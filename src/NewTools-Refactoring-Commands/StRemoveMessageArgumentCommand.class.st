@@ -40,12 +40,6 @@ StRemoveMessageArgumentCommand >> computeArgumentName [
 	^ (self codePresenter selectedNode argumentPartStrings reject: [ :arg | (self methodName arguments indexOf: arg) > 0 ]) first
 ]
 
-{ #category : 'execution' }
-StRemoveMessageArgumentCommand >> execute [
-
-	self prepareDriver runRefactoring
-]
-
 { #category : 'private' }
 StRemoveMessageArgumentCommand >> informArgumentError [
 
