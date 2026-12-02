@@ -70,7 +70,7 @@ StPlaygroundPagesPresenter >> doLoadPage [
 StPlaygroundPagesPresenter >> doLoadPageOnNewPlayground [
 	| playground |
 	
-	(playground := self instantiate: StPlaygroundPresenter) 
+	(playground := StPlaygroundPresenter new) 
 		loadPage: self selectedPage;
 		open.
 	self window close.

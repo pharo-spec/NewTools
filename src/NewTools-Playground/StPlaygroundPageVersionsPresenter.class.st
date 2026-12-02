@@ -53,7 +53,7 @@ StPlaygroundPageVersionsPresenter >> doAdoptVersion [
 StPlaygroundPageVersionsPresenter >> doAdoptVersionOnNewPlayground [
 	| playground |
 	
-	(playground := self instantiate: StPlaygroundPresenter) 
+	(playground := StPlaygroundPresenter new) 
 		contents: versionList selectedItem content;
 		open.
 	self window close.
