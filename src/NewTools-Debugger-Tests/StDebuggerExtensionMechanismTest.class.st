@@ -1,6 +1,6 @@
 Class {
 	#name : 'StDebuggerExtensionMechanismTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'debugger',
 		'oldActivatedExtensions'
