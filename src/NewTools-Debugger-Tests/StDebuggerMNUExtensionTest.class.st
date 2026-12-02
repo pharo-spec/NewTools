@@ -1,6 +1,6 @@
 Class {
 	#name : 'StDebuggerMNUExtensionTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'oldShowInDebuggerSetting',
 		'debugger'
