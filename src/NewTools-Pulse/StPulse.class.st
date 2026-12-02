@@ -932,7 +932,7 @@ StPulse >> showPopover: aPresenter [
 	(popover := self newPopover)
 		relativeTo: aPresenter ;
 		bePositionTop ;
-		presenter: (self newPresenter
+		presenter: (SpPresenter new
 			addStyle: 'stPulseHelp';
 			layout: (SpGridLayout new
 				beColumnNotHomogeneous ;

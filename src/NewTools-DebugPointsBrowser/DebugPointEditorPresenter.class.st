@@ -58,10 +58,13 @@ DebugPointEditorPresenter >> debugPoint: aDebugPoint [
 ]
 
 { #category : 'layout' }
-DebugPointEditorPresenter >> defaultLayout [ 
-	^SpBoxLayout new hAlignCenter; vAlignCenter;
-	add: (self newLabel label: 'Select a Debug Point');
-	yourself.
+DebugPointEditorPresenter >> defaultLayout [
+
+	^ SpBoxLayout new
+		  hAlignCenter;
+		  vAlignCenter;
+		  add: noSelectionLabel;
+		  yourself
 ]
 
 { #category : 'initialization' }
