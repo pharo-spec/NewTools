@@ -187,6 +187,11 @@ StSpotterContext >> isEmpty [
 		or: [ self textTrimmed isEmpty ]
 ]
 
+{ #category : 'testing' }
+StSpotterContext >> isNotEmpty [
+	^ self isEmpty not
+]
+
 { #category : 'public' }
 StSpotterContext >> itemsLimit [
 	^ self processor itemsLimit
@@ -200,6 +205,7 @@ StSpotterContext >> matches: aString [
 
 { #category : 'testing' }
 StSpotterContext >> notEmpty [
+	self deprecated: 'Use isNotEmpty' in: #Pharo15 transformWith: '`@rec notEmpty' ->  '`@rec isNotEmpty'.
 	^ self isEmpty not
 ]
 

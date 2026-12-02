@@ -15,7 +15,7 @@ Class {
 { #category : 'initialization' }
 StTestIconCellPresenter >> connectPresenters [
 
-	buttonPresenter action: [ (executeBlock notNil and: [ self model notNil ]) ifTrue: [ executeBlock value: self model ] ]
+	buttonPresenter action: [ (executeBlock isNotNil and: [ self model isNotNil ]) ifTrue: [ executeBlock value: self model ] ]
 ]
 
 { #category : 'layout' }

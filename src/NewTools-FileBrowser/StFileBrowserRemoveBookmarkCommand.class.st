@@ -19,7 +19,7 @@ StFileBrowserRemoveBookmarkCommand >> asSpecCommand [
 { #category : 'testing' }
 StFileBrowserRemoveBookmarkCommand >> canBeExecuted [
 
-	^ self selectedBookmarks selectedPaths notEmpty
+	^ self selectedBookmarks selectedPaths isNotEmpty
 ]
 
 { #category : 'executing' }

@@ -140,6 +140,11 @@ StSpotterIterator >> isEmptyOrNil [
 	^ self items isEmptyOrNil
 ]
 
+{ #category : 'mimic collection' }
+StSpotterIterator >> isNotEmpty [
+	^ self isEmpty not
+]
+
 { #category : 'private' }
 StSpotterIterator >> itemDo: aBlock [
 	self subclassResponsibility
@@ -172,6 +177,7 @@ StSpotterIterator >> newAs: aCollectionClass [
 
 { #category : 'mimic collection' }
 StSpotterIterator >> notEmpty [
+	self deprecated: 'Use isNotEmpty' in: #Pharo15 transformWith: '`@rec notEmpty' ->  '`@rec isNotEmpty'.
 	^ self isEmpty not
 ]
 

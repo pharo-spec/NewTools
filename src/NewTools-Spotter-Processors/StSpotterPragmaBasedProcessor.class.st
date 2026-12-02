@@ -120,7 +120,7 @@ StSpotterPragmaBasedProcessor >> filterInContext: aSpotterContext [
 
 { #category : 'testing' }
 StSpotterPragmaBasedProcessor >> hasFilteredCandidates [
-	^ self allFilteredCandidates notEmpty
+	^ self allFilteredCandidates isNotEmpty
 ]
 
 { #category : 'initialization' }
@@ -189,7 +189,7 @@ StSpotterPragmaBasedProcessor >> prepareProcessorInContext: aContext [
 
 { #category : 'testing' }
 StSpotterPragmaBasedProcessor >> shouldFilterInContext: aSpotterContext [
-	^ aSpotterContext notEmpty 
+	^ aSpotterContext isNotEmpty 
 		or: [ self wantsToDisplayOnEmptyQuery ]
 ]
 

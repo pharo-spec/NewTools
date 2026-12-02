@@ -154,7 +154,7 @@ SindarinCommandsTest >> testStepToNextCallInClassNeverFinishes [
 	Find the loop method from the current context and verify"
 	found := debugger session context
 		findContextSuchThat: [ :c | c method selector = #timesRepeat: ].
-	self assert: found notNil.
+	self assert: found isNotNil.
 	self assert: found receiver equals: 10000
 ]
 

@@ -134,7 +134,7 @@ StFinderResult >> hasBrowseAction [
 { #category : 'testing' }
 StFinderResult >> hasChildren [
 
-	^ self children notEmpty
+	^ self children isNotEmpty
 ]
 
 { #category : 'testing' }
