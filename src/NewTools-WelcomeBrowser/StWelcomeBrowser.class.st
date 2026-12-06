@@ -418,7 +418,7 @@ StWelcomeBrowser >> welcomeContent [
 
 	^ '# Welcome to Pharo ' , self version , '
 
-![StWelcomeBrowser class](pharo:///StWelcomeBrowser/logo)
+![](pharo:///StWelcomeBrowser/logo)
 
 Welcome to Pharo, an immersive live programming environment.
 
