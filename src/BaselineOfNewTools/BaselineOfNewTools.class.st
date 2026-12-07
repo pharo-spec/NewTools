@@ -105,7 +105,7 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-Scopes-Editor' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Scopes' ) ];
 				package: 'NewTools-Scopes-Tests' with: [
 						spec requires:
-								#( 'NewTools-Scopes' 'NewTools-Scopes-Resources-A-Tests' 'NewTools-Scopes-Resources-B-Tests'
+								#( 'NewTools-Scopes' 'NewTools-Scopes-Editor' 'NewTools-MethodBrowsers' 'NewTools-Scopes-Resources-A-Tests' 'NewTools-Scopes-Resources-B-Tests'
 								   'NewTools-Scopes-Resources-C-Tests' ) ];
 				package: 'NewTools-Scopes-Resources-A-Tests';
 				package: 'NewTools-Scopes-Resources-B-Tests';
