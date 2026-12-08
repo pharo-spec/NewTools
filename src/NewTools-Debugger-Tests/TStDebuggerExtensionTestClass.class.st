@@ -8,6 +8,12 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'debugger extension' }
+TStDebuggerExtensionTestClass class >> acceptsPredicate: aStDebuggerContextPredicate [
+
+	^ true
+]
+
 { #category : 'layout' }
 TStDebuggerExtensionTestClass class >> defaultLayout [
 
