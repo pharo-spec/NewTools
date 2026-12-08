@@ -32,9 +32,3 @@ StPackageDependenciesPresenter class >> title [
 
 	^ 'Dependecy Analyser'
 ]
-
-{ #category : 'initialization' }
-StPackageDependenciesPresenter >> initializeWithRelationGraph: aRelationGraph [
-	self model: (StReverseTreePresenter onRelationGraph: aRelationGraph).
-	"self buildandAddAllMorph "
-]

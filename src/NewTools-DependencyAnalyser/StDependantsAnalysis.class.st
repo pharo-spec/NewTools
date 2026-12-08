@@ -1,12 +1,12 @@
 "
 I represent the analysis of the dependants of some packages: the packages that depend on them.
 
-I find the dependants with a `StDependencyChecker`, among candidate packages that are all the packages of the image by default. Then I build a `StPackageRelationGraph` on the dependants, so that their dependencies to the analysed packages can be browsed. Both are computed on first use and again after `#reset`.
+I am a reverse analysis whose root packages are the analysed packages. I find the dependants with a `StDependencyChecker`, among candidate packages that are all the packages of the image by default. Then I build a `StPackageRelationGraph` on the dependants, so that their dependencies to the analysed packages can be browsed. Both are computed on first use and again after `#reset`.
 
 ## Life cycle
 
-1. `StPackageDependantsPresenter class>>#onPackagesNamed:` creates me with `StDependantsAnalysis class>>#onPackagesNamed:`.
-2. `StDependantsTreePresenter` asks me for `#packages` to build the roots of its tree, and for `#relationGraph` to find the users of each package.
+1. `StPackageAnalyzerPresenter class>>#onDependantsOfPackagesNamed:` creates me with `StDependantsAnalysis class>>#onPackagesNamed:`.
+2. `StReverseTreePresenter` asks me for `#rootPackages` to build the roots of its tree, and for `#relationGraph` to find the users of each package.
 3. Its refresh button sends me `#reset`.
 
 ## Implementation Notes
@@ -19,15 +19,15 @@ Finding the dependants computes the dependencies of every candidate package, whi
 
 - **packageNames** (`Collection of String`): the names of the analysed packages.
 - **candidatePackageNames** (`Collection of String`): the names of the packages among which the dependants are searched.
-- **relationGraph** (`StPackageRelationGraph`): the dependencies of the dependants, nil until it is first asked for and after a reset.
+
+The relation graph inherited from `StReverseAnalysis` is nil until it is first asked for and after a reset.
 "
 Class {
 	#name : 'StDependantsAnalysis',
-	#superclass : 'Object',
+	#superclass : 'StReverseAnalysis',
 	#instVars : [
 		'packageNames',
-		'candidatePackageNames',
-		'relationGraph'
+		'candidatePackageNames'
 	],
 	#category : 'NewTools-DependencyAnalyser-Core',
 	#package : 'NewTools-DependencyAnalyser',
@@ -99,13 +99,6 @@ StDependantsAnalysis >> packageNames: aCollection [
 ]
 
 { #category : 'accessing' }
-StDependantsAnalysis >> packages [
-	"Answer the analysed packages, taken from the relation graph so that the dependencies of the dependants point to them."
-
-	^ packageNames collect: [ :packageName | self relationGraph packageNamed: packageName ifAbsent: [ StPackage onPackageNamed: packageName ] ]
-]
-
-{ #category : 'accessing' }
 StDependantsAnalysis >> relationGraph [
 
 	^ relationGraph ifNil: [ relationGraph := self buildRelationGraph ]
@@ -116,4 +109,25 @@ StDependantsAnalysis >> reset [
 	"Forget the dependants, so that they are computed again with the current code of the image."
 
 	relationGraph := nil
+]
+
+{ #category : 'accessing' }
+StDependantsAnalysis >> rootPackages [
+	"Answer the analysed packages, taken from the relation graph so that the dependencies of the dependants point to them."
+
+	^ packageNames collect: [ :packageName | self relationGraph packageNamed: packageName ifAbsent: [ StPackage onPackageNamed: packageName ] ]
+]
+
+{ #category : 'accessing' }
+StDependantsAnalysis >> summary [
+
+	^ '{1} package(s) depend on {2}' format: {
+		  self dependantNames size.
+		  (', ' join: self packageNames) }
+]
+
+{ #category : 'accessing' }
+StDependantsAnalysis >> windowTitle [
+
+	^ 'Dependants of ' , (', ' join: self packageNames)
 ]
