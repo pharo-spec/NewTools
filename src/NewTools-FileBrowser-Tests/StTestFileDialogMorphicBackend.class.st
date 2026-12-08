@@ -5,7 +5,8 @@ Class {
 	#name : 'StTestFileDialogMorphicBackend',
 	#superclass : 'SpMorphicBackend',
 	#instVars : [
-		'dialogResult'
+		'dialogResult',
+		'okAction'
 	],
 	#category : 'NewTools-FileBrowser-Tests-Utils',
 	#package : 'NewTools-FileBrowser-Tests',
@@ -24,8 +25,15 @@ StTestFileDialogMorphicBackend >> newFileDialogFor: aFileDialog [
 	^ self
 ]
 
+{ #category : 'accessing' }
+StTestFileDialogMorphicBackend >> okAction: aOneArgBlock [
+
+	okAction := aOneArgBlock
+]
+
 { #category : 'private - dialogs' }
 StTestFileDialogMorphicBackend >> openModal [
 
+	(okAction isNotNil and: [ dialogResult isNotNil ]) ifTrue: [ okAction value: dialogResult ].
 	^ dialogResult
 ]
