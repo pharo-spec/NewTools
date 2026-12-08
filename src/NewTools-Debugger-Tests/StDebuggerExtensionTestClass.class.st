@@ -1,5 +1,5 @@
 Class {
-	#name : 'TStDebuggerExtensionTestClass',
+	#name : 'StDebuggerExtensionTestClass',
 	#superclass : 'SpPresenter',
 	#traits : 'TStDebuggerExtension',
 	#classTraits : 'TStDebuggerExtension classTrait',
@@ -8,26 +8,20 @@ Class {
 	#tag : 'Model'
 }
 
-{ #category : 'debugger extension' }
-TStDebuggerExtensionTestClass class >> acceptsPredicate: aStDebuggerContextPredicate [
-
-	^ true
-]
-
 { #category : 'layout' }
-TStDebuggerExtensionTestClass class >> defaultLayout [
+StDebuggerExtensionTestClass class >> defaultLayout [
 
 	^ SpBoxLayout newVertical
 ]
 
 { #category : 'testing' }
-TStDebuggerExtensionTestClass class >> isOnlyForTests [
+StDebuggerExtensionTestClass class >> isOnlyForTests [
 
 	^ true
 ]
 
 { #category : 'debugger extension' }
-TStDebuggerExtensionTestClass >> debuggerExtensionToolName [
+StDebuggerExtensionTestClass >> debuggerExtensionToolName [
 	
 	^ 'TStDebuggerExtensionTestClass'
 ]
