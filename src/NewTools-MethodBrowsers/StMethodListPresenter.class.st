@@ -261,7 +261,7 @@ StMethodListPresenter >> executeTestFor: aMethod debug: shouldDebug [
 
 	suite := TestSuite named: selector.
 
-	testClasses do: [ :each | suite addTest: (each selector: selector) ].
+	testClasses do: [ :each | suite addTests: (each suiteForSelector: selector) tests ].
 
 	result := shouldDebug
 		          ifTrue: [ suite debug ]
