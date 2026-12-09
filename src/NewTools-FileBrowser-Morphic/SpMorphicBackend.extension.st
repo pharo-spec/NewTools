@@ -36,8 +36,8 @@ SpMorphicBackend >> newFileDialogFor: aFileDialog [
 
 	| dialog |
 	dialog := aFileDialog isSaveFile
-		ifTrue: [ StSaveFilePresenter new ]
-		ifFalse: [ StOpenFilePresenter new ].
+		ifTrue: [ StSaveFilePresenter newApplication: aFileDialog application ]
+		ifFalse: [ StOpenFilePresenter newApplication: aFileDialog application ].
 	aFileDialog title ifNotNil: [ :aString | dialog title: aString ].
 	aFileDialog path ifNotNil: [ :folder | dialog openFolder: folder ].
 	aFileDialog filters ifNotEmpty: [ :filters | dialog extensions: filters ].

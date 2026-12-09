@@ -48,7 +48,9 @@ StMorphicFileDialogTest >> testSaveFileDialogIsASaveFilePresenter [
 
 	self assert: dialog class equals: StSaveFilePresenter.
 	self assert: dialog title equals: 'Save the report'.
-	self assert: (dialog filter predicate: FileSystem memory / 'report.txt')
+	self assert: (dialog filter predicate: FileSystem memory / 'report.txt').
+	self deny: (dialog filter predicate: FileSystem memory / 'report.png').
+	self assert: dialog filter extensions equals: #( 'txt' )
 ]
 
 { #category : 'tests' }
