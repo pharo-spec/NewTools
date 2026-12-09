@@ -798,7 +798,7 @@ StDebuggerTest >> testInterruptedProcessProvidesSameProcessAsTheActionModelOne [
 { #category : 'tests' }
 StDebuggerTest >> testIsInSelectedContextClass [
 
-	| stackTable context process |
+	| stackTable context process runCaseContext |
 	context := thisContext.
 	process := Process forContext: context priority: Processor userInterruptPriority.
 	session := DebugSession named: 'test session stDebuggerTestTestIsInSelectedContextClass' on: process startedAt: context.
@@ -810,15 +810,15 @@ StDebuggerTest >> testIsInSelectedContextClass [
 	stackTable selectItem: (stackTable items at: 2).
 	"Let's make sure we select the method we want in case SUnit changes in the future and that our tests will be on the right methods."
 	self assert: stackTable selectedItem method selector equals: #performTest.
-	self assert: (stackTable items at: 7) method selector equals: #runCase.
+	runCaseContext := stackTable items detect: [ :each | each method selector = #runCase ].
 
-	self assert: (debugger isInSelectedContextClass: (stackTable items at: 7))
+	self assert: (debugger isInSelectedContextClass: runCaseContext)
 ]
 
 { #category : 'tests' }
 StDebuggerTest >> testIsInSelectedContextPackage [
 
-	| stackTable context process |
+	| stackTable context process watchdogContext |
 	context := thisContext.
 	process := Process forContext: context priority: Processor userInterruptPriority.
 	session := DebugSession named: 'test session stDebuggerTesttestIsInSelectedContextPackage' on: process startedAt: context.
@@ -830,9 +830,9 @@ StDebuggerTest >> testIsInSelectedContextPackage [
 	stackTable selectItem: (stackTable items at: 2).
 	"Let's make sure we select the method we want in case SUnit changes in the future and that our tests will be on the right methods."
 	self assert: stackTable selectedItem method selector equals: #performTest.
-	self assert: (stackTable items at: 12) method selector equals: #runTestCaseUnderWatchdog:.
+	watchdogContext := stackTable items detect: [ :each | each method selector = #runTestCaseUnderWatchdog: ].
 
-	self assert: (debugger isInSelectedContextPackage: (stackTable items at: 12))
+	self assert: (debugger isInSelectedContextPackage: watchdogContext)
 ]
 
 { #category : 'tests - context inspector' }
