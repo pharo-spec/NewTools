@@ -1,6 +1,6 @@
 Class {
 	#name : 'StMethodBrowserGroupTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'openedBrowsers'
 	],

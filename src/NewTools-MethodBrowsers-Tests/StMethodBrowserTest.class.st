@@ -1,6 +1,6 @@
 Class {
 	#name : 'StMethodBrowserTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'browser'
 	],
