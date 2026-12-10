@@ -17,7 +17,7 @@ MCWorkingCopy >> spotterMonticelloPackageFor: aStep [
 	aStep listProcessor
 		title: 'Monticello Package';
 		allCandidates: [ Array with: self package ];
-		itemIconName: [ :item | #monticelloPackageIcon ];
+		itemIconName: [ :item | #monticelloPackage ];
 		filter: StFilterSubstring
 ]
 

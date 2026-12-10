@@ -27,7 +27,7 @@ Package >> spotterMonticelloPackageFor: aStep [
 		allCandidates: [ self mcPackage 
 			ifNotNil: [ :mcPackage | Array with: mcPackage ] 
 			ifNil: [ #() ] ];
-		itemIconName: [ :item | #monticelloPackageIcon ];
+		itemIconName: [ :item | #monticelloPackage ];
 		filter: StFilterSubstring
 ]
 
