@@ -1,11 +1,11 @@
 Class {
 	#name : 'StObjectTranscriptPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'presenter'
 	],
-	#category : 'NewTools-ObjectTranscript',
-	#package : 'NewTools-ObjectTranscript'
+	#category : 'NewTools-Transcript-Tests',
+	#package : 'NewTools-Transcript-Tests'
 }
 
 { #category : 'running' }

@@ -120,11 +120,12 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-WelcomeBrowser-Tests' with: [ spec requires: #( 'NewTools-WelcomeBrowser' ) ];
 				package: 'NewTools-ShortcutsBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ShortcutsBrowser-Tests' with: [ spec requires: #( 'NewTools-ShortcutsBrowser' ) ];
-				package: 'NewTools-ObjectTranscript' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
 				package: 'NewTools-Transcript' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Transcript-Tests' with: [ spec requires: #( 'NewTools-Transcript' ) ];
-				"Shout UI"package: 'NewTools-Shout-UI' with: [ spec requires: #( 'NewTools-Core' ) ];
-				"Houston we have a bug, ColorPicker depends on roassal! "package: 'ColorPicker' with: [ spec requires: #( 'NewTools-Core' ) ];
+				"Shout UI"
+				package: 'NewTools-Shout-UI' with: [ spec requires: #( 'NewTools-Core' ) ];
+				"Houston we have a bug, ColorPicker depends on roassal! "
+				package: 'ColorPicker' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'ColorPicker-Tests' with: [ spec requires: #( ColorPicker ) ];
 				package: 'NewTools-ProcessBrowser' with: [ spec requires: #( 'NewTools-Core' ) ].
 
@@ -135,7 +136,7 @@ BaselineOfNewTools >> baseline: spec [
 				group: 'Inspector' with: #( 'Core' 'NewTools-Inspector' 'NewTools-Inspector-Tests' );
 				group: 'ClosedWindows' with: #( 'Core' 'NewTools-WindowManager' 'NewTools-WindowManager-Tests' );
 				group: 'Profile' with: #( 'NewTools-Window-Profiles' 'NewTools-Window-Profiles-Tests' );
-				group: 'Transcript' with: #( 'Core' 'NewTools-Transcript-Tests' 'NewTools-ObjectTranscript' );
+				group: 'Transcript' with: #( 'Core' 'NewTools-Transcript-Tests');
 				group: 'Debugger'
 				with:
 					#( 'Core' 'Inspector' 'NewTools-Debugger-Commands' 'NewTools-Debugger-Extensions' 'NewTools-Debugger' 'NewTools-Debugger-Morphic'
