@@ -23,8 +23,9 @@ Class {
 	#instVars : [
 		'clients'
 	],
-	#category : 'NewTools-ObjectTranscript',
-	#package : 'NewTools-ObjectTranscript'
+	#category : 'NewTools-Transcript-Object',
+	#package : 'NewTools-Transcript',
+	#tag : 'Object'
 }
 
 { #category : 'initialization' }
