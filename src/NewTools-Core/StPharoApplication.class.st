@@ -110,7 +110,7 @@ StPharoApplication >> resetBackend [
 { #category : 'initialization' }
 StPharoApplication >> resetConfiguration [
 	
-	self configuration reset
+	configuration ifNotNil: #reset
 ]
 
 { #category : 'running' }
