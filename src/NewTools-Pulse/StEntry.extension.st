@@ -1,6 +1,6 @@
 Extension { #name : 'StEntry' }
 
-{ #category : '*NewTools-Spotter-Extensions' }
+{ #category : '*NewTools-Pulse' }
 StEntry >> stActDefault [
 	^ content stActDefault 
 ]

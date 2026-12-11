@@ -142,9 +142,3 @@ StEntry >> spotterPreview [
 		addStyle: 'stSpotterPreview';
 		yourself
 ]
-
-{ #category : 'spotter-extensions' }
-StEntry >> stSpotterProcessorsFor: aSpotterStep [
-
-	^ self content stSpotterProcessorsFor: aSpotterStep
-]
