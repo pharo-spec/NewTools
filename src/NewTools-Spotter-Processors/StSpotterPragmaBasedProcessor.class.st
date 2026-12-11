@@ -38,25 +38,25 @@ StSpotterPragmaBasedProcessor class >> defaultNestedItemsLimit: aValue [
 	DefaultNestedItemsLimit := aValue
 ]
 
-{ #category : 'accessing - defaults' }
+{ #category : 'settings' }
 StSpotterPragmaBasedProcessor class >> settingsOn: aBuilder [
 
 	<systemsettings>
 	(aBuilder setting: #defaultItemsLimit)
 		target: self;
-		parentName: #spotter;
+		parentName: #pulse;
 		label: 'Number of results per category';
 		defaultValue: 25;
 		order: 100;
-		description: 'Number of results per category to show in Spotter'.
+		description: 'Number of results per category to show in Pulse'.
 
 	(aBuilder setting: #defaultNestedItemsLimit)
 		target: self;
-		parentName: #spotter;
+		parentName: #pulse;
 		label: 'Number of nested results per category';
 		defaultValue: 2000;
 		order: 101;
-		description: 'Number of total results per of category to show in Spotter'
+		description: 'Number of total results per of category to show in Pulse'
 ]
 
 { #category : 'public' }

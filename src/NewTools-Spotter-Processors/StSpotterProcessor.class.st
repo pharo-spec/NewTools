@@ -36,12 +36,6 @@ StSpotterProcessor class >> allConcreteSubclasses [
 	^ self allSubclasses reject: [ :e | e isAbstract ]
 ]
 
-{ #category : 'accessing' }
-StSpotterProcessor class >> allEnabledSubclasses [
-	
-	^ self allConcreteSubclasses select: [ :e | e isEnabled ]
-]
-
 { #category : 'default-settings' }
 StSpotterProcessor class >> defaultEnabled [
 
@@ -58,12 +52,6 @@ StSpotterProcessor class >> enabled [
 StSpotterProcessor class >> enabled: aValue [
 
 	enabled := aValue
-]
-
-{ #category : 'settings' }
-StSpotterProcessor class >> hideInSettings [
-
-	^ false
 ]
 
 { #category : 'testing' }
@@ -84,38 +72,6 @@ StSpotterProcessor class >> isEnabled [
 StSpotterProcessor class >> order [
 	
 	^ self subclassResponsibility 
-]
-
-{ #category : 'settings' }
-StSpotterProcessor class >> settingsDescription [
-
-	^ self title
-]
-
-{ #category : 'settings' }
-StSpotterProcessor class >> settingsOn: aBuilder [
-
-	<systemsettings>
-	(aBuilder group: #spotterProcessors)
-		parentName: #spotter;
-		label: 'Sources';
-		description: 'It configures the sources that are queried when using spotter'.
-
-	self allConcreteSubclasses reject: [ :each | each hideInSettings ] thenDo: [ :aProcessorClass |
-			(aBuilder setting: aProcessorClass name , '_enabled')
-				parentName: #spotterProcessors;
-				defaultValue: aProcessorClass defaultEnabled;
-				getSelector: #enabled;
-				setSelector: #enabled:;
-				target: aProcessorClass;
-				description: aProcessorClass settingsDescription;
-				label: aProcessorClass settingsTitle ]
-]
-
-{ #category : 'settings' }
-StSpotterProcessor class >> settingsTitle [
-
-	^ self title
 ]
 
 { #category : 'accessing' }

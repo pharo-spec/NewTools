@@ -33,18 +33,6 @@ StUnifiedProcessor class >> order [
 	^ 100
 ]
 
-{ #category : 'settings' }
-StUnifiedProcessor class >> settingsDescription [
-
-	^ 'I am the main processor: I show classes, packages and implementors'
-]
-
-{ #category : 'settings' }
-StUnifiedProcessor class >> settingsTitle [
-
-	^ 'Classes, Implementors & Packages'
-]
-
 { #category : 'accessing' }
 StUnifiedProcessor class >> title [
 
