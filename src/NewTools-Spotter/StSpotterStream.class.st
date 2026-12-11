@@ -45,18 +45,6 @@ StSpotterStream >> onAddedSelector: anObject [
 	onAddedSelector := anObject
 ]
 
-{ #category : 'accessing' }
-StSpotterStream >> onRemoveSelector [
-
-	^ onRemoveSelector
-]
-
-{ #category : 'accessing' }
-StSpotterStream >> onRemoveSelector: anObject [
-
-	onRemoveSelector := anObject
-]
-
 { #category : 'performing' }
 StSpotterStream >> performSymbol: aSymbol withArguments: aCollection [
 	| time |
@@ -97,10 +85,4 @@ StSpotterStream >> timestamp [
 { #category : 'accessing' }
 StSpotterStream >> timestamp: anObject [
 	timestamp := anObject
-]
-
-{ #category : 'updating' }
-StSpotterStream >> updateTimestamp [
-
-	self timestamp: Time microsecondClockValue
 ]

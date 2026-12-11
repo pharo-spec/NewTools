@@ -97,11 +97,6 @@ StAbstractStringFilter >> next [
 ]
 
 { #category : 'accessing' }
-StAbstractStringFilter >> originalUnwrapped [
-	^ originalUnwrapped
-]
-
-{ #category : 'accessing' }
 StAbstractStringFilter >> originalUnwrapped: anObject [
 	originalUnwrapped := anObject
 ]

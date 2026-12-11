@@ -80,12 +80,6 @@ StSpotterProcessor class >> title [
 	^ self subclassResponsibility 
 ]
 
-{ #category : 'accessing' }
-StSpotterProcessor >> actLogic [
-
-	^ [ :anItem :aStep | anItem evaluateFor: aStep ]
-]
-
 { #category : 'spotter-api' }
 StSpotterProcessor >> allFilteredCandidates [
 
@@ -206,18 +200,6 @@ StSpotterProcessor >> isRelevantForQuery: categoryQueryPrefix [
 StSpotterProcessor >> isRunning [ 
 
 	^ running
-]
-
-{ #category : 'accessing' }
-StSpotterProcessor >> itemIcon [
-
-	^ [ :anItem | anItem icon ]
-]
-
-{ #category : 'accessing' }
-StSpotterProcessor >> itemIconName [
-
-	^ [ :item | item systemIconName ]
 ]
 
 { #category : 'accessing' }

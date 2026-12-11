@@ -31,14 +31,6 @@ StSpotterContext >> addItem: anObject [
 		inProcessor: self processor
 ]
 
-{ #category : 'public' }
-StSpotterContext >> addItems: aCollection [
-
-	self stream 
-		addObjects: aCollection 
-		inProcessor: self processor
-]
-
 { #category : 'accessing' }
 StSpotterContext >> cache [
 	^ cache
@@ -64,11 +56,6 @@ StSpotterContext >> cacheAt: aSymbol ifAbsentPut: aBlock [
 	^ self cache at: aSymbol ifAbsentPut: aBlock
 ]
 
-{ #category : 'public' }
-StSpotterContext >> cacheAt: aSymbol put: anObject [
-	^ self cache at: aSymbol put: anObject
-]
-
 { #category : 'testing' }
 StSpotterContext >> canContinue [
 	 " divein / really ugly, spotter-step does not really know why it was created or where it comes from :( "
@@ -77,27 +64,9 @@ StSpotterContext >> canContinue [
 		or: [ self step event isNil ]
 ]
 
-{ #category : 'private' }
-StSpotterContext >> continueFilter [
-	| processors nonEmptyProcessors |
-	processors := self cache at: #processorsAndFilters ifAbsent: [ ^ self ].
-	nonEmptyProcessors := processors associations select: [ :assoc | assoc key hasFilteredCandidates ].
-	nonEmptyProcessors size = 1 ifFalse: [ ^ self ].
-	self canContinue ifFalse: [ ^ self ].
-	
-	self withContinue: true do: [ 
-		nonEmptyProcessors do: [ :assoc | 
-			assoc key continueFilterInContext: self ] ]
-]
-
 { #category : 'accessing' }
 StSpotterContext >> continuing [
 	^ continuing
-]
-
-{ #category : 'accessing' }
-StSpotterContext >> continuing: anObject [
-	continuing := anObject
 ]
 
 { #category : 'accessing - defaults' }
@@ -137,18 +106,6 @@ StSpotterContext >> doContinueFilterForProcessor: aGTProcessor [
 	^ aGTProcessor withItemsLimit: aGTProcessor continueItemsLimit do: [ filter value: self ]
 ]
 
-{ #category : 'private' }
-StSpotterContext >> doFilter: aFilter forProcessor: aProcessor [
-
-	self processor: aProcessor.
-	self filter: aFilter.
-	self streamed: (OrderedCollection new: 100). " not a limitation, just a reasonable start size "
-	(self cache at: #processorsAndFilters) at: aProcessor put: aFilter.
-	(self cache at: #processorsAndStreamed) at: aProcessor put: streamed.
-
-	^ aFilter value: self
-]
-
 { #category : 'comparing' }
 StSpotterContext >> equals: aContext [
 	aContext ifNil: [ ^ false ].
@@ -172,13 +129,6 @@ StSpotterContext >> initialize [
 	cache := self defaultCache.
 	text := self defaultText.
 	continuing := self defaultContinuing.
-]
-
-{ #category : 'testing' }
-StSpotterContext >> isContinuing [
-	^ self continuing 
-		and: [ self streamed isEmptyOrNil not 
-			and: [ self canContinue ] ]
 ]
 
 { #category : 'testing' }
@@ -217,11 +167,6 @@ StSpotterContext >> processor [
 { #category : 'accessing' }
 StSpotterContext >> processor: anObject [
 	processor := anObject
-]
-
-{ #category : 'public' }
-StSpotterContext >> removeCacheAt: aSymbol [
-	^ self cache removeKey: aSymbol ifAbsent: [ nil ]
 ]
 
 { #category : 'accessing' }
@@ -278,11 +223,6 @@ StSpotterContext >> text [
 { #category : 'accessing' }
 StSpotterContext >> text: anObject [
 	text := anObject ifNil: [ self defaultText ]
-]
-
-{ #category : 'public' }
-StSpotterContext >> textLowercase [
-	^ textLowercase ifNil: [ textLowercase := self defaultTextLowercase ]
 ]
 
 { #category : 'public' }

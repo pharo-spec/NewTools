@@ -38,18 +38,8 @@ StCaseSelectorIterator >> filteringText: aString [
 ]
 
 { #category : 'accessing' }
-StCaseSelectorIterator >> lowercaseIterator [
-	^ lowercaseIterator
-]
-
-{ #category : 'accessing' }
 StCaseSelectorIterator >> lowercaseIterator: anObject [
 	lowercaseIterator := anObject
-]
-
-{ #category : 'accessing' }
-StCaseSelectorIterator >> uppercaseIterator [
-	^ uppercaseIterator
 ]
 
 { #category : 'accessing' }
