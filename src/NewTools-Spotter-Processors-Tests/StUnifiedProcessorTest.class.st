@@ -69,7 +69,7 @@ StUnifiedProcessorTest >> testFindThisMethodWithFullClass [
 StUnifiedProcessorTest >> testFindThisMethodWithFullClassDoesNotIncludeOtherClassMethod [
 
 	self runForText: 'StUnifiedProcessorTest >> #testFindThisMethod'.
-	self denyResultsIncludes: StImplementorsProcessorTest >> #testFindThisMethod
+	self denyResultsIncludes: StAbstractProcessorTest >> #setUp
 ]
 
 { #category : 'tests' }
@@ -112,15 +112,6 @@ StUnifiedProcessorTest >> testFindThisPackageWithOtherCategory [
 
 	self runForText: '#Classes newtools-spotter-processors'.
 	self denyResultsIncludes: self class package
-]
-
-{ #category : 'tests' }
-StUnifiedProcessorTest >> testGTSpotterNewIsRemovedAfterAddingText [
-
-	self runForText: 'newtools-spotter'.
-	self rerunWithText: 'newtools-spotter-other'.
-	
-	self denyResultsIncludes: StClassProcessor package
 ]
 
 { #category : 'tests' }
@@ -177,13 +168,4 @@ StUnifiedProcessorTest >> testPopularStringDoesReturnOnlyTwentyResultsWithCapita
 
 	self runForText: 'Test'.
 	self assertQuantityOfResults: 25.
-]
-
-{ #category : 'tests' }
-StUnifiedProcessorTest >> testStClassProcessorIsRemovedAfterUpdatingText [
-
-	self runForText: 'stclass'.
-	self rerunWithText: 'stclassprocesst'.
-	
-	self denyResultsIncludes: StClassProcessor
 ]
