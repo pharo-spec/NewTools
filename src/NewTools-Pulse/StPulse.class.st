@@ -156,6 +156,19 @@ Without this, this search doesn't give you those 2 results before it looks in th
 	^ 3
 ]
 
+{ #category : 'world menu' }
+StPulse class >> menuCommandOn: aBuilder [
+
+	<worldMenu>
+	(aBuilder item: #Pulse)
+		action: [ (self currentApplication toolNamed: #pulse) open ];
+		keyText: 'Shift + Enter';
+		order: 1;
+		parent: #Searching;
+		help: 'Search tool to explore Pharo system effectively.';
+		iconName: #smallFind
+]
+
 { #category : 'instance creation' }
 StPulse class >> newWithText: aText [
 
