@@ -1,5 +1,5 @@
 "
-I wrap a Window, to modify its behavior if required for the spotter
+I wrap a Window, to modify its behavior if required for Pulse
 "
 Class {
 	#name : 'StWindowEntry',

@@ -1,5 +1,5 @@
 "
-I wrap the return elements from the spotter processor. 
+I wrap the return elements from the Pulse processor. 
 As the processor returns different elements I add the behaviour required to show the element. 
 
 Also, I redirect the messages that should be answer by my content
@@ -42,9 +42,9 @@ StEntry >> = anEntry [
 ]
 
 { #category : 'accessing' }
-StEntry >> accept: aSpotter [
+StEntry >> accept: aVisitor [
 
-	aSpotter visitWindowEntry: self
+	aVisitor visitWindowEntry: self
 ]
 
 { #category : 'converting' }
@@ -87,12 +87,6 @@ StEntry >> doEvaluate [
 StEntry >> hash [
 
 	^ self content hash
-]
-
-{ #category : 'spotter-extensions' }
-StEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
-
-	^ aSpotterPresenter headerCategoryFor: aLink
 ]
 
 { #category : 'accessing' }

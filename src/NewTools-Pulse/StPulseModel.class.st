@@ -15,7 +15,7 @@ Class {
 }
 
 { #category : 'private' }
-StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
+StPulseModel >> allCandidatesFor: text inContext: aSearchContext [
 	"contextSymbol can be #environment, #editors, #tools"
 
 	| candidateList stream context processor |
@@ -32,7 +32,7 @@ StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 		           search: text;
 		           yourself.
 
-	(self processorsForContext: aDockSpotterContext) do: [ :each |
+	(self processorsForContext: aSearchContext) do: [ :each |
 		processor := each new.
 		processor filterAllInContext: context ].
 	^ candidateList candidates asArray
@@ -46,7 +46,7 @@ StPulseModel >> candidateAdded: ann [
 ]
 
 { #category : 'private' }
-StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
+StPulseModel >> candidatesFor: text inContext: aSearchContext [
 	"contextSymbol can be #environment, #editors, #tools"
 
 	| candidateList stream context processor |
@@ -63,7 +63,7 @@ StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
 		           search: text;
 		           yourself.
 
-	(self processorsForContext: aDockSpotterContext) do: [ :each |
+	(self processorsForContext: aSearchContext) do: [ :each |
 		processor := each new.
 		processor filterInContext: context ].
 	^ candidateList candidates asArray

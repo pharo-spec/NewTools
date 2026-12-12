@@ -1,9 +1,9 @@
 "
-I am the reification of a Spotter query.
+I am the reification of a Pulse query.
 I know how to parse the search string and returns the categories selected (#Classes, #Implementors, etc) and the look up string.
-I also handle how to return the results to spotter and how to update the searching morph when a category change.
+I also handle how to return the results to Pulse and how to update the searching morph when a category change.
 
-I am updated from a Spotter context (updateFromContext:), and I update the search bar with #updateSearchingMorph.
+I am updated from a `StPulseContext` (updateFromContext:), and I update the search bar with #updateSearchingMorph.
 
 The processors talk with me to add results to the query, and later show them (#addResult: #informAllResultAmount:).
 
@@ -14,9 +14,9 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'query',
-		'spotterContext',
 		'processor',
-		'modifiers'
+		'modifiers',
+		'context'
 	],
 	#category : 'NewTools-Pulse-Query',
 	#package : 'NewTools-Pulse',
@@ -26,7 +26,7 @@ Class {
 { #category : 'results' }
 StQuery >> addResult: anEntry [
 
-	spotterContext stream
+	context stream
 		performSymbol: #addCandidate:in:
 		withArguments: { anEntry. processor }
 ]
@@ -52,7 +52,7 @@ StQuery >> hasCategoryMatching: aSymbol [
 { #category : 'results' }
 StQuery >> informAllResultAmount: anInteger [ 
 
-	spotterContext stream
+	context stream
 		performSymbol: #onAmountChanged:in:
 		withArguments: { anInteger. processor }.
 	
@@ -107,11 +107,11 @@ StQuery >> toggleFilter: filterTag [
 ]
 
 { #category : 'updating' }
-StQuery >> updateFromContext: aSpotterContext [
+StQuery >> updateFromContext: aSearchContext [
 	| textParts texts |
 
 	modifiers removeAll.
-	texts := (aSpotterContext search ifNil:[ '' ]) trimBoth.
+	texts := (aSearchContext search ifNil:[ '' ]) trimBoth.
 	textParts := texts asString substrings: { Character space. Character tab }.
 	query := ''.
 	
@@ -121,5 +121,5 @@ StQuery >> updateFromContext: aSpotterContext [
 			ifTrue: [ modifiers add: aPart allButFirst asSymbol ]
 			ifFalse: [ query := (query, ' ', aPart) trimBoth ] ].
 
-	spotterContext := aSpotterContext
+	context := aSearchContext
 ]

@@ -1,5 +1,5 @@
 "
-A base announcement for spotter events.
+A base announcement for Pulse events.
 "
 Class {
 	#name : 'StPulseAnnouncement',

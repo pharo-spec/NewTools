@@ -29,9 +29,9 @@ StHistoryClassEntry class >> new: aStEntry [
 ]
 
 { #category : 'visiting' }
-StHistoryClassEntry >> accept: aSpotter [
+StHistoryClassEntry >> accept: aVisitor [
 
-	aSpotter visitClassEntry: self
+	aVisitor visitClassEntry: self
 ]
 
 { #category : 'accessing' }

@@ -84,7 +84,7 @@ StPulsePragmaBasedProcessor >> displayStringOn: stream [
 ]
 
 { #category : 'private' }
-StPulsePragmaBasedProcessor >> doFilterInContext: aSpotterContext [
+StPulsePragmaBasedProcessor >> doFilterInContext: aSearchContext [
 	"override this method to:
 	- add items to the stream
 	- return all found items at the end"
@@ -92,22 +92,22 @@ StPulsePragmaBasedProcessor >> doFilterInContext: aSpotterContext [
 ]
 
 { #category : 'private' }
-StPulsePragmaBasedProcessor >> filterInContext: aSpotterContext [
+StPulsePragmaBasedProcessor >> filterInContext: aSearchContext [
 
 	running := true.
-	aSpotterContext stream 
+	aSearchContext stream 
 		performSymbol: #processorStarted: 
 		withArguments: { self }.
 	
-	self prepareProcessorInContext: aSpotterContext.
-	(self shouldFilterInContext: aSpotterContext) ifTrue: [
-		allFilteredCandidates := self doFilterInContext: aSpotterContext ].
-	aSpotterContext stream 
+	self prepareProcessorInContext: aSearchContext.
+	(self shouldFilterInContext: aSearchContext) ifTrue: [
+		allFilteredCandidates := self doFilterInContext: aSearchContext ].
+	aSearchContext stream 
 		performSymbol: #onAmountChanged:in: 
 		withArguments: { self allFilteredCandidates size . self }.
 		
 	running := false.
-	aSpotterContext stream 
+	aSearchContext stream 
 		performSymbol: #processorEnded: 
 		withArguments: { self }.
 
@@ -121,16 +121,16 @@ StPulsePragmaBasedProcessor >> initialize [
 ]
 
 { #category : 'key-bindings' }
-StPulsePragmaBasedProcessor >> installKeymappingsOn: aSpotterMorph [
+StPulsePragmaBasedProcessor >> installKeymappingsOn: aMorph [
 
 	self flag: #TODO. "This should be used?"
 	"self keyBinding
 		ifNotNil: [ | keyCombination |
 			keyCombination := self keyBinding asKeyCombination.
-			aGTSpotterMorph 
+			aMorph 
 				bindKeyCombination: keyCombination 
 				ofProcessor: self 
-				toAction: [ aGTSpotterMorph onKeyProcessor: self ] ]"
+				toAction: [ aMorph onKeyProcessor: self ] ]"
 ]
 
 { #category : 'key-bindings' }
@@ -161,14 +161,13 @@ StPulsePragmaBasedProcessor >> keyBinding [
 
 { #category : 'accessing' }
 StPulsePragmaBasedProcessor >> order [
-	"Return assigned spotter order used to arrange categories in spotter UI"
+	"Return assigned order used to arrange categories in the Pulse UI"
 	^ order
 ]
 
 { #category : 'accessing' }
 StPulsePragmaBasedProcessor >> order: aNumber [
-	"Assign to processor its spotter order to arrange categories
-	within spotter ui"
+	"Assign to processor its order to arrange categories within the Pulse UI"
 	order := aNumber
 ]
 
@@ -178,8 +177,8 @@ StPulsePragmaBasedProcessor >> prepareProcessorInContext: aContext [
 ]
 
 { #category : 'testing' }
-StPulsePragmaBasedProcessor >> shouldFilterInContext: aSpotterContext [
-	^ aSpotterContext isNotEmpty 
+StPulsePragmaBasedProcessor >> shouldFilterInContext: aSearchContext [
+	^ aSearchContext isNotEmpty 
 		or: [ self wantsToDisplayOnEmptyQuery ]
 ]
 

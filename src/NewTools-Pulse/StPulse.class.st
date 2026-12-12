@@ -1,10 +1,8 @@
 "
 When exploring the system, is useful to have a single entry point that will allow users to search for different component of the system.
-Spotter provides such entry point and is usually available by pressing <meta+enter>.
+Pulse provides such entry point. It is a front-end to show the result of different processors that provide results. Those processors can be configured in different ways and will provide different access options.
 
-Pulse is a remake of Spotter, a front-end to show the result of different processors that provide results. Those processors can be configured in different ways and will provide different access options.
-
-The idea is to divide the old Spotter in 3 tabs:
+The search is divided in 3 tabs:
 •  Environment for classes, methods, packages
 •  Windows for every open window in the image
 •  Tools for menu items
@@ -187,19 +185,19 @@ StPulse class >> open [
 
 { #category : 'instance creation' }
 StPulse class >> openWithText: aText [
-"If a Spotter is already open, it closes itself and opens the Finder instead.  
- Otherwise, it initializes a new Spotter. The purpose of this is so users can 
- press 'shift+enter' inside the Spotter to open the Finder."
-   
+"If Pulse is already open, it closes itself and opens the Finder instead.
+ Otherwise, it initializes a new Pulse. The purpose of this is so users can
+ press 'shift+enter' inside Pulse to open the Finder."
+
 	^ self openWithText: aText page: self defaultInitialPageIndex
 ]
 
 { #category : 'instance creation' }
 StPulse class >> openWithText: aText page: index [
-"If a Spotter is already open, it closes itself and opens the Finder instead.  
- Otherwise, it initializes a new Spotter. The purpose of this is so users can 
- press 'shift+enter' inside the Spotter to open the Finder."
-   | searchText |
+"If Pulse is already open, it closes itself and opens the Finder instead.
+ Otherwise, it initializes a new Pulse. The purpose of this is so users can
+ press 'shift+enter' inside Pulse to open the Finder."
+	| searchText |
 
 	pulse ifNotNil: [
 		pulse isVisible ifTrue: [

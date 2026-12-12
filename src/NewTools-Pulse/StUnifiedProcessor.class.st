@@ -1,7 +1,7 @@
 "
 I am a complex processor that unifies queries from: Classes, Implementors and Packages.
 I can handle filtering by categories, so to have different behavior when the query includes #Classes, #Packages, #Implementors.
-I configure the keymapping for the categories in spotter.
+I configure the keymapping for the categories in Pulse.
 
 My source is a complex one: 
  

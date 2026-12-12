@@ -159,21 +159,21 @@ StPulseProcessor >> filter [
 ]
 
 { #category : 'spotter-api' }
-StPulseProcessor >> filterAllInContext: aSpotterContext [ 
+StPulseProcessor >> filterAllInContext: aSearchContext [ 
 
-	self notifyStarted: aSpotterContext.
-	self query updateFromContext: aSpotterContext.
+	self notifyStarted: aSearchContext.
+	self query updateFromContext: aSearchContext.
 	self executeFullQuery.
-	self notifyEnded: aSpotterContext.
+	self notifyEnded: aSearchContext.
 ]
 
 { #category : 'spotter-api' }
-StPulseProcessor >> filterInContext: aSpotterContext [ 
+StPulseProcessor >> filterInContext: aSearchContext [ 
 
-	self notifyStarted: aSpotterContext.
-	self query updateFromContext: aSpotterContext.
+	self notifyStarted: aSearchContext.
+	self query updateFromContext: aSearchContext.
 	self executeQuery.
-	self notifyEnded: aSpotterContext.
+	self notifyEnded: aSearchContext.
 ]
 
 { #category : 'initialization' }
@@ -244,20 +244,20 @@ StPulseProcessor >> newTextFilteringSource [
 ]
 
 { #category : 'events' }
-StPulseProcessor >> notifyEnded: aSpotterContext [
+StPulseProcessor >> notifyEnded: aSearchContext [
 
 	running := false.
-	aSpotterContext stream 
+	aSearchContext stream 
 		performSymbol: #processorEnded: 
 		withArguments: { self }.
 
 ]
 
 { #category : 'events' }
-StPulseProcessor >> notifyStarted: aSpotterContext [
+StPulseProcessor >> notifyStarted: aSearchContext [
 
 	running := true.
-	aSpotterContext stream 
+	aSearchContext stream 
 		performSymbol: #processorStarted: 
 		withArguments: { self }.
 

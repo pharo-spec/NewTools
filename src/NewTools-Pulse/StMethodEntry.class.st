@@ -16,9 +16,9 @@ StMethodEntry class >> prepareUnifiedHeaderDescriptionFor: aHeaderPresenter [
 ]
 
 { #category : 'accessing' }
-StMethodEntry >> accept: aSpotter [
+StMethodEntry >> accept: aVisitor [
 
-	aSpotter visitMethodEntry: self
+	aVisitor visitMethodEntry: self
 ]
 
 { #category : 'converting' }
@@ -43,12 +43,6 @@ StMethodEntry >> displayStringOn: aStream [
 StMethodEntry >> doEvaluate [
 
 	content browse
-]
-
-{ #category : 'spotter-extensions' }
-StMethodEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
-
-	^ aSpotterPresenter headerCategoryUnifiedFor: aLink
 ]
 
 { #category : 'accessing' }

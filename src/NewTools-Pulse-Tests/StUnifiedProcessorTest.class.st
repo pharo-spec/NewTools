@@ -108,7 +108,7 @@ StUnifiedProcessorTest >> testFindThisPackageWithCategory [
 { #category : 'tests' }
 StUnifiedProcessorTest >> testFindThisPackageWithOtherCategory [
 
-	self runForText: '#Classes newtools-spotter-processors'.
+	self runForText: '#Classes newtools-pulse-tests'.
 	self denyResultsIncludes: self class package
 ]
 
