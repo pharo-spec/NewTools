@@ -27,7 +27,7 @@ StWorldMenuProcessorTest >> processor [
 StWorldMenuProcessorTest >> testEmptyQueryShowsResults [
 
 	self runForText: ''.
-	self assertResultsIncludesMenuEntry: 'Pulse'
+	self assertResultsIncludesMenuEntry: 'Spotter'
 ]
 
 { #category : 'tests' }

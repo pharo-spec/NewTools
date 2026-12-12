@@ -1,19 +1,19 @@
 Class {
-	#name : 'StPulseSearchToolsContext',
-	#superclass : 'StPulseSearchContext',
+	#name : 'StSpotterSearchToolsContext',
+	#superclass : 'StSpotterSearchContext',
 	#category : 'NewTools-Pulse-Model',
 	#package : 'NewTools-Pulse',
 	#tag : 'Model'
 }
 
 { #category : 'accessing' }
-StPulseSearchToolsContext >> associatedProcessors [
+StSpotterSearchToolsContext >> associatedProcessors [
 
 	^ { StWorldMenuProcessor }
 ]
 
 { #category : 'accessing' }
-StPulseSearchToolsContext >> searchPlaceholder [
+StSpotterSearchToolsContext >> searchPlaceholder [
 
 	^ 'Search for system tools...'
 ]

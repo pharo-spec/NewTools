@@ -2,7 +2,7 @@
 This is the loading widget that appears when a search is in process. It will only disappear when the full search has been completed
 "
 Class {
-	#name : 'StPulseLoadingPresenter',
+	#name : 'StSpotterLoadingPresenter',
 	#superclass : 'SpPresenter',
 	#instVars : [
 		'scales'
@@ -13,7 +13,7 @@ Class {
 }
 
 { #category : 'layout' }
-StPulseLoadingPresenter >> defaultLayout [
+StSpotterLoadingPresenter >> defaultLayout [
 	
 	^ SpBoxLayout newLeftToRight
 		vAlignCenter;
@@ -21,7 +21,7 @@ StPulseLoadingPresenter >> defaultLayout [
 ]
 
 { #category : 'initialization' }
-StPulseLoadingPresenter >> iconAt: aNumber [ 
+StSpotterLoadingPresenter >> iconAt: aNumber [ 
 
 	scales ifNil: [
 		scales := ((self iconNamed: #protocolPrivate) 
@@ -33,7 +33,7 @@ StPulseLoadingPresenter >> iconAt: aNumber [
 ]
 
 { #category : 'initialization' }
-StPulseLoadingPresenter >> newStepImage: step [
+StSpotterLoadingPresenter >> newStepImage: step [
 
 	^ self newImage 
 		image: (self iconAt: step + 1);
@@ -41,13 +41,13 @@ StPulseLoadingPresenter >> newStepImage: step [
 ]
 
 { #category : 'initialization' }
-StPulseLoadingPresenter >> reset [
+StSpotterLoadingPresenter >> reset [
 
 	self layout removeAll
 ]
 
 { #category : 'updating' }
-StPulseLoadingPresenter >> updateStep [
+StSpotterLoadingPresenter >> updateStep [
 	| step |
 
 	step := self layout children size.

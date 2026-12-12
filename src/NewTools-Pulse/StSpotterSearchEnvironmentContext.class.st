@@ -1,19 +1,19 @@
 Class {
-	#name : 'StPulseSearchEnvironmentContext',
-	#superclass : 'StPulseSearchContext',
+	#name : 'StSpotterSearchEnvironmentContext',
+	#superclass : 'StSpotterSearchContext',
 	#category : 'NewTools-Pulse-Model',
 	#package : 'NewTools-Pulse',
 	#tag : 'Model'
 }
 
 { #category : 'accessing' }
-StPulseSearchEnvironmentContext >> associatedProcessors [
+StSpotterSearchEnvironmentContext >> associatedProcessors [
 
 	^ { StUnifiedProcessor }
 ]
 
 { #category : 'accessing' }
-StPulseSearchEnvironmentContext >> searchPlaceholder [
+StSpotterSearchEnvironmentContext >> searchPlaceholder [
 
 	^ 'Search for classes, methods, packages...'
 ]

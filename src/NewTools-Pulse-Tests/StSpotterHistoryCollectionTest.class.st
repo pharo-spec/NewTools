@@ -1,5 +1,5 @@
 Class {
-	#name : 'StPulseHistoryCollectionTest',
+	#name : 'StSpotterHistoryCollectionTest',
 	#superclass : 'TestCase',
 	#instVars : [
 		'collection'
@@ -9,22 +9,22 @@ Class {
 }
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> setUp [
+StSpotterHistoryCollectionTest >> setUp [
 
 	super setUp.
-	collection := StPulseHistoryCollection new: 25.
+	collection := StSpotterHistoryCollection new: 25.
 	
 ]
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> tearDown [ 
+StSpotterHistoryCollectionTest >> tearDown [ 
 
 	collection := nil.
 	super tearDown
 ]
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> testAdd [
+StSpotterHistoryCollectionTest >> testAdd [
 	
 	| entry1 entry2 |	
 		
@@ -38,7 +38,7 @@ StPulseHistoryCollectionTest >> testAdd [
 ]
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> testBasicEntries [
+StSpotterHistoryCollectionTest >> testBasicEntries [
 	
 	| entry |
 
@@ -50,7 +50,7 @@ StPulseHistoryCollectionTest >> testBasicEntries [
 ]
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> testClean [
+StSpotterHistoryCollectionTest >> testClean [
 	
 	| entry |
 
@@ -64,7 +64,7 @@ StPulseHistoryCollectionTest >> testClean [
 ]
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> testEntries [
+StSpotterHistoryCollectionTest >> testEntries [
 	
 	| entry1 |
 
@@ -78,7 +78,7 @@ StPulseHistoryCollectionTest >> testEntries [
 ]
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> testEntryUnderstandContentString [ 
+StSpotterHistoryCollectionTest >> testEntryUnderstandContentString [ 
 	
 	| entry1 |
 
@@ -88,7 +88,7 @@ StPulseHistoryCollectionTest >> testEntryUnderstandContentString [
 ]
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> testMaxEntries [
+StSpotterHistoryCollectionTest >> testMaxEntries [
 	
 	| entry1 entry2 |
 
@@ -103,7 +103,7 @@ StPulseHistoryCollectionTest >> testMaxEntries [
 ]
 
 { #category : 'running' }
-StPulseHistoryCollectionTest >> testRemove [
+StSpotterHistoryCollectionTest >> testRemove [
 	
 	| entry |
 

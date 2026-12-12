@@ -1,19 +1,19 @@
 Class {
-	#name : 'StPulseSearchWindowsContext',
-	#superclass : 'StPulseSearchContext',
+	#name : 'StSpotterSearchWindowsContext',
+	#superclass : 'StSpotterSearchContext',
 	#category : 'NewTools-Pulse-Model',
 	#package : 'NewTools-Pulse',
 	#tag : 'Model'
 }
 
 { #category : 'accessing' }
-StPulseSearchWindowsContext >> associatedProcessors [
+StSpotterSearchWindowsContext >> associatedProcessors [
 
 	^ { StWindowsProcessor }
 ]
 
 { #category : 'accessing' }
-StPulseSearchWindowsContext >> searchPlaceholder [
+StSpotterSearchWindowsContext >> searchPlaceholder [
 
 	^ 'Search for open windows...'
 ]

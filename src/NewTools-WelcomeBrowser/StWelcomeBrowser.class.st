@@ -90,7 +90,7 @@ A large international community of developers worked hard to prepare a new relea
 - Settings Browser rewrite/default switch
 - Epicea migration into NewTools
 - ProfStef migration into NewTools
-- Pulse (Spotter replacement) introduction
+- Spotter rewrite introduction
 - TestRunner integration and command-line testing
 - Calypso fixes
 - Cavrois/window profile work

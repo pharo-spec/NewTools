@@ -1,10 +1,10 @@
 "
-This is the model used in StPulse. 
+This is the model used in StSpotter. 
 
-whenCandidateAddedDo event is to give access to the added candidates to StPulse. See StPulse >> initialize for more info.
+whenCandidateAddedDo event is to give access to the added candidates to StSpotter. See StSpotter >> initialize for more info.
 "
 Class {
-	#name : 'StPulseModel',
+	#name : 'StSpotterModel',
 	#superclass : 'Object',
 	#instVars : [
 		'candidateAddedAction'
@@ -15,7 +15,7 @@ Class {
 }
 
 { #category : 'private' }
-StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
+StSpotterModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
 	| candidateList stream context processor |
 	
@@ -39,14 +39,14 @@ StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 ]
 
 { #category : 'private' }
-StPulseModel >> candidateAdded: ann [
+StSpotterModel >> candidateAdded: ann [
 
 	candidateAddedAction ifNil: [ ^ self ].
 	candidateAddedAction value: ann candidate
 ]
 
 { #category : 'private' }
-StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
+StSpotterModel >> candidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
 	| candidateList stream context processor |
 	
@@ -70,13 +70,13 @@ StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
 ]
 
 { #category : 'private' }
-StPulseModel >> processorsForContext: aContext [
+StSpotterModel >> processorsForContext: aContext [
 
 	^ aContext associatedProcessors
 ]
 
 { #category : 'private' }
-StPulseModel >> whenCandidateAddedDo: aBlock [
+StSpotterModel >> whenCandidateAddedDo: aBlock [
 
 	candidateAddedAction := aBlock
 ]

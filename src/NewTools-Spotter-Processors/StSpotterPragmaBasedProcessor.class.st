@@ -44,19 +44,19 @@ StSpotterPragmaBasedProcessor class >> settingsOn: aBuilder [
 	<systemsettings>
 	(aBuilder setting: #defaultItemsLimit)
 		target: self;
-		parentName: #pulse;
+		parentName: #spotter;
 		label: 'Number of results per category';
 		defaultValue: 25;
 		order: 100;
-		description: 'Number of results per category to show in Pulse'.
+		description: 'Number of results per category to show in Spotter'.
 
 	(aBuilder setting: #defaultNestedItemsLimit)
 		target: self;
-		parentName: #pulse;
+		parentName: #spotter;
 		label: 'Number of nested results per category';
 		defaultValue: 2000;
 		order: 101;
-		description: 'Number of total results per of category to show in Pulse'
+		description: 'Number of total results per of category to show in Spotter'
 ]
 
 { #category : 'public' }

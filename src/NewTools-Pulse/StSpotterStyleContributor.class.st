@@ -2,7 +2,7 @@
 A style contributor with welcome browser specifics
 "
 Class {
-	#name : 'StPulseStyleContributor',
+	#name : 'StSpotterStyleContributor',
 	#superclass : 'StPharoStyleContributor',
 	#category : 'NewTools-Pulse-Style',
 	#package : 'NewTools-Pulse',
@@ -10,45 +10,45 @@ Class {
 }
 
 { #category : 'styles' }
-StPulseStyleContributor >> styleSheetContribution [
+StSpotterStyleContributor >> styleSheetContribution [
 
 	^ SpStyleVariableSTONReader fromString: '
 .application [
-	.stPulse [ 
+	.stSpotter [ 
 		Container { #borderWidth: 5, #borderColor: EnvironmentColor(#background) },
 		Draw { #backgroundColor: EnvironmentColor(#background) } ],
-	.stPulseSearch [
+	.stSpotterSearch [
 		Draw { #backgroundColor: EnvironmentColor(#lightBackground) },
 		Font { #size: 12 },
 		Geometry { #minHeight: 35, #vResizing: false },
 		Text { #drawKeyboardFocus: false } ],
-	.stPulseList [
+	.stSpotterList [
 		Container { #intercellSpacing: 1, #rowHeight: 26  },
 		Draw { #color: #transparent },
 		Geometry { #hResizing: false } ],
-	.stPulsePreview [ 
+	.stSpotterPreview [ 
 		Draw { #color: #transparent } ],
-	.stPulseLabel [ 
+	.stSpotterLabel [ 
 		Geometry { #height: 25},
 		Font { #size: 11, #name: EnvironmentFont(#default) } ],
-	.stPulseRow [  
+	.stSpotterRow [  
 		Container { #borderWidth: 0 } ],	
-	.stPulseRowText [ ],
-	.stPulseButton [ 
+	.stSpotterRowText [ ],
+	.stSpotterButton [ 
 		Draw { #backgroundColor: EnvironmentColor(#background), #color: EnvironmentColor(#background) },
 		Container { #borderWidth: 0 } ],
-	.stPulseHelp [  
+	.stSpotterHelp [  
 		Geometry { #height: 308, #width: 380 },
 		Draw { #backgroundColor: EnvironmentColor(#background), #color: EnvironmentColor(#background) } ],
-	.stPulseInvisibleLabel [ 
+	.stSpotterInvisibleLabel [ 
 		Geometry { #width: 150 } ],
-	.stPulseToolbar [ 
+	.stSpotterToolbar [ 
 		Geometry { #height: 50, #width: 50 } ],
-	.stPulseSpinner [ 
+	.stSpotterSpinner [ 
 		Geometry { #height: 40, #width: 150 } ],
-	.stPulsePaginator [ 
+	.stSpotterPaginator [ 
 		Geometry { #height: 22 } ],
-	.stPulsePaginatorLayout [ 
+	.stSpotterPaginatorLayout [ 
 		Geometry { #height: 40 },
 		Container { #borderWidth: 3 } ]
 ]'

@@ -1,8 +1,8 @@
 "
-Row presenter for StPulse list presenter.
+Row presenter for StSpotter list presenter.
 "
 Class {
-	#name : 'StPulseRowPresenter',
+	#name : 'StSpotterRowPresenter',
 	#superclass : 'SpEasyAbstractRowPresenter',
 	#instVars : [
 		'iconPresenter',
@@ -15,7 +15,7 @@ Class {
 }
 
 { #category : 'layout' }
-StPulseRowPresenter >> defaultLayout [
+StSpotterRowPresenter >> defaultLayout [
 
 	^ SpBoxLayout newLeftToRight
 		spacing: 5;
@@ -27,14 +27,14 @@ StPulseRowPresenter >> defaultLayout [
 ]
 
 { #category : 'initialization' }
-StPulseRowPresenter >> initializePresenters [
+StSpotterRowPresenter >> initializePresenters [
 
 "	self addStyle: 'stRow'.
-	self addStyle: 'stPulseRow'."
+	self addStyle: 'stSpotterRow'."
 	
 	iconPresenter := self newImage.
 	namePresenter := self newLabel
-		addStyle: 'stPulseRowText';
+		addStyle: 'stSpotterRowText';
 		yourself.
 	contextPresenter := self newLabel
 		addStyle: 'dim';
@@ -44,7 +44,7 @@ StPulseRowPresenter >> initializePresenters [
 ]
 
 { #category : 'initialization' }
-StPulseRowPresenter >> updatePresenter [
+StSpotterRowPresenter >> updatePresenter [
 
 	self model ifNil: [ ^ self ].
 	

@@ -1,5 +1,5 @@
 Class {
-	#name : 'StPulseSearchContext',
+	#name : 'StSpotterSearchContext',
 	#superclass : 'Object',
 	#instVars : [
 		'browser'
@@ -10,49 +10,49 @@ Class {
 }
 
 { #category : 'accessing' }
-StPulseSearchContext class >> searchEditors [
+StSpotterSearchContext class >> searchEditors [
 
-	^ StPulseSearchWindowsContext new
+	^ StSpotterSearchWindowsContext new
 ]
 
 { #category : 'private' }
-StPulseSearchContext class >> searchEnvironment [
+StSpotterSearchContext class >> searchEnvironment [
 
-	^ StPulseSearchEnvironmentContext new
+	^ StSpotterSearchEnvironmentContext new
 ]
 
 { #category : 'accessing' }
-StPulseSearchContext class >> searchTools [
+StSpotterSearchContext class >> searchTools [
 
-	^ StPulseSearchToolsContext new
+	^ StSpotterSearchToolsContext new
 ]
 
 { #category : 'visiting' }
-StPulseSearchContext >> accept: aVisitor [
+StSpotterSearchContext >> accept: aVisitor [
 
 	self subclassResponsibility
 ]
 
 { #category : 'accessing' }
-StPulseSearchContext >> associatedProcessors [
+StSpotterSearchContext >> associatedProcessors [
 
 	^ self subclassResponsibility
 ]
 
 { #category : 'accessing' }
-StPulseSearchContext >> browser [
+StSpotterSearchContext >> browser [
 
 	^ browser
 ]
 
 { #category : 'accessing' }
-StPulseSearchContext >> browser: aDockBrowser [
+StSpotterSearchContext >> browser: aDockBrowser [
 
 	browser := aDockBrowser
 ]
 
 { #category : 'accessing' }
-StPulseSearchContext >> searchPlaceholder [
+StSpotterSearchContext >> searchPlaceholder [
 
 	^ self subclassResponsibility
 ]

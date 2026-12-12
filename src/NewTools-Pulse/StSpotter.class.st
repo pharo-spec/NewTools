@@ -2,9 +2,9 @@
 When exploring the system, is useful to have a single entry point that will allow users to search for different component of the system.
 Spotter provides such entry point and is usually available by pressing <meta+enter>.
 
-Pulse is a remake of Spotter, a front-end to show the result of different processors that provide results. Those processors can be configured in different ways and will provide different access options.
+It is a front-end to show the result of different processors that provide results. Those processors can be configured in different ways and will provide different access options.
 
-The idea is to divide the old Spotter in 3 tabs:
+The search is divided in 3 tabs:
 •  Environment for classes, methods, packages
 •  Windows for every open window in the image
 •  Tools for menu items
@@ -20,16 +20,16 @@ Implementors processor:
 
 ---
 
-Right now Pulse pulls the first 25 results it gets, getting the first 3 via events so the user doesn't have to wait for the full search to be over to find the first results, which speeds the user experience.
+Right now Spotter pulls the first 25 results it gets, getting the first 3 via events so the user doesn't have to wait for the full search to be over to find the first results, which speeds the user experience.
 
 Any time you open either a class, a method or a package (anything that is in the environment tab) it is stored as a HistoryEntry version of itself, which stores either its contents serialized to a string or in the case of the package it stores the package name and when its pulled it makes the search. This was done to evade hard references, and every HistoryEntry are stored in a memory circular logger that cleans itself from any nil entry or any entry with a nil content.
 
-The UI works with a single lists whose context is defined by the page of the paginator that is opened at the moment: When you either change tabs or write, it sends a search (there is a service running every 50 milliseconds which is the one in charge of behaving differently depending on what part of the search is or even if it is or not searching at the moment, StPulse >> processSearch has all the logic and is the method called by the service's step) and there is an outside of service search done when changing tabs.
+The UI works with a single lists whose context is defined by the page of the paginator that is opened at the moment: When you either change tabs or write, it sends a search (there is a service running every 50 milliseconds which is the one in charge of behaving differently depending on what part of the search is or even if it is or not searching at the moment, StSpotter >> processSearch has all the logic and is the method called by the service's step) and there is an outside of service search done when changing tabs.
 
 
 "
 Class {
-	#name : 'StPulse',
+	#name : 'StSpotter',
 	#superclass : 'StPresenter',
 	#traits : 'SpTModel',
 	#classTraits : 'SpTModel classTrait',
@@ -66,7 +66,7 @@ Class {
 		'PreviewVisible'
 	],
 	#classInstVars : [
-		'pulse'
+		'spotter'
 	],
 	#category : 'NewTools-Pulse-View',
 	#package : 'NewTools-Pulse',
@@ -74,81 +74,81 @@ Class {
 }
 
 { #category : 'world menu' }
-StPulse class >> candidateAdded: ann [
+StSpotter class >> candidateAdded: ann [
 
-	pulse ifNil: [ ^ self ].
-	pulse candidateAdded: ann
+	spotter ifNil: [ ^ self ].
+	spotter candidateAdded: ann
 ]
 
 { #category : 'accessing' }
-StPulse class >> defaultInitialPageIndex [
-"This number represents the page index that a StPulse should start with"
+StSpotter class >> defaultInitialPageIndex [
+"This number represents the page index that a StSpotter should start with"
 "1 = Environment | 2 = Windows | 3 = Commands"
 	^ 1
 ]
 
 { #category : 'accessing' }
-StPulse class >> defaultPreferredExtent [
+StSpotter class >> defaultPreferredExtent [
 
 	^ 850@700
 ]
 
 { #category : 'accessing' }
-StPulse class >> hidePreview [
+StSpotter class >> hidePreview [
 	<script>
 
 	PreviewVisible := false
 ]
 
 { #category : 'accessing' }
-StPulse class >> historize: aStEntry [
+StSpotter class >> historize: aStEntry [
 
 	self history add: aStEntry
 ]
 
 { #category : 'accessing' }
-StPulse class >> history [
+StSpotter class >> history [
 
 	^ History ifNil: [ 
-		History := StPulseHistoryCollection new ]
+		History := StSpotterHistoryCollection new ]
 ]
 
 { #category : 'settings' }
-StPulse class >> insertsSelection [
+StSpotter class >> insertsSelection [
 
 	^ InsertsSelection ifNil: [ 
 		InsertsSelection := false ]
 ]
 
 { #category : 'settings' }
-StPulse class >> insertsSelection: aBoolean [
+StSpotter class >> insertsSelection: aBoolean [
 
 	InsertsSelection := aBoolean
 ]
 
 { #category : 'accessing' }
-StPulse class >> insertsSelectionOff [
+StSpotter class >> insertsSelectionOff [
 
 	<script>
 	InsertsSelection := false
 ]
 
 { #category : 'accessing' }
-StPulse class >> insertsSelectionOn [
+StSpotter class >> insertsSelectionOn [
 
 	<script>
 	InsertsSelection := true
 ]
 
 { #category : 'testing' }
-StPulse class >> isShowingPreview [
+StSpotter class >> isShowingPreview [
 
 	^ PreviewVisible ifNil: 
 		[ PreviewVisible := true ]
 ]
 
 { #category : 'accessing' }
-StPulse class >> maxCandidatesAdded [
+StSpotter class >> maxCandidatesAdded [
 "Maximum amount of candidates added from events before of full update. This is done so when looking for
 something that has a small amount of results, it gives you the results it finds before looking in the whole system. 
 For eg. StObjectTranscriptPresenter --> 2 results
@@ -157,11 +157,11 @@ Without this, this search doesn't give you those 2 results before it looks in th
 ]
 
 { #category : 'world menu' }
-StPulse class >> menuCommandOn: aBuilder [
+StSpotter class >> menuCommandOn: aBuilder [
 
 	<worldMenu>
-	(aBuilder item: #Pulse)
-		action: [ (self currentApplication toolNamed: #pulse) open ];
+	(aBuilder item: #Spotter)
+		action: [ (self currentApplication toolNamed: #spotter) open ];
 		keyText: 'Shift + Enter';
 		order: 1;
 		parent: #Searching;
@@ -170,23 +170,23 @@ StPulse class >> menuCommandOn: aBuilder [
 ]
 
 { #category : 'instance creation' }
-StPulse class >> newWithText: aText [
+StSpotter class >> newWithText: aText [
 
 	self reset.
-	pulse := self new.
-	pulse searchPresenter text: aText.
-	^ pulse 
+	spotter := self new.
+	spotter searchPresenter text: aText.
+	^ spotter 
 ]
 
 { #category : 'instance creation' }
-StPulse class >> open [
+StSpotter class >> open [
 
 	<script>
 	^ self openWithText: ''
 ]
 
 { #category : 'instance creation' }
-StPulse class >> openWithText: aText [
+StSpotter class >> openWithText: aText [
 "If a Spotter is already open, it closes itself and opens the Finder instead.  
  Otherwise, it initializes a new Spotter. The purpose of this is so users can 
  press 'shift+enter' inside the Spotter to open the Finder."
@@ -195,135 +195,135 @@ StPulse class >> openWithText: aText [
 ]
 
 { #category : 'instance creation' }
-StPulse class >> openWithText: aText page: index [
+StSpotter class >> openWithText: aText page: index [
 "If a Spotter is already open, it closes itself and opens the Finder instead.  
  Otherwise, it initializes a new Spotter. The purpose of this is so users can 
  press 'shift+enter' inside the Spotter to open the Finder."
    | searchText |
 
-	pulse ifNotNil: [
-		pulse isVisible ifTrue: [
-			searchText := pulse searchPresenter text.
+	spotter ifNotNil: [
+		spotter isVisible ifTrue: [
+			searchText := spotter searchPresenter text.
 			self reset.
 			^ StFinderPresenter openWithText: searchText ] ].
 	
-	pulse := self newWithText: aText asString.
-	pulse selectPage: index.
-	^ pulse openModal
+	spotter := self newWithText: aText asString.
+	spotter selectPage: index.
+	^ spotter openModal
 ]
 
 { #category : 'instance creation' }
-StPulse class >> openWithTextOnCommands: aText [
+StSpotter class >> openWithTextOnCommands: aText [
 
 	^ self openWithText: aText page: 3
 ]
 
 { #category : 'instance creation' }
-StPulse class >> openWithTextOnEnvironment: aText [
+StSpotter class >> openWithTextOnEnvironment: aText [
 
 	^ self openWithText: aText page: 1
 ]
 
 { #category : 'instance creation' }
-StPulse class >> openWithTextOnWindows: aText [
+StSpotter class >> openWithTextOnWindows: aText [
 
 	^ self openWithText: aText page: 2
 ]
 
 { #category : 'settings' }
-StPulse class >> previewVisible [
+StSpotter class >> previewVisible [
 
 	^ PreviewVisible
 ]
 
 { #category : 'settings' }
-StPulse class >> previewVisible: aBoolean [
+StSpotter class >> previewVisible: aBoolean [
 	
 	PreviewVisible := aBoolean
 ]
 
-{ #category : 'private' }
-StPulse class >> pulse [
-
-	^ pulse
-]
-
 { #category : 'tools registry' }
-StPulse class >> registerToolsOn: registry [
+StSpotter class >> registerToolsOn: registry [
 	"self registerToolsOn: Smalltalk tools"
 
-	registry register: self as: #pulse
+	registry register: self as: #spotter
 ]
 
 { #category : 'class initialization' }
-StPulse class >> reset [
+StSpotter class >> reset [
 	
-	pulse ifNotNil: [ 
-		pulse withWindowDo: [ :window | window close ].
-		pulse := nil ]
+	spotter ifNotNil: [ 
+		spotter withWindowDo: [ :window | window close ].
+		spotter := nil ]
 ]
 
 { #category : 'settings' }
-StPulse class >> resetHistory [
+StSpotter class >> resetHistory [
 
 	<script>
 	History := nil
 ]
 
 { #category : 'settings' }
-StPulse class >> resetSize [
+StSpotter class >> resetSize [
 
 	<script>
 	self preferredExtent: nil
 ]
 
 { #category : 'settings' }
-StPulse class >> settingsOn: aBuilder [
+StSpotter class >> settingsOn: aBuilder [
 
 	<systemsettings>
-	(aBuilder group: #pulse)
+	(aBuilder group: #spotter)
 		parentName: #tools;
-		label: 'Pulse';
+		label: 'Spotter';
 		target: self;
-		description: 'Pulse configuration'.
+		description: 'Spotter configuration'.
 
 	(aBuilder setting: #previewVisible)
-		parentName: #pulse;
+		parentName: #spotter;
 		defaultValue: true;
 		target: self;
 		description: 'Show the preview panel';
 		label: 'Show Preview Panel'.
 
 	(aBuilder setting: #insertsSelection)
-		parentName: #pulse;
+		parentName: #spotter;
 		defaultValue: false;
 		target: self;
-		description: 'When opening pulse, insert the selected content into the search bar';
+		description: 'When opening spotter, insert the selected content into the search bar';
 		label: 'Inserts Selection'.
 
 	(aBuilder button: #resetHistory)
-		parentName: #pulse;
+		parentName: #spotter;
 		target: self;
-		description: 'Resets the history of environmment entries of Pulse';
+		description: 'Resets the history of environmment entries of Spotter';
 		label: 'Reset history';
 		buttonLabel: 'Reset'.
 
 	(aBuilder button: #resetSize)
-		parentName: #pulse;
-		description: 'Resets the stored size of Pulse, which can be changed at any time and will be remembered';
+		parentName: #spotter;
+		description: 'Resets the stored size of Spotter, which can be changed at any time and will be remembered';
 		label: 'Reset size';
 		buttonLabel: 'Reset'
 ]
 
 { #category : 'accessing' }
-StPulse class >> showPreview [
+StSpotter class >> showPreview [
 	<script>
 	
 	PreviewVisible := true
 ]
 
 { #category : 'private' }
-StPulse class >> tips [
+StSpotter class >> spotter [
+
+	^ spotter
+]
+
+{ #category : 'private' }
+StSpotter class >> tips [
 
 	^ {
 		'arrows' -> 'navigation shortkeys'.
@@ -334,21 +334,21 @@ StPulse class >> tips [
 		'<meta+p>' -> 'filters for Packages' .
 		'you can resize the window' -> 'the size will be saved' .
 		'settings icon' -> 'history, size and insertSelection' .
-		'<shift + enter>' -> 'opens Pulse on Environment' .
-		'<shift + meta + enter>' -> 'opens Pulse on Commands' .
-		'<shift + alt + enter>' -> 'opens Pulse on Windows' .
-		'<shift + enter> while on Pulse' -> 'opens Finder' 
+		'<shift + enter>' -> 'opens Spotter on Environment' .
+		'<shift + meta + enter>' -> 'opens Spotter on Commands' .
+		'<shift + alt + enter>' -> 'opens Spotter on Windows' .
+		'<shift + enter> while on Spotter' -> 'opens Finder' 
 	}
 ]
 
 { #category : 'private' }
-StPulse class >> windowClosed [
+StSpotter class >> windowClosed [
 
-	pulse := nil
+	spotter := nil
 ]
 
 { #category : 'private - actions' }
-StPulse >> acceptSelection [
+StSpotter >> acceptSelection [
 
 	self withWindowDo: [ :aWindow | aWindow close ].
 	
@@ -361,7 +361,7 @@ StPulse >> acceptSelection [
 ]
 
 { #category : 'initialization' }
-StPulse >> addKeyboardBehavior: aPresenter [
+StSpotter >> addKeyboardBehavior: aPresenter [
 
 	aPresenter 
 		addShortcutWith: [ :action | action 
@@ -393,7 +393,7 @@ StPulse >> addKeyboardBehavior: aPresenter [
 ]
 
 { #category : 'initialization' }
-StPulse >> addPreviewPanelTo: contentsLayout [
+StSpotter >> addPreviewPanelTo: contentsLayout [
 
 	contentsLayout 	add: (previewContainer := 
 		SpBoxLayout newTopToBottom).
@@ -402,7 +402,7 @@ StPulse >> addPreviewPanelTo: contentsLayout [
 ]
 
 { #category : 'initialization' }
-StPulse >> addProcessors: aWindowPresenter [
+StSpotter >> addProcessors: aWindowPresenter [
 
 	(self model processorsForContext: self environmentContext) do: [ :each | 
 		each new
@@ -421,13 +421,13 @@ StPulse >> addProcessors: aWindowPresenter [
 ]
 
 { #category : 'private - accessing' }
-StPulse >> addToPaginator: aPresenter [
+StSpotter >> addToPaginator: aPresenter [
 
 	paginator addPage: aPresenter
 ]
 
 { #category : 'private - actions' }
-StPulse >> calculateListCounterPresenter [
+StSpotter >> calculateListCounterPresenter [
 
 	| selectedIndex |
 	selectedIndex := listPresenter selectedIndex.
@@ -440,7 +440,7 @@ StPulse >> calculateListCounterPresenter [
 ]
 
 { #category : 'private - updating' }
-StPulse >> candidateAdded: aCandidate [
+StSpotter >> candidateAdded: aCandidate [
 	
 	self mutex critical: [   
 		numCandidatesAdded >= self class maxCandidatesAdded
@@ -450,7 +450,7 @@ StPulse >> candidateAdded: aCandidate [
 ]
 
 { #category : 'initialization' }
-StPulse >> connectPresenters [
+StSpotter >> connectPresenters [
 
 	searchPresenter 
 		whenSubmitDo: [ :aString | self acceptSelection ];
@@ -482,13 +482,13 @@ StPulse >> connectPresenters [
 ]
 
 { #category : 'api - focus' }
-StPulse >> defaultKeyboardFocus [
+StSpotter >> defaultKeyboardFocus [
 
 	^ listPresenter
 ]
 
 { #category : 'layout' }
-StPulse >> defaultLayout [
+StSpotter >> defaultLayout [
     | contentsLayout result |
 	"Spinner should always be added after findAllButtonLayout or the invisible presenter findAllButtonLayout uses will cover spinner"
 	result := SpOverlayLayout new
@@ -518,7 +518,7 @@ StPulse >> defaultLayout [
 ]
 
 { #category : 'private - actions' }
-StPulse >> doFullSearch: aString [
+StSpotter >> doFullSearch: aString [
 	
 	self owner 
 		ifNil: [ ^ self ].
@@ -530,7 +530,7 @@ StPulse >> doFullSearch: aString [
 ]
 
 { #category : 'private - actions' }
-StPulse >> doSearch: aString [
+StSpotter >> doSearch: aString [
 	
 	self owner 
 		ifNil: [ ^ self ].
@@ -543,24 +543,24 @@ StPulse >> doSearch: aString [
 ]
 
 { #category : 'private - actions' }
-StPulse >> doSearchOutsideOfService [
+StSpotter >> doSearchOutsideOfService [
 
 	lastSearchText := searchPresenter text. 
 	waitingSearchText := searchPresenter text.
-	self ensurePulseService.
+	self ensureSpotterService.
 	self doSearch: waitingSearchText.
 	self processFullAddedCandidates
 ]
 
 { #category : 'private - service' }
-StPulse >> ensurePulseService [
+StSpotter >> ensureSpotterService [
 		
 	service ifNotNil: [ 
 		service isRunning ifFalse: [ service restart ].
 		^ service ].
 	
 	service := TKTParameterizableService new.
-	service name: 'Pulse service: ', UUID new asString.
+	service name: 'Spotter service: ', UUID new asString.
 	service stepDelay: 200 milliSeconds.
 	service step: [ self processSearch ].
 	service start.
@@ -569,21 +569,21 @@ StPulse >> ensurePulseService [
 ]
 
 { #category : 'private - accessing' }
-StPulse >> environmentContext [
+StSpotter >> environmentContext [
 
 	^ environmentContext ifNil: [ 
-		environmentContext := StPulseSearchContext searchEnvironment ]
+		environmentContext := StSpotterSearchContext searchEnvironment ]
 ]
 
 { #category : 'private - actions' }
-StPulse >> findAllButtonAction [
+StSpotter >> findAllButtonAction [
 
 	doFullSearchNext := true. 
 	self defaultKeyboardFocus takeKeyboardFocus
 ]
 
 { #category : 'private - actions' }
-StPulse >> giveFocusToNextResultList [
+StSpotter >> giveFocusToNextResultList [
 "If selectedPage = last page select first, else select selectedPage + 1"
 	paginator selectedPage = paginator pages size
 		ifTrue: [ paginator selectPage: 1 ]
@@ -591,7 +591,7 @@ StPulse >> giveFocusToNextResultList [
 ]
 
 { #category : 'private - actions' }
-StPulse >> giveFocusToPreviousResultList [
+StSpotter >> giveFocusToPreviousResultList [
 "If selectedPage = first, select last. Else, select selectedPage - 1"
 	paginator selectedPage = 1
 		ifTrue: [ paginator selectPage: paginator pages size ]
@@ -599,7 +599,7 @@ StPulse >> giveFocusToPreviousResultList [
 ]
 
 { #category : 'private - actions' }
-StPulse >> giveFocusToResultList [
+StSpotter >> giveFocusToResultList [
 
 	| lastCharacter |
 	lastCharacter := searchPresenter text size + 1.
@@ -609,7 +609,7 @@ StPulse >> giveFocusToResultList [
 ]
 
 { #category : 'private - actions' }
-StPulse >> giveFocusToResultListAtLast [
+StSpotter >> giveFocusToResultListAtLast [
 	
 
 	listPresenter selectIndex:  listPresenter items size scrollToSelection: true.
@@ -617,7 +617,7 @@ StPulse >> giveFocusToResultListAtLast [
 ]
 
 { #category : 'private - actions' }
-StPulse >> giveFocusToSearchTextArrowDown [
+StSpotter >> giveFocusToSearchTextArrowDown [
 
 	| index first |
 	
@@ -632,7 +632,7 @@ StPulse >> giveFocusToSearchTextArrowDown [
 ]
 
 { #category : 'private - actions' }
-StPulse >> giveFocusToSearchTextArrowUp [
+StSpotter >> giveFocusToSearchTextArrowUp [
 
 	| index |
 
@@ -647,28 +647,28 @@ StPulse >> giveFocusToSearchTextArrowUp [
 ]
 
 { #category : 'private - actions' }
-StPulse >> hideSpinner [
+StSpotter >> hideSpinner [
 
 	spinner isVisible ifFalse: [ ^ self ].
 	self application defer: [ spinner hide ]
 ]
 
 { #category : 'private - actions' }
-StPulse >> historize: aStEntry [
+StSpotter >> historize: aStEntry [
 
 	self class historize: aStEntry
 ]
 
 { #category : 'private - accessing' }
-StPulse >> historyEntries [
+StSpotter >> historyEntries [
 
 	^ self class history entries
 ]
 
 { #category : 'initialization' }
-StPulse >> initialize [
+StSpotter >> initialize [
 	
-	self setModelBeforeInitialization: (StPulseModel new
+	self setModelBeforeInitialization: (StSpotterModel new
 		whenCandidateAddedDo: [ :aCandidate | self candidateAdded: aCandidate ];
 		yourself).
 	super initialize.
@@ -678,7 +678,7 @@ StPulse >> initialize [
 ]
 
 { #category : 'initialization' }
-StPulse >> initializeButtons [
+StSpotter >> initializeButtons [
 
 	| helpButton settingsButton |
 
@@ -690,19 +690,19 @@ StPulse >> initializeButtons [
 
 	helpButton := self newButton
 		addStyle: 'small';
-		addStyle: 'stPulseButton';
+		addStyle: 'stSpotterButton';
 		icon: (self iconNamed: #help);
 		action: [ self showPopover: helpButton ];
-		help: 'Open popover with tips for StPulse'.
+		help: 'Open popover with tips for StSpotter'.
 
 	settingsButton := self newButton
 		addStyle: 'small';
-		addStyle: 'stPulseButton';
+		addStyle: 'stSpotterButton';
 		icon: (self application iconNamed: #configuration);
 		action: [ 
 			self defaultKeyboardFocus takeKeyboardFocus.
 			self openSettingsBrowser ];
-		help: 'Open settings browser to configure StPulse'.
+		help: 'Open settings browser to configure StSpotter'.
 
 	"self addKeyboardBehavior: findAllButton."
 	self addKeyboardBehavior: helpButton.
@@ -716,16 +716,16 @@ StPulse >> initializeButtons [
 ]
 
 { #category : 'initialization' }
-StPulse >> initializeDialogWindow: aDialogWindowPresenter [
+StSpotter >> initializeDialogWindow: aDialogWindowPresenter [
 
 	aDialogWindowPresenter closeOnBackdropClick: true
 ]
 
 { #category : 'initialization' }
-StPulse >> initializeListLabel [
+StSpotter >> initializeListLabel [
 
 	listLabelPresenter := self newLabel
-		addStyle: 'stPulseLabel';
+		addStyle: 'stSpotterLabel';
 		yourself.
 		
 	listCounterPresenter := self newLabel
@@ -743,10 +743,10 @@ StPulse >> initializeListLabel [
 ]
 
 { #category : 'initialization' }
-StPulse >> initializePaginator [
+StSpotter >> initializePaginator [
 
 	paginator := (self instantiate: SpPaginatorPresenter)
-		addStyle: 'stPulsePaginator';
+		addStyle: 'stSpotterPaginator';
 		visiblePages: 1;
 		withoutResizingEdges;
 		yourself.
@@ -757,15 +757,15 @@ StPulse >> initializePaginator [
 ]
 
 { #category : 'initialization' }
-StPulse >> initializePresenters [
+StSpotter >> initializePresenters [
 
-	self addStyle: 'stPulse'.
+	self addStyle: 'stSpotter'.
 	self initializePaginator.
 	self initializeButtons.
 	self initializeListLabel.
 	
-	spinner := (self instantiate: StPulseLoadingPresenter)
-		addStyle: 'stPulseSpinner';
+	spinner := (self instantiate: StSpotterLoadingPresenter)
+		addStyle: 'stSpotterSpinner';
 		yourself.
 	spinner hide.
 	
@@ -775,21 +775,21 @@ StPulse >> initializePresenters [
 		yourself.
 
 	searchPresenter := self newSearchInput
-		addStyle: 'stPulseSearch';
+		addStyle: 'stSpotterSearch';
 		yourself.
 
 	listPresenter := self newEasyListView
-		addStyle: 'stPulseList';
-		rowPresenterClass: StPulseRowPresenter;
+		addStyle: 'stSpotterList';
+		rowPresenterClass: StSpotterRowPresenter;
 		yourself
 ]
 
 { #category : 'initialization' }
-StPulse >> initializeWindow: aWindowPresenter [
+StSpotter >> initializeWindow: aWindowPresenter [
 	
 	super initializeWindow: aWindowPresenter.
 	aWindowPresenter 
-		title: 'Pulse';
+		title: 'Spotter';
 		withoutDecorations;
 		windowIcon: self windowIcon;
 		initialExtent: self preferredExtent;
@@ -804,39 +804,39 @@ StPulse >> initializeWindow: aWindowPresenter [
 ]
 
 { #category : 'testing' }
-StPulse >> isShowingPreview [
+StSpotter >> isShowingPreview [
 
 	^ self class isShowingPreview
 ]
 
 { #category : 'private' }
-StPulse >> listPresenter [
+StSpotter >> listPresenter [
 
 	^ listPresenter
 ]
 
 { #category : 'private' }
-StPulse >> mutex [ 
+StSpotter >> mutex [ 
 
 	^ mutex ifNil: [ mutex := Mutex new ]
 ]
 
 { #category : 'private - actions' }
-StPulse >> openSettingsBrowser [
+StSpotter >> openSettingsBrowser [
 
 	(StSettingsBrowser newApplication: self application)
-		selectPath: #(tools pulse);
+		selectPath: #(tools spotter);
 		open
 ]
 
 { #category : 'accessing' }
-StPulse >> paginator [
+StSpotter >> paginator [
 
 	^ paginator
 ]
 
 { #category : 'private - service' }
-StPulse >> processAddedCandidates [
+StSpotter >> processAddedCandidates [
 	"If its empty, the history is put in its place. That's why it is not checked."
 	| candidates |
 	
@@ -848,7 +848,7 @@ StPulse >> processAddedCandidates [
 ]
 
 { #category : 'private - service' }
-StPulse >> processFullAddedCandidates [
+StSpotter >> processFullAddedCandidates [
 "We candidatesAddedList removeAll to evade it updating the list again after the whole result is added to the list"
 	| candidates |
 	candidatesFullSearchList ifNil: [ ^ self ].
@@ -860,7 +860,7 @@ StPulse >> processFullAddedCandidates [
 ]
 
 { #category : 'private - service' }
-StPulse >> processSearch [
+StSpotter >> processSearch [
 
 	waitingSearchText := searchPresenter text.
 	spinner isVisible ifTrue: [ spinner updateStep ].
@@ -883,42 +883,42 @@ StPulse >> processSearch [
 ]
 
 { #category : 'private - accessing' }
-StPulse >> searchPresenter [
+StSpotter >> searchPresenter [
 
 	^ searchPresenter
 ]
 
 { #category : 'private' }
-StPulse >> searchWorker [ 
+StSpotter >> searchWorker [ 
 		
 	searchWorker ifNil: [ 
 	searchWorker := TKTWorker new  
-		name: 'StPulse search worker: ', UUID new asString ; 
+		name: 'StSpotter search worker: ', UUID new asString ; 
 		start ].
 	^ searchWorker ensureIsWorking
 ]
 
 { #category : 'private' }
-StPulse >> selectPage: index [
+StSpotter >> selectPage: index [
 
 	paginator selectPage: index
 ]
 
 { #category : 'private - accessing' }
-StPulse >> selectedContext [
+StSpotter >> selectedContext [
 
 	^ paginator pages at: paginator selectedPage
 ]
 
 { #category : 'private - actions' }
-StPulse >> showPopover: aPresenter [
+StSpotter >> showPopover: aPresenter [
 	
 	popover ifNotNil: [ popover dismiss ].
 	(popover := self newPopover)
 		relativeTo: aPresenter ;
 		bePositionTop ;
 		presenter: (SpPresenter new
-			addStyle: 'stPulseHelp';
+			addStyle: 'stSpotterHelp';
 			layout: (SpGridLayout new
 				beColumnNotHomogeneous ;
 				column: 2 expand: false ;
@@ -930,20 +930,20 @@ StPulse >> showPopover: aPresenter [
 ]
 
 { #category : 'private - actions' }
-StPulse >> showPreview: aPresenter [
+StSpotter >> showPreview: aPresenter [
 
 	previewContainer removeAll.
 	aPresenter ifNil: [ ^ self ].
 	aPresenter spotterPreview ifNotNil: [ :previewPresenter |
 		self addKeyboardBehavior: previewPresenter. 
 		previewContainer add: (previewPresenter
-			addStyle: 'stPulsePreview' ;
+			addStyle: 'stSpotterPreview' ;
 			owner: self;
 			yourself) ] 
 ]
 
 { #category : 'private - actions' }
-StPulse >> showSpinner [
+StSpotter >> showSpinner [
 
 	spinner isVisible ifTrue: [ ^ self ].
 	self application defer: [  
@@ -952,14 +952,14 @@ StPulse >> showSpinner [
 ]
 
 { #category : 'private - accessing' }
-StPulse >> toolsContext [
+StSpotter >> toolsContext [
 
 	^ toolsContext ifNil: [ 
-		toolsContext := StPulseSearchContext searchTools ]
+		toolsContext := StSpotterSearchContext searchTools ]
 ]
 
 { #category : 'private - updating' }
-StPulse >> updateActivePresenter: newValue [		
+StSpotter >> updateActivePresenter: newValue [		
 		
 	self updateListLabel.
 	self updateSearchPlaceHolder.
@@ -967,7 +967,7 @@ StPulse >> updateActivePresenter: newValue [
 ]
 
 { #category : 'private - updating' }
-StPulse >> updateListLabel [
+StSpotter >> updateListLabel [
 "1 = Environment page, 2 = Windows page, 3 = Commands page"
 	| index |
 	listLabelPresenter ifNil: [ ^ self ].
@@ -985,13 +985,13 @@ StPulse >> updateListLabel [
 ]
 
 { #category : 'initialization' }
-StPulse >> updatePresenter [
+StSpotter >> updatePresenter [
 
 	super updatePresenter
 ]
 
 { #category : 'private - updating' }
-StPulse >> updateResultListWith: aCollection [
+StSpotter >> updateResultListWith: aCollection [
 	"use defer to ensure UI loop" 
 	self updateWorker schedule: [ 
 		self application defer: [
@@ -1013,7 +1013,7 @@ StPulse >> updateResultListWith: aCollection [
 ]
 
 { #category : 'private - updating' }
-StPulse >> updateSearchFromProcessor: aProcessor [
+StSpotter >> updateSearchFromProcessor: aProcessor [
 	| searchText |
 	
 	searchText := (String streamContents:  [ :stream |
@@ -1028,43 +1028,43 @@ StPulse >> updateSearchFromProcessor: aProcessor [
 ]
 
 { #category : 'private - updating' }
-StPulse >> updateSearchPlaceHolder [
+StSpotter >> updateSearchPlaceHolder [
 
 	searchPresenter placeholder: self selectedContext searchPlaceholder
 ]
 
 { #category : 'private' }
-StPulse >> updateWorker [ 
+StSpotter >> updateWorker [ 
 		
 	updateWorker ifNil: [ 
 	updateWorker := TKTWorker new  
-		name: 'StPulse update worker: ', UUID new asString ; 
+		name: 'StSpotter update worker: ', UUID new asString ; 
 		start ].
 	^ updateWorker ensureIsWorking
 ]
 
 { #category : 'visiting' }
-StPulse >> visitClassEntry: aClassEntry [ 
+StSpotter >> visitClassEntry: aClassEntry [ 
 
 	aClassEntry content ifNil: [ ^ self ].
 	self systemNavigation browse: aClassEntry content
 ]
 
 { #category : 'visiting' }
-StPulse >> visitMethodEntry: aClassEntry [ 
+StSpotter >> visitMethodEntry: aClassEntry [ 
 
 	aClassEntry content ifNil: [ ^ self ].
 	self systemNavigation browse: aClassEntry content
 ]
 
 { #category : 'visiting' }
-StPulse >> visitWindowEntry: aWindowEntry [
+StSpotter >> visitWindowEntry: aWindowEntry [
 	
 	aWindowEntry content stActDefault
 ]
 
 { #category : 'private - accessing' }
-StPulse >> windowClosed [
+StSpotter >> windowClosed [
 
 	service ifNotNil: [ service stop ].
 	updateWorker ifNotNil: [ updateWorker stop ].
@@ -1075,8 +1075,8 @@ StPulse >> windowClosed [
 ]
 
 { #category : 'private - accessing' }
-StPulse >> windowsContext [
+StSpotter >> windowsContext [
 
 	^ windowsContext ifNil: [ 
-		windowsContext := StPulseSearchContext searchEditors ]
+		windowsContext := StSpotterSearchContext searchEditors ]
 ]

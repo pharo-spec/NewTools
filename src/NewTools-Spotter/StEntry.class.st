@@ -126,7 +126,5 @@ StEntry >> printOn: aStream [
 { #category : 'accessing' }
 StEntry >> spotterPreview [
 
-	^ (self content spotterPreview: SpPresenterBuilder new)
-		addStyle: 'stSpotterPreview';
-		yourself
+	^ self content spotterPreview: SpPresenterBuilder new
 ]

@@ -1,37 +1,37 @@
 Extension { #name : 'ToolShortcutsCategory' }
 
 { #category : '*NewTools-Pulse' }
-ToolShortcutsCategory >> openPulseCommands [
+ToolShortcutsCategory >> openSpotterCommands [
 
 	<shortcut>
-	^ KMKeymap shortcut: PharoShortcuts current openPulseCommandsShortcut action: [ :target | 
+	^ KMKeymap shortcut: PharoShortcuts current openSpotterCommandsShortcut action: [ :target | 
 		| selection spot |
 		selection := target selection.
-		spot := (self tools toolNamed: #pulse).
+		spot := (self tools toolNamed: #spotter).
 		(spot insertsSelection and: [ selection isNotNil ])
 			ifTrue: [ spot  openWithTextOnCommands: selection ]
 			ifFalse: [ spot openWithTextOnCommands: '' ] ]
 ]
 
 { #category : '*NewTools-Pulse' }
-ToolShortcutsCategory >> openPulseEnvironment [
+ToolShortcutsCategory >> openSpotterEnvironment [
 
 	<shortcut>
-	^ KMKeymap shortcut: PharoShortcuts current openPulseEnvironmentShortcut action: [ :target |
-		  | selection pulse |
+	^ KMKeymap shortcut: PharoShortcuts current openSpotterEnvironmentShortcut action: [ :target |
+		  | selection spotter |
 		  selection := target selection.
-		  pulse := self tools toolNamed: #pulse.
-		  (pulse insertsSelection and: [ selection isNotNil ]) ifTrue: [ pulse openWithTextOnEnvironment: selection ] ifFalse: [ pulse openWithTextOnEnvironment: '' ] ]
+		  spotter := self tools toolNamed: #spotter.
+		  (spotter insertsSelection and: [ selection isNotNil ]) ifTrue: [ spotter openWithTextOnEnvironment: selection ] ifFalse: [ spotter openWithTextOnEnvironment: '' ] ]
 ]
 
 { #category : '*NewTools-Pulse' }
-ToolShortcutsCategory >> openPulseWindows [
+ToolShortcutsCategory >> openSpotterWindows [
 
 	<shortcut>
-	^ KMKeymap shortcut: PharoShortcuts current openPulseWindowsShortcut action: [ :target | 
+	^ KMKeymap shortcut: PharoShortcuts current openSpotterWindowsShortcut action: [ :target | 
 		| selection spot |
 		selection := target selection.
-		spot := (self tools toolNamed: #pulse).
+		spot := (self tools toolNamed: #spotter).
 		(spot insertsSelection and: [ selection isNotNil ])
 			ifTrue: [ spot  openWithTextOnWindows: selection ]
 			ifFalse: [ spot openWithTextOnWindows: '' ] ]

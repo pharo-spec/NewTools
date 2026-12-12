@@ -1,12 +1,12 @@
 "
-This class is a collection to store history of the usage of StPulse.
+This class is a collection to store history of the usage of StSpotter.
 
 It stores the entries in a OrderedCollection and makes it circular. Every time it is pulled, if either the entry or the content of the entry is nil, it is removed from the list.
 
 WeakOrderedCollection is not used due that the item that is used is not the original entry, and as such it doesn't have any other reference to it (It is also done this way to evade making hard references to entries)
 "
 Class {
-	#name : 'StPulseHistoryCollection',
+	#name : 'StSpotterHistoryCollection',
 	#superclass : 'Object',
 	#instVars : [
 		'maxEntries',
@@ -18,7 +18,7 @@ Class {
 }
 
 { #category : 'instance creation' }
-StPulseHistoryCollection class >> new: anInteger [
+StSpotterHistoryCollection class >> new: anInteger [
 
 	^ self new 
 		maxEntries: anInteger ;
@@ -26,7 +26,7 @@ StPulseHistoryCollection class >> new: anInteger [
 ]
 
 { #category : 'accessing' }
-StPulseHistoryCollection >> add: aStEntry [
+StSpotterHistoryCollection >> add: aStEntry [
 
 	self entries size < self maxEntries
 		ifFalse: [ entries removeLast ].
@@ -36,14 +36,14 @@ StPulseHistoryCollection >> add: aStEntry [
 ]
 
 { #category : 'private - accessing' }
-StPulseHistoryCollection >> basicEntries [
+StSpotterHistoryCollection >> basicEntries [
 
 	^ entries ifNil: [ 
 		entries := WeakOrderedCollection new ]
 ]
 
 { #category : 'accessing' }
-StPulseHistoryCollection >> clean [
+StSpotterHistoryCollection >> clean [
 
 	entries ifNil: [ ^ self ]. 
 	entries := entries select: [ :each | 
@@ -52,7 +52,7 @@ StPulseHistoryCollection >> clean [
 ]
 
 { #category : 'accessing' }
-StPulseHistoryCollection >> entries [ 
+StSpotterHistoryCollection >> entries [ 
 
 	^ entries 
 		ifNil: [ entries := OrderedCollection new]
@@ -65,19 +65,19 @@ StPulseHistoryCollection >> entries [
 ]
 
 { #category : 'accessing' }
-StPulseHistoryCollection >> maxEntries [
+StSpotterHistoryCollection >> maxEntries [
 "The default value of maxEntries is 25"
 	^ maxEntries ifNil: [ maxEntries := 25 ]
 ]
 
 { #category : 'accessing' }
-StPulseHistoryCollection >> maxEntries: anInteger [
+StSpotterHistoryCollection >> maxEntries: anInteger [
 
 	maxEntries := anInteger
 ]
 
 { #category : 'accessing' }
-StPulseHistoryCollection >> remove: aStEntry [
+StSpotterHistoryCollection >> remove: aStEntry [
 
 	entries removeAllSuchThat: [ :each | 
 		each isNil 
@@ -86,7 +86,7 @@ StPulseHistoryCollection >> remove: aStEntry [
 ]
 
 { #category : 'private - accessing' }
-StPulseHistoryCollection >> reset [
+StSpotterHistoryCollection >> reset [
 
 	entries := nil.
 	maxEntries := nil.
