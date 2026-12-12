@@ -31,7 +31,7 @@ EpOmbuFileReaderService class >> fileSuffix [
 
 { #category : 'System-FileRegistry' }
 EpOmbuFileReaderService class >> service [
-	^ SimpleServiceEntry
+	^ FileServiceEntry
 		provider: self
 		label: 'Browse Epicea Log'
 		selector: #browseLogInFileNamed:
