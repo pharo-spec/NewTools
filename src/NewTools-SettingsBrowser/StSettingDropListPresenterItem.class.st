@@ -7,16 +7,19 @@ Class {
 }
 
 { #category : 'initialization' }
-StSettingDropListPresenterItem >> initializePresenters [ 
+StSettingDropListPresenterItem >> initializePresenters [
 
-	| indexOfCurrentValue |
 	setterPresenter := self newDropList
-		items: self model domainValues;
-		display: [ :item | item name asString ];
-		whenSelectedItemChangedDo: [ :item | self shouldUpdateSetting ifTrue: [ self updateSetting: item ] ];
-		yourself.	
-	indexOfCurrentValue := self model domainValues detectIndex: [ :each | each value = self model realValue ].
-	self withoutUpdatingSettingDo: [ setterPresenter selectIndex: indexOfCurrentValue ].
+		items: ((self model respondsTo: #domainValues)
+			ifTrue: [ self model domainValues ]
+			ifFalse: [ #() ]);
+		display: [ :item | item asString ];
+		selectIndex: ((self model respondsTo: #index)
+			ifTrue: [ self model index ]
+			ifFalse: [ 0 ]);
+		whenSelectedItemChangedDo: [ :item | self updateSetting: item ];
+		yourself.
+
 	super initializePresenters
 ]
 
