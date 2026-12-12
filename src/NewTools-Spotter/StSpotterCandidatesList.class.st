@@ -113,12 +113,6 @@ StSpotterCandidatesList >> isNotEmpty [
 ]
 
 { #category : 'notifying' }
-StSpotterCandidatesList >> notifyAllCandidatesRemoved [
-
-	"self announcer announce: (GTSpotterAllCandidatesRemoved new)"
-]
-
-{ #category : 'notifying' }
 StSpotterCandidatesList >> notifyCandidateAdded: aCandidateLink in: aProcessor [
 
 	self announcer announce: (StSpotterCandidateAdded new 
@@ -204,8 +198,7 @@ StSpotterCandidatesList >> processors [
 StSpotterCandidatesList >> removeAllCandidates [
 
 	self processors linksDo: [ :each | each clear ].
-	self candidates removeAll.
-	self notifyAllCandidatesRemoved
+	self candidates removeAll
 ]
 
 { #category : 'candidates' }

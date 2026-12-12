@@ -187,8 +187,3 @@ StSpotterPragmaBasedProcessor >> title [
 StSpotterPragmaBasedProcessor >> wantsToDisplayOnEmptyQuery [
 	^ true
 ]
-
-{ #category : 'private' }
-StSpotterPragmaBasedProcessor >> withItemsLimit: aLimit do: aBlock [
-	^ aBlock value
-]
