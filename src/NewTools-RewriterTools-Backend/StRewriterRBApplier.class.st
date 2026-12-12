@@ -48,7 +48,7 @@ StRewriterRBApplier class >> obtainChanges: env rewriter: rewriter [
 StRewriterRBApplier class >> rewriter: ruleHolderCollection [
 
 	| rewriter |
-	rewriter := RBParseTreeRewriter new.
+	rewriter := OCParseTreeRewriter new.
 	ruleHolderCollection do: [ :ruleHolder |
 		ruleHolder isRuleForMethod
 			ifTrue: [ rewriter replaceMethod: ruleHolder lhs with: ruleHolder rhs ]
