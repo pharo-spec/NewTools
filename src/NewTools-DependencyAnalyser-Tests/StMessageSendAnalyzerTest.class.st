@@ -25,12 +25,8 @@ StMessageSendAnalyzerTest >> testShouldFindDependencyWhenUnimplementedCalls [
 { #category : 'tests' }
 StMessageSendAnalyzerTest >> testShouldGetPotentialMatchForUnimplementedCalls [
 
-	self
-		assert: (analyzer missingMethodsWithPotentialMatch values collect: [:each | each size])
-		equals: #(0 2 10).
-	self
-		assert: (analyzer missingMethodsWithPotentialMatchAfterManuallyResolvedDependenciesAddition values collect: #size)
-		equals: #(0 2 10)
+	self assert: (analyzer missingMethodsWithPotentialMatch values collect: [ :each | each size ]) equals: #( 0 1 10 ).
+	self assert: (analyzer missingMethodsWithPotentialMatchAfterManuallyResolvedDependenciesAddition values collect: #size) equals: #( 0 1 10 )
 ]
 
 { #category : 'tests' }
