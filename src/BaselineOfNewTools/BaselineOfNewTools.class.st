@@ -49,13 +49,7 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-WindowManager-Tests' with: [ spec requires: #( 'NewTools-Core' 'NewTools-WindowManager' ) ];
 				"browser"package: 'NewTools-SystemBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
 				"system reporter"package: 'NewTools-SystemReporter' with: [ spec requires: #( 'NewTools-Core' ) ];
-				"spotter"package: 'NewTools-Spotter-Processors';
-				package: 'NewTools-Spotter' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Spotter-Processors' ) ];
-				package: 'NewTools-Spotter-Extensions' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-SettingsBrowser' ) ];
-				package: 'NewTools-Spotter-Processors-Tests' with: [ spec requires: #( 'NewTools-Spotter-Processors' ) ];
-				package: 'NewTools-Spotter-Tests' with: [ spec requires: #( 'NewTools-Spotter' ) ];
-				package: 'NewTools-Morphic-Spotter' with: [ spec requires: #( 'NewTools-Morphic' ) ];
-				package: 'NewTools-Pulse' with: [ spec requires: #( 'NewTools-Spotter' ) ];
+				"pulse"package: 'NewTools-Pulse' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Pulse-Tests' with: [ spec requires: #( 'NewTools-Pulse' ) ];
 				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FileBrowser-Morphic' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
@@ -143,9 +137,7 @@ BaselineOfNewTools >> baseline: spec [
 					   'NewTools-Sindarin-Tools' 'NewTools-Sindarin-Commands' 'NewTools-Sindarin-Commands-Tests'
 					   'NewTools-Debugger-Tests' 'NewTools-Debugger-Fuel' 'NewTools-Debugger-Fuel-Tests' 'NewTools-Utils' 'NewTools-DebugPointsBrowser'
 					   'NewTools-DebugPointsBrowser-Tests' 'NewTools-ObjectCentricDebugPoints' );
-				group: 'Spotter'
-				with: #( 'NewTools-Morphic-Spotter' 'NewTools-Spotter-Processors' 'NewTools-Spotter' 'NewTools-Spotter-Extensions'
-					   'NewTools-Spotter-Tests' 'NewTools-Spotter-Processors-Tests' 'NewTools-Pulse' 'NewTools-Pulse-Tests' );
+				group: 'Spotter' with: #( 'NewTools-Pulse' 'NewTools-Pulse-Tests' );
 				group: 'SystemReporter' with: #( 'Core' 'NewTools-SystemReporter' );
 				group: 'Methods'
 				with: #( 'Core' 'NewTools-SpTextPresenterDecorators' 'NewTools-MethodBrowsers' 'NewTools-MethodBrowsers-Tests' );

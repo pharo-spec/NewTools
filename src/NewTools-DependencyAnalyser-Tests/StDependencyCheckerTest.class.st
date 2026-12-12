@@ -26,11 +26,7 @@ StDependencyCheckerTest >> testShouldGetDirectDependencies [
 StDependencyCheckerTest >> testShouldGetUnresolvedDependencies [
 
 	| result |
-	result := (checker unresolvedDependenciesOf: 'NewTools-DependencyAnalyser-Tests-Data').
-	self
-		assert: result size
-		equals: 2.
-	self flag: #Torevisit.
-	"I do not like to have a dependency on another tools. It would be better to check against a lib in a lower layer."
-	self assert: ((result at: #collect:as:) includesAll: #(#'NewTools-Spotter' #'Collections-Abstract'))
+	result := checker unresolvedDependenciesOf: 'NewTools-DependencyAnalyser-Tests-Data'.
+	self assert: result size equals: 2.
+	self assert: (result at: #collect:as:) equals: #( #'Collections-Abstract' ) asSet
 ]
