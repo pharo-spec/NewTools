@@ -9,6 +9,13 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'class initialization' }
+StSpotterSearchContext class >> initialize [
+	"StPulseSearchContext is the former name of this class."
+
+	self deprecatedAliases: #( #StPulseSearchContext )
+]
+
 { #category : 'accessing' }
 StSpotterSearchContext class >> searchEditors [
 

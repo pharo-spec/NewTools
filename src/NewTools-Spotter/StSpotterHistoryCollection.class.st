@@ -17,6 +17,13 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'class initialization' }
+StSpotterHistoryCollection class >> initialize [
+	"StPulseHistoryCollection is the former name of this class."
+
+	self deprecatedAliases: #( #StPulseHistoryCollection )
+]
+
 { #category : 'instance creation' }
 StSpotterHistoryCollection class >> new: anInteger [
 

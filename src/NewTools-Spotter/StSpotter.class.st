@@ -113,6 +113,13 @@ StSpotter class >> history [
 		History := StSpotterHistoryCollection new ]
 ]
 
+{ #category : 'class initialization' }
+StSpotter class >> initialize [
+	"StPulse is the former name of this class."
+
+	self deprecatedAliases: #( #StPulse )
+]
+
 { #category : 'settings' }
 StSpotter class >> insertsSelection [
 

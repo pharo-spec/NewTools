@@ -6,6 +6,13 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'class initialization' }
+StSpotterSearchEnvironmentContext class >> initialize [
+	"StPulseSearchEnvironmentContext is the former name of this class."
+
+	self deprecatedAliases: #( #StPulseSearchEnvironmentContext )
+]
+
 { #category : 'accessing' }
 StSpotterSearchEnvironmentContext >> associatedProcessors [
 

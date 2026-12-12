@@ -9,6 +9,13 @@ Class {
 	#tag : 'Style'
 }
 
+{ #category : 'class initialization' }
+StSpotterStyleContributor class >> initialize [
+	"StPulseStyleContributor is the former name of this class."
+
+	self deprecatedAliases: #( #StPulseStyleContributor )
+]
+
 { #category : 'styles' }
 StSpotterStyleContributor >> styleSheetContribution [
 

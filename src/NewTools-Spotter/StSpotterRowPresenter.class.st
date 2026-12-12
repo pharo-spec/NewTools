@@ -14,6 +14,13 @@ Class {
 	#tag : 'View'
 }
 
+{ #category : 'class initialization' }
+StSpotterRowPresenter class >> initialize [
+	"StPulseRowPresenter is the former name of this class."
+
+	self deprecatedAliases: #( #StPulseRowPresenter )
+]
+
 { #category : 'layout' }
 StSpotterRowPresenter >> defaultLayout [
 

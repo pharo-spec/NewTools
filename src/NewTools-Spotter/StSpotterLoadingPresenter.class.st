@@ -12,6 +12,13 @@ Class {
 	#tag : 'View'
 }
 
+{ #category : 'class initialization' }
+StSpotterLoadingPresenter class >> initialize [
+	"StPulseLoadingPresenter is the former name of this class."
+
+	self deprecatedAliases: #( #StPulseLoadingPresenter )
+]
+
 { #category : 'layout' }
 StSpotterLoadingPresenter >> defaultLayout [
 	

@@ -14,6 +14,13 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'class initialization' }
+StSpotterModel class >> initialize [
+	"StPulseModel is the former name of this class."
+
+	self deprecatedAliases: #( #StPulseModel )
+]
+
 { #category : 'private' }
 StSpotterModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
