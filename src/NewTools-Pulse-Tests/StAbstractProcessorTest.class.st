@@ -57,11 +57,11 @@ StAbstractProcessorTest >> runForText: aText [
 
 	candidates := StMockCandidatesList new.
 	text := aText.
-	stream := StMockSpotterStream new
+	stream := StMockPulseStream new
 		receiver: candidates;
 		yourself.
 
-	context:= StSpotterContext new 
+	context:= StPulseContext new 
 		step: self;
 		stream: stream;
 		text: text;

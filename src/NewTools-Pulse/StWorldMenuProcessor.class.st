@@ -3,7 +3,7 @@ I am a simple processor that returns all the world menu entries.
 "
 Class {
 	#name : 'StWorldMenuProcessor',
-	#superclass : 'StSpotterProcessor',
+	#superclass : 'StPulseProcessor',
 	#category : 'NewTools-Pulse-Processors',
 	#package : 'NewTools-Pulse',
 	#tag : 'Processors'

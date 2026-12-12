@@ -1,9 +1,9 @@
 "
-a link with a `StSpotterProcessorLink>>#processor`.
-it is intended to work as element of a linked list.
+I am a link to a processor, see `StPulseProcessorLink>>#processor`.
+I am an element of a linked list.
 "
 Class {
-	#name : 'StSpotterProcessorLink',
+	#name : 'StPulseProcessorLink',
 	#superclass : 'DoubleLink',
 	#instVars : [
 		'headLink',
@@ -16,19 +16,19 @@ Class {
 }
 
 { #category : 'accessing' }
-StSpotterProcessorLink class >> from: aDoubleLink [
+StPulseProcessorLink class >> from: aDoubleLink [
 
 	
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> asStSpotterProcessorLink [
+StPulseProcessorLink >> asStSpotterProcessorLink [
 
 	^ self
 ]
 
 { #category : 'actions' }
-StSpotterProcessorLink >> clear [
+StPulseProcessorLink >> clear [
 
 	self
 		headLink: nil;
@@ -38,58 +38,58 @@ StSpotterProcessorLink >> clear [
 ]
 
 { #category : 'displaying' }
-StSpotterProcessorLink >> displayStringOn: stream [
+StPulseProcessorLink >> displayStringOn: stream [
 	stream 
 		nextPutAll: 'Processor link: ';
 		nextPutAll: self processor title asString
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> headLink [
+StPulseProcessorLink >> headLink [
 	^ headLink
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> headLink: anObject [
+StPulseProcessorLink >> headLink: anObject [
 	headLink := anObject
 ]
 
 { #category : 'actions' }
-StSpotterProcessorLink >> incrementSize [
+StPulseProcessorLink >> incrementSize [
 
 	size := self size + 1
 ]
 
 { #category : 'testing' }
-StSpotterProcessorLink >> isEmpty [
+StPulseProcessorLink >> isEmpty [
 
 	^ self headLink isNil
 ]
 
 { #category : 'testing' }
-StSpotterProcessorLink >> isFull [
+StPulseProcessorLink >> isFull [
 
 	^ self size = self processor itemsLimit
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> processor [
+StPulseProcessorLink >> processor [
 
 	^ self value
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> size [
+StPulseProcessorLink >> size [
 
 	^ size ifNil: [ size := 0 ]
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> tailLink [
+StPulseProcessorLink >> tailLink [
 	^ tailLink
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> tailLink: anObject [
+StPulseProcessorLink >> tailLink: anObject [
 	tailLink := anObject
 ]

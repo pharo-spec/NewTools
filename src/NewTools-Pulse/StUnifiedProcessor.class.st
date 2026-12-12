@@ -12,7 +12,7 @@ My source is a complex one:
 "
 Class {
 	#name : 'StUnifiedProcessor',
-	#superclass : 'StSpotterProcessor',
+	#superclass : 'StPulseProcessor',
 	#instVars : [
 		'categories'
 	],

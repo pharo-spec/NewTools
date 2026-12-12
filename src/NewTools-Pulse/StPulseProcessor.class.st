@@ -1,18 +1,16 @@
 "
-I am a extensible spotter processor. 
-I perform the integration with Spotter, but also I handle the lifecycle of the query, creating it from the spotter context; storing the results and the filter. 
+I am the superclass of the processors that produce the results shown by Pulse.
+I handle the lifecycle of a query: I am created from a `StPulseContext`, I store the results and the filter, and I notify when the query finishes so the Pulse UI can show it correctly.
 
-The filter is divided in two instance variables. The #filter contains the whole iterator that will be used. As some of the parts of the decorator requires to be notified when the filtering text is changed there is a collection of filters that require this.
+The filter is divided in two instance variables. The #filter contains the whole iterator that will be used. As some of the parts of the decorator require to be notified when the filtering text changes, there is a collection of filters that require this.
 
-My subclasses should implement #newTextFilteringSource to return the filtering iterator to use or newSource if the iterator building is more complex (see StUnifiedProcessor).
+My subclasses should implement #newTextFilteringSource to return the filtering iterator to use, or #newSource if the iterator building is more complex (see `StUnifiedProcessor`).
+They can also override #configureFilter to extend the configuration of the source when the query changes.
 
-My subclasses can override #installKeymappingsOn: to install keybindings in Spotter.
-Also, there is #configureFilter to extend the configuration of the source when there is a change in the query.
-
-I also handled the notifications when the query finish, so Spotter UI can show it correctly.
+`StSpotterProcessor` is a deprecated alias for me.
 "
 Class {
-	#name : 'StSpotterProcessor',
+	#name : 'StPulseProcessor',
 	#superclass : 'Object',
 	#instVars : [
 		'order',
@@ -31,37 +29,44 @@ Class {
 }
 
 { #category : 'accessing' }
-StSpotterProcessor class >> allConcreteSubclasses [
+StPulseProcessor class >> allConcreteSubclasses [
 	
 	^ self allSubclasses reject: [ :e | e isAbstract ]
 ]
 
 { #category : 'default-settings' }
-StSpotterProcessor class >> defaultEnabled [
+StPulseProcessor class >> defaultEnabled [
 
 	^ self subclassResponsibility 
 ]
 
 { #category : 'settings' }
-StSpotterProcessor class >> enabled [ 
+StPulseProcessor class >> enabled [ 
 
 	^ enabled ifNil: [ self defaultEnabled ]
 ]
 
 { #category : 'settings' }
-StSpotterProcessor class >> enabled: aValue [
+StPulseProcessor class >> enabled: aValue [
 
 	enabled := aValue
 ]
 
-{ #category : 'testing' }
-StSpotterProcessor class >> isAbstract [ 
+{ #category : 'class initialization' }
+StPulseProcessor class >> initialize [
+	"StSpotterProcessor is the former name of this class. Processors of other projects still inherit from it."
 
-	^ self == StSpotterProcessor 
+	self deprecatedAliases: #( #StSpotterProcessor )
 ]
 
 { #category : 'testing' }
-StSpotterProcessor class >> isEnabled [
+StPulseProcessor class >> isAbstract [ 
+
+	^ self == StPulseProcessor 
+]
+
+{ #category : 'testing' }
+StPulseProcessor class >> isEnabled [
 
 	self isAbstract
 		ifTrue: [ ^ false ].
@@ -69,29 +74,29 @@ StSpotterProcessor class >> isEnabled [
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor class >> order [
+StPulseProcessor class >> order [
 	
 	^ self subclassResponsibility 
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor class >> title [
+StPulseProcessor class >> title [
 	
 	^ self subclassResponsibility 
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> allFilteredCandidates [
+StPulseProcessor >> allFilteredCandidates [
 
 	| result |
 	self configureFilter  .
 	result := OrderedCollection new.
-	[ self filter atEnd or: [ result size > StSpotterPragmaBasedProcessor defaultNestedItemsLimit ]] whileFalse: [ result add: self filter next ].
+	[ self filter atEnd or: [ result size > StPulsePragmaBasedProcessor defaultNestedItemsLimit ]] whileFalse: [ result add: self filter next ].
 	^ result
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> configureFilter [
+StPulseProcessor >> configureFilter [
 
 	self ensureFilter.
 	textFilteringIterators do: [ :each | 
@@ -99,14 +104,14 @@ StSpotterProcessor >> configureFilter [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> ensureFilter [
+StPulseProcessor >> ensureFilter [
 
 	^ filter ifNil: [
 		filter := self newSource ]
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> executeFullQuery [
+StPulseProcessor >> executeFullQuery [
 
 	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) 
 		ifTrue: [ ^ self ].
@@ -127,7 +132,7 @@ StSpotterProcessor >> executeFullQuery [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> executeQuery [
+StPulseProcessor >> executeQuery [
 
 	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) 
 		ifTrue: [ ^ self ].
@@ -148,13 +153,13 @@ StSpotterProcessor >> executeQuery [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> filter [ 
+StPulseProcessor >> filter [ 
 	
 	^ filter ifNil: [ self ensureFilter ]
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> filterAllInContext: aSpotterContext [ 
+StPulseProcessor >> filterAllInContext: aSpotterContext [ 
 
 	self notifyStarted: aSpotterContext.
 	self query updateFromContext: aSpotterContext.
@@ -163,7 +168,7 @@ StSpotterProcessor >> filterAllInContext: aSpotterContext [
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> filterInContext: aSpotterContext [ 
+StPulseProcessor >> filterInContext: aSpotterContext [ 
 
 	self notifyStarted: aSpotterContext.
 	self query updateFromContext: aSpotterContext.
@@ -172,55 +177,55 @@ StSpotterProcessor >> filterInContext: aSpotterContext [
 ]
 
 { #category : 'initialization' }
-StSpotterProcessor >> initialize [
+StPulseProcessor >> initialize [
 
 	super initialize.
 	running := false.
 ]
 
 { #category : 'key-bindings' }
-StSpotterProcessor >> installKeymappingsOn: aPresenter [ 
+StPulseProcessor >> installKeymappingsOn: aPresenter [ 
 	"Nothing to do"
 ]
 
 { #category : 'key-bindings' }
-StSpotterProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
+StPulseProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
 
 	self installKeymappingsOn: aPresenter
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> isRelevantForQuery: categoryQueryPrefix [
+StPulseProcessor >> isRelevantForQuery: categoryQueryPrefix [
 
 	^ (self title asLowercase copyReplaceAll: String space with: '')
 			beginsWith: categoryQueryPrefix
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> isRunning [ 
+StPulseProcessor >> isRunning [ 
 
 	^ running
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> itemName [
+StPulseProcessor >> itemName [
 
 	^ [ :anItem | anItem asString ]
 ]
 
 { #category : 'key-bindings' }
-StSpotterProcessor >> keyBinding [ 
+StPulseProcessor >> keyBinding [ 
 	^ nil
 ]
 
 { #category : 'configuration' }
-StSpotterProcessor >> maxResults [
+StPulseProcessor >> maxResults [
 
-	^ StSpotterPragmaBasedProcessor defaultItemsLimit
+	^ StPulsePragmaBasedProcessor defaultItemsLimit
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> newSource [
+StPulseProcessor >> newSource [
 
 	| source |
 	source := self newTextFilteringSource.
@@ -233,13 +238,13 @@ StSpotterProcessor >> newSource [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> newTextFilteringSource [
+StPulseProcessor >> newTextFilteringSource [
 
 	self subclassResponsibility 
 ]
 
 { #category : 'events' }
-StSpotterProcessor >> notifyEnded: aSpotterContext [
+StPulseProcessor >> notifyEnded: aSpotterContext [
 
 	running := false.
 	aSpotterContext stream 
@@ -249,7 +254,7 @@ StSpotterProcessor >> notifyEnded: aSpotterContext [
 ]
 
 { #category : 'events' }
-StSpotterProcessor >> notifyStarted: aSpotterContext [
+StPulseProcessor >> notifyStarted: aSpotterContext [
 
 	running := true.
 	aSpotterContext stream 
@@ -259,19 +264,19 @@ StSpotterProcessor >> notifyStarted: aSpotterContext [
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> order [
+StPulseProcessor >> order [
 
 	^ order ifNil: [ self class order ]
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> order: aNumber [
+StPulseProcessor >> order: aNumber [
 
 	^ order
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> query [
+StPulseProcessor >> query [
 
 	^ query ifNil: [ 
 		query := StQuery new 
@@ -280,31 +285,31 @@ StSpotterProcessor >> query [
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> query: aQuery [
+StPulseProcessor >> query: aQuery [
 
 	query := aQuery
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> render: anEntry [
+StPulseProcessor >> render: anEntry [
 		
 	^ anEntry render
 ]
 
 { #category : 'configuration' }
-StSpotterProcessor >> showForEmptyQuery [
+StPulseProcessor >> showForEmptyQuery [
 
 	^ false
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> stop [
+StPulseProcessor >> stop [
 
 	running := false
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> title [
+StPulseProcessor >> title [
 
 	^ self class title
 ]

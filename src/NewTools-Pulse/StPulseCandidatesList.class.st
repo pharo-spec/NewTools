@@ -1,8 +1,8 @@
 "
-Maintains a list of candidates (results of a `StSpotterQuery`).
+I maintain the list of candidates, the results of a Pulse search, and announce when candidates are added.
 "
 Class {
-	#name : 'StSpotterCandidatesList',
+	#name : 'StPulseCandidatesList',
 	#superclass : 'Object',
 	#instVars : [
 		'categories',
@@ -17,7 +17,7 @@ Class {
 }
 
 { #category : 'adding/removing' }
-StSpotterCandidatesList >> addAllCandidates: aCollection in: aProcessor [
+StPulseCandidatesList >> addAllCandidates: aCollection in: aProcessor [
 	| allLinks |
 	
 	allLinks := aCollection collect: [ :each | 
@@ -36,7 +36,7 @@ StSpotterCandidatesList >> addAllCandidates: aCollection in: aProcessor [
 ]
 
 { #category : 'adding/removing' }
-StSpotterCandidatesList >> addCandidate: anObjectOrLink in: aProcessor [
+StPulseCandidatesList >> addCandidate: anObjectOrLink in: aProcessor [
 	"before adding candidates we need to define all categories, because their order is important"
 	| processorLink candidateLink |
 	
@@ -58,7 +58,7 @@ StSpotterCandidatesList >> addCandidate: anObjectOrLink in: aProcessor [
 ]
 
 { #category : 'adding/removing' }
-StSpotterCandidatesList >> addProcessor: aProcessor [
+StPulseCandidatesList >> addProcessor: aProcessor [
 	| processorLink |
 	
 	processorLink := aProcessor asStSpotterProcessorLink.
@@ -70,56 +70,56 @@ StSpotterCandidatesList >> addProcessor: aProcessor [
 ]
 
 { #category : 'accessing' }
-StSpotterCandidatesList >> announcer [
+StPulseCandidatesList >> announcer [
 	^ announcer ifNil: [ announcer := Announcer new ]
 ]
 
 { #category : 'accessing' }
-StSpotterCandidatesList >> candidates [
+StPulseCandidatesList >> candidates [
 
 	^ candidates ifNil: [ candidates := DoubleLinkedList new ]
 ]
 
 { #category : 'processors' }
-StSpotterCandidatesList >> getProcessorLink: aProcessor [
+StPulseCandidatesList >> getProcessorLink: aProcessor [
 
 	^ self processorLinksMap at: aProcessor ifAbsentPut: [ self addProcessor: aProcessor ]
 ]
 
 { #category : 'candidates' }
-StSpotterCandidatesList >> head [
+StPulseCandidatesList >> head [
 
 	^ self candidates head
 ]
 
 { #category : 'initialization' }
-StSpotterCandidatesList >> initialize [
+StPulseCandidatesList >> initialize [
 
 	super initialize.
 	count := 0
 ]
 
 { #category : 'testing' }
-StSpotterCandidatesList >> isEmpty [
+StPulseCandidatesList >> isEmpty [
 	"Return true if there are no candidates in the list, false otherwise"
 	^ self candidates isEmpty
 ]
 
 { #category : 'testing' }
-StSpotterCandidatesList >> isNotEmpty [
+StPulseCandidatesList >> isNotEmpty [
 	"Return true if there is at least one candidate in the list, false otherwise"
 
 	^ self candidates isNotEmpty
 ]
 
 { #category : 'notifying' }
-StSpotterCandidatesList >> notifyAllCandidatesRemoved [
+StPulseCandidatesList >> notifyAllCandidatesRemoved [
 
 	"self announcer announce: (GTSpotterAllCandidatesRemoved new)"
 ]
 
 { #category : 'notifying' }
-StSpotterCandidatesList >> notifyCandidateAdded: aCandidateLink in: aProcessor [
+StPulseCandidatesList >> notifyCandidateAdded: aCandidateLink in: aProcessor [
 
 	self announcer announce: (StSpotterCandidateAdded new 
 		candidateLink: aCandidateLink; 
@@ -128,7 +128,7 @@ StSpotterCandidatesList >> notifyCandidateAdded: aCandidateLink in: aProcessor [
 ]
 
 { #category : 'stream handling' }
-StSpotterCandidatesList >> onAmountChanged: anInteger in: aProcessor [
+StPulseCandidatesList >> onAmountChanged: anInteger in: aProcessor [
 	"Amount must be non-negative"
 	"If amount is not positive there is no need to do anything"
 	
@@ -140,7 +140,7 @@ StSpotterCandidatesList >> onAmountChanged: anInteger in: aProcessor [
 ]
 
 { #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inEmpty: aProcessorLink [
+StPulseCandidatesList >> privateAddCandidate: aCandidateLink inEmpty: aProcessorLink [
 	| head current |
 	current := aProcessorLink.	"not nil"
 	head := nil.	"nil"
@@ -163,7 +163,7 @@ StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inEmpty: aProcess
 ]
 
 { #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aProcessorLink [
+StPulseCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aProcessorLink [
 	
 	"aCandidateLink weight
 		ifNotNil: [ ^ self privateAddCandidate: aCandidateLink weightedIn: aProcessorLink ]."
@@ -176,32 +176,32 @@ StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aProc
 ]
 
 { #category : 'notifying' }
-StSpotterCandidatesList >> processorEnded: aProcessor [
+StPulseCandidatesList >> processorEnded: aProcessor [
 
 	self announcer announce: (StSpotterProcessorEnded newProcessor: self)
 ]
 
 { #category : 'accessing' }
-StSpotterCandidatesList >> processorLinksMap [
+StPulseCandidatesList >> processorLinksMap [
 
 	^ processorLinksMap ifNil: [ processorLinksMap := Dictionary new ]
 	
 ]
 
 { #category : 'notifying' }
-StSpotterCandidatesList >> processorStarted: aProcessor [
+StPulseCandidatesList >> processorStarted: aProcessor [
 
 	self announcer announce: (StSpotterProcessorStarted newProcessor: self)
 ]
 
 { #category : 'accessing' }
-StSpotterCandidatesList >> processors [
+StPulseCandidatesList >> processors [
 
 	^ categories ifNil: [ categories := DoubleLinkedList new ].
 ]
 
 { #category : 'adding/removing' }
-StSpotterCandidatesList >> removeAllCandidates [
+StPulseCandidatesList >> removeAllCandidates [
 
 	self processors linksDo: [ :each | each clear ].
 	self candidates removeAll.
@@ -209,7 +209,7 @@ StSpotterCandidatesList >> removeAllCandidates [
 ]
 
 { #category : 'candidates' }
-StSpotterCandidatesList >> stTail [
+StPulseCandidatesList >> stTail [
 
 	^ self candidates stTail
 ]

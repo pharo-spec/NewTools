@@ -3,13 +3,13 @@ Extension { #name : 'Object' }
 { #category : '*NewTools-Pulse' }
 Object >> asStSpotterCandidateLink [
 
-	^ StSpotterCandidateLink value: self
+	^ StPulseCandidateLink value: self
 ]
 
 { #category : '*NewTools-Pulse' }
 Object >> asStSpotterProcessorLink [
 
-	^ StSpotterProcessorLink value: self
+	^ StPulseProcessorLink value: self
 ]
 
 { #category : '*NewTools-Pulse' }

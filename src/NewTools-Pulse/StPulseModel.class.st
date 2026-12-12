@@ -19,14 +19,14 @@ StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
 	| candidateList stream context processor |
 	
-	candidateList := StSpotterCandidatesList new.
+	candidateList := StPulseCandidatesList new.
 	candidateList announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self.
-	stream := StSpotterStream new 
+	stream := StPulseStream new 
 		onAddedSelector: #addCandidate:in:;
 		receiver: candidateList;
 		yourself.
 
-	context:= StSpotterContext new 
+	context:= StPulseContext new 
 		step: self;
 		stream: stream;
 		text: text;
@@ -51,14 +51,14 @@ StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
 	| candidateList stream context processor |
 	
-	candidateList := StSpotterCandidatesList new.
+	candidateList := StPulseCandidatesList new.
 	candidateList announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self.
-	stream := StSpotterStream new 
+	stream := StPulseStream new 
 		onAddedSelector: #addCandidate:in:;
 		receiver: candidateList;
 		yourself.
 
-	context:= StSpotterContext new 
+	context:= StPulseContext new 
 		step: self;
 		stream: stream;
 		text: text;

@@ -1,5 +1,9 @@
+"
+I hold the settings of the Pulse processors: the default limit of items and the default limit of nested items.
+`StSpotterPragmaBasedProcessor` is a deprecated alias for me.
+"
 Class {
-	#name : 'StSpotterPragmaBasedProcessor',
+	#name : 'StPulsePragmaBasedProcessor',
 	#superclass : 'Object',
 	#instVars : [
 		'allFilteredCandidates',
@@ -16,31 +20,38 @@ Class {
 }
 
 { #category : 'accessing - defaults' }
-StSpotterPragmaBasedProcessor class >> defaultItemsLimit [
+StPulsePragmaBasedProcessor class >> defaultItemsLimit [
 
 	^ DefaultItemsLimit ifNil: [ DefaultItemsLimit := 25 ]
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterPragmaBasedProcessor class >> defaultItemsLimit: aValue [
+StPulsePragmaBasedProcessor class >> defaultItemsLimit: aValue [
 
 	DefaultItemsLimit := aValue
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterPragmaBasedProcessor class >> defaultNestedItemsLimit [
+StPulsePragmaBasedProcessor class >> defaultNestedItemsLimit [
 
 	^ DefaultNestedItemsLimit ifNil: [ DefaultNestedItemsLimit := 2000 ]
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterPragmaBasedProcessor class >> defaultNestedItemsLimit: aValue [
+StPulsePragmaBasedProcessor class >> defaultNestedItemsLimit: aValue [
 
 	DefaultNestedItemsLimit := aValue
 ]
 
+{ #category : 'class initialization' }
+StPulsePragmaBasedProcessor class >> initialize [
+	"StSpotterPragmaBasedProcessor is the former name of this class."
+
+	self deprecatedAliases: #( #StSpotterPragmaBasedProcessor )
+]
+
 { #category : 'settings' }
-StSpotterPragmaBasedProcessor class >> settingsOn: aBuilder [
+StPulsePragmaBasedProcessor class >> settingsOn: aBuilder [
 
 	<systemsettings>
 	(aBuilder setting: #defaultItemsLimit)
@@ -61,24 +72,24 @@ StSpotterPragmaBasedProcessor class >> settingsOn: aBuilder [
 ]
 
 { #category : 'public' }
-StSpotterPragmaBasedProcessor >> allFilteredCandidates [
+StPulsePragmaBasedProcessor >> allFilteredCandidates [
 	^ allFilteredCandidates ifNil: [ allFilteredCandidates := OrderedCollection new ]
 ]
 
 { #category : 'displaying' }
-StSpotterPragmaBasedProcessor >> displayStringOn: stream [
+StPulsePragmaBasedProcessor >> displayStringOn: stream [
 	stream 
 		nextPutAll: 'Processor: ';
 		nextPutAll: self title asString
 ]
 
 { #category : 'private' }
-StSpotterPragmaBasedProcessor >> doContinueFilterInContext: aSpotterContext [
+StPulsePragmaBasedProcessor >> doContinueFilterInContext: aSpotterContext [
 	^ aSpotterContext doContinueFilterForProcessor: self
 ]
 
 { #category : 'private' }
-StSpotterPragmaBasedProcessor >> doFilterInContext: aSpotterContext [
+StPulsePragmaBasedProcessor >> doFilterInContext: aSpotterContext [
 	"override this method to:
 	- add items to the stream
 	- return all found items at the end"
@@ -86,7 +97,7 @@ StSpotterPragmaBasedProcessor >> doFilterInContext: aSpotterContext [
 ]
 
 { #category : 'private' }
-StSpotterPragmaBasedProcessor >> filterInContext: aSpotterContext [
+StPulsePragmaBasedProcessor >> filterInContext: aSpotterContext [
 
 	running := true.
 	aSpotterContext stream 
@@ -108,14 +119,14 @@ StSpotterPragmaBasedProcessor >> filterInContext: aSpotterContext [
 ]
 
 { #category : 'initialization' }
-StSpotterPragmaBasedProcessor >> initialize [ 
+StPulsePragmaBasedProcessor >> initialize [ 
 
 	super initialize.
 	running := false
 ]
 
 { #category : 'key-bindings' }
-StSpotterPragmaBasedProcessor >> installKeymappingsOn: aSpotterMorph [
+StPulsePragmaBasedProcessor >> installKeymappingsOn: aSpotterMorph [
 
 	self flag: #TODO. "This should be used?"
 	"self keyBinding
@@ -128,12 +139,12 @@ StSpotterPragmaBasedProcessor >> installKeymappingsOn: aSpotterMorph [
 ]
 
 { #category : 'key-bindings' }
-StSpotterPragmaBasedProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
+StPulsePragmaBasedProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
 
 ]
 
 { #category : 'testing' }
-StSpotterPragmaBasedProcessor >> isRelevantForQuery: categoryQueryPrefix [
+StPulsePragmaBasedProcessor >> isRelevantForQuery: categoryQueryPrefix [
 	| trimmedProcessorTitle |
 	trimmedProcessorTitle := self title asLowercase 
 										copyReplaceAll: String space
@@ -142,58 +153,58 @@ StSpotterPragmaBasedProcessor >> isRelevantForQuery: categoryQueryPrefix [
 ]
 
 { #category : 'testing' }
-StSpotterPragmaBasedProcessor >> isRunning [ 
+StPulsePragmaBasedProcessor >> isRunning [ 
 	
 	^ running
 ]
 
 { #category : 'key-bindings' }
-StSpotterPragmaBasedProcessor >> keyBinding [
+StPulsePragmaBasedProcessor >> keyBinding [
 
 	^ nil
 ]
 
 { #category : 'accessing' }
-StSpotterPragmaBasedProcessor >> order [
+StPulsePragmaBasedProcessor >> order [
 	"Return assigned spotter order used to arrange categories in spotter UI"
 	^ order
 ]
 
 { #category : 'accessing' }
-StSpotterPragmaBasedProcessor >> order: aNumber [
+StPulsePragmaBasedProcessor >> order: aNumber [
 	"Assign to processor its spotter order to arrange categories
 	within spotter ui"
 	order := aNumber
 ]
 
 { #category : 'private' }
-StSpotterPragmaBasedProcessor >> prepareProcessorInContext: aContext [
+StPulsePragmaBasedProcessor >> prepareProcessorInContext: aContext [
 	allFilteredCandidates := nil
 ]
 
 { #category : 'testing' }
-StSpotterPragmaBasedProcessor >> shouldFilterInContext: aSpotterContext [
+StPulsePragmaBasedProcessor >> shouldFilterInContext: aSpotterContext [
 	^ aSpotterContext isNotEmpty 
 		or: [ self wantsToDisplayOnEmptyQuery ]
 ]
 
 { #category : 'accessing' }
-StSpotterPragmaBasedProcessor >> stop [
+StPulsePragmaBasedProcessor >> stop [
 	
 	running := false
 ]
 
 { #category : 'accessing' }
-StSpotterPragmaBasedProcessor >> title [
+StPulsePragmaBasedProcessor >> title [
 	self subclassResponsibility
 ]
 
 { #category : 'accessing' }
-StSpotterPragmaBasedProcessor >> wantsToDisplayOnEmptyQuery [
+StPulsePragmaBasedProcessor >> wantsToDisplayOnEmptyQuery [
 	^ true
 ]
 
 { #category : 'private' }
-StSpotterPragmaBasedProcessor >> withItemsLimit: aLimit do: aBlock [
+StPulsePragmaBasedProcessor >> withItemsLimit: aLimit do: aBlock [
 	^ aBlock value
 ]

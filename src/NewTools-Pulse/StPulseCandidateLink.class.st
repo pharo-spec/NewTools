@@ -1,9 +1,9 @@
 "
-a link with a `StSpotterCandidateLink>>#candidate`.
-it is intended to work as element of a linked list.
+I am a link to a candidate, see `StPulseCandidateLink>>#candidate`.
+I am an element of a linked list.
 "
 Class {
-	#name : 'StSpotterCandidateLink',
+	#name : 'StPulseCandidateLink',
 	#superclass : 'DoubleLink',
 	#instVars : [
 		'processorLink',
@@ -16,30 +16,30 @@ Class {
 }
 
 { #category : 'comparing' }
-StSpotterCandidateLink >> < anotherCandidateLink [
+StPulseCandidateLink >> < anotherCandidateLink [
 
 	^ self weight < anotherCandidateLink weight
 ]
 
 { #category : 'comparing' }
-StSpotterCandidateLink >> > anotherCandidateLink [
+StPulseCandidateLink >> > anotherCandidateLink [
 
 	^ self weight > anotherCandidateLink weight
 ]
 
 { #category : 'converting' }
-StSpotterCandidateLink >> asStSpotterCandidateLink [
+StPulseCandidateLink >> asStSpotterCandidateLink [
 
 	^ self
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> candidate [
+StPulseCandidateLink >> candidate [
 	^ self value
 ]
 
 { #category : 'copying' }
-StSpotterCandidateLink >> copy [
+StPulseCandidateLink >> copy [
 	| link |
 	
 	link := self class value: self value.
@@ -51,14 +51,14 @@ StSpotterCandidateLink >> copy [
 ]
 
 { #category : 'displaying' }
-StSpotterCandidateLink >> displayStringOn: stream [
+StPulseCandidateLink >> displayStringOn: stream [
 
 	stream nextPutAll: 'Candidate link: '.
 	self value displayStringOn: stream 
 ]
 
 { #category : 'testing' }
-StSpotterCandidateLink >> matchesText: aString [
+StPulseCandidateLink >> matchesText: aString [
 	
 	^ self value 
 		ifNotNil: [ self value matchesText: aString ]
@@ -66,40 +66,40 @@ StSpotterCandidateLink >> matchesText: aString [
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> next [
+StPulseCandidateLink >> next [
 	^ self nextLink
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> previous [
+StPulseCandidateLink >> previous [
 	^ self previousLink
 ]
 
 { #category : 'private' }
-StSpotterCandidateLink >> privateProcessorLink: aLink [
+StPulseCandidateLink >> privateProcessorLink: aLink [
 
 	processorLink := aLink
 ]
 
 { #category : 'private' }
-StSpotterCandidateLink >> privateRenderingProcessorLink: aLink [
+StPulseCandidateLink >> privateRenderingProcessorLink: aLink [
 
 	renderingProcessorLink := aLink
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> processor [
+StPulseCandidateLink >> processor [
 
 	^ self processorLink value
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> processorLink [
+StPulseCandidateLink >> processorLink [
 	^ processorLink
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> processorLink: anObject [
+StPulseCandidateLink >> processorLink: anObject [
 
 	"we set rendering processor only if one is not set. it allows to have a collection of items,
 	that have different rendering processors"
@@ -110,7 +110,7 @@ StSpotterCandidateLink >> processorLink: anObject [
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> renderingProcessor: aProcessorLink [
+StPulseCandidateLink >> renderingProcessor: aProcessorLink [
 
 	renderingProcessorLink ifNil: [ 
 		renderingProcessorLink := aProcessorLink processor asStSpotterProcessorLink ].
@@ -118,13 +118,13 @@ StSpotterCandidateLink >> renderingProcessor: aProcessorLink [
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> weight [
+StPulseCandidateLink >> weight [
 
 	^ weight
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> weight: anObject [ 
+StPulseCandidateLink >> weight: anObject [ 
 
 	weight := anObject
 ]

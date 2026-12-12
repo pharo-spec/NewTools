@@ -3,7 +3,7 @@ I am an abstract processor that is used when the results collection already exis
 "
 Class {
 	#name : 'StCollectionBasedProcessor',
-	#superclass : 'StSpotterProcessor',
+	#superclass : 'StPulseProcessor',
 	#category : 'NewTools-Pulse-Processors',
 	#package : 'NewTools-Pulse',
 	#tag : 'Processors'

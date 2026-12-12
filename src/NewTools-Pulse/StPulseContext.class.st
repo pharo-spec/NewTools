@@ -1,9 +1,9 @@
 "
-Defines the context execution of a `StSpotterQuery`. 
-It has the `StSpotterContext>>#text` that is being searched and the `StSpotterContext>>#stream` for it. 
+I am the context of a Pulse search.
+I know the text being searched, see `StPulseContext>>#text`, and the stream receiving its results, see `StPulseContext>>#stream`.
 "
 Class {
-	#name : 'StSpotterContext',
+	#name : 'StPulseContext',
 	#superclass : 'Object',
 	#instVars : [
 		'step',
@@ -24,7 +24,7 @@ Class {
 }
 
 { #category : 'public' }
-StSpotterContext >> addItem: anObject [
+StPulseContext >> addItem: anObject [
 
 	self stream 
 		addObject: anObject 
@@ -32,32 +32,32 @@ StSpotterContext >> addItem: anObject [
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> cache [
+StPulseContext >> cache [
 	^ cache
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> cache: anObject [
+StPulseContext >> cache: anObject [
 	cache := anObject
 ]
 
 { #category : 'public' }
-StSpotterContext >> cacheAt: aSymbol [
+StPulseContext >> cacheAt: aSymbol [
 	^ self cacheAt: aSymbol ifAbsent: [ nil ]
 ]
 
 { #category : 'public' }
-StSpotterContext >> cacheAt: aSymbol ifAbsent: aBlock [
+StPulseContext >> cacheAt: aSymbol ifAbsent: aBlock [
 	^ self cache at: aSymbol ifAbsent: aBlock
 ]
 
 { #category : 'public' }
-StSpotterContext >> cacheAt: aSymbol ifAbsentPut: aBlock [
+StPulseContext >> cacheAt: aSymbol ifAbsentPut: aBlock [
 	^ self cache at: aSymbol ifAbsentPut: aBlock
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterContext >> defaultCache [
+StPulseContext >> defaultCache [
 	^ IdentityDictionary new 
 		at: #processorsAndFilters put: (IdentityDictionary new: 100); " not a limitation, just a reasonable start size "
 		at: #processorsAndStreamed put: (IdentityDictionary new: 100); " not a limitation, just a reasonable start size "
@@ -65,22 +65,22 @@ StSpotterContext >> defaultCache [
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterContext >> defaultContinuing [
+StPulseContext >> defaultContinuing [
 	^ false
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterContext >> defaultText [
+StPulseContext >> defaultText [
 	^ ''
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterContext >> defaultTextTrimmed [
+StPulseContext >> defaultTextTrimmed [
 	^ self text trimBoth
 ]
 
 { #category : 'private' }
-StSpotterContext >> doContinueFilterForProcessor: aGTProcessor [
+StPulseContext >> doContinueFilterForProcessor: aGTProcessor [
 	self processor: aGTProcessor.
 	self filter: ((self cache at: #processorsAndFilters) at: aGTProcessor).
 	self streamed: ((self cache at: #processorsAndStreamed) at: aGTProcessor).
@@ -89,23 +89,23 @@ StSpotterContext >> doContinueFilterForProcessor: aGTProcessor [
 ]
 
 { #category : 'comparing' }
-StSpotterContext >> equals: aContext [
+StPulseContext >> equals: aContext [
 	aContext ifNil: [ ^ false ].
    ^ self matches: aContext search
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> filter [
+StPulseContext >> filter [
 	^ filter
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> filter: anObject [
+StPulseContext >> filter: anObject [
 	filter := anObject
 ]
 
 { #category : 'initialization' }
-StSpotterContext >> initialize [
+StPulseContext >> initialize [
 	super initialize.
 	
 	cache := self defaultCache.
@@ -114,95 +114,95 @@ StSpotterContext >> initialize [
 ]
 
 { #category : 'testing' }
-StSpotterContext >> isEmpty [
+StPulseContext >> isEmpty [
 	^ self text isNil
 		or: [ self textTrimmed isEmpty ]
 ]
 
 { #category : 'testing' }
-StSpotterContext >> isNotEmpty [
+StPulseContext >> isNotEmpty [
 	^ self isEmpty not
 ]
 
 { #category : 'public' }
-StSpotterContext >> itemsLimit [
+StPulseContext >> itemsLimit [
 	^ self processor itemsLimit
 ]
 
 { #category : 'testing' }
-StSpotterContext >> matches: aString [
+StPulseContext >> matches: aString [
 	^ self isEmpty not
 		and: [ self search = aString ]
 ]
 
 { #category : 'testing' }
-StSpotterContext >> notEmpty [
+StPulseContext >> notEmpty [
 	self deprecated: 'Use isNotEmpty' in: #Pharo15 transformWith: '`@rec notEmpty' ->  '`@rec isNotEmpty'.
 	^ self isEmpty not
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> processor [
+StPulseContext >> processor [
 	^ processor
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> processor: anObject [
+StPulseContext >> processor: anObject [
 	processor := anObject
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> search [
+StPulseContext >> search [
 	^ search
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> search: anObject [
+StPulseContext >> search: anObject [
 	" search stores the fully entered text (including categories) "
 	search := anObject
 ]
 
 { #category : 'accessing - dynamic' }
-StSpotterContext >> spotter [
+StPulseContext >> spotter [
 	^ self step spotter
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> step [
+StPulseContext >> step [
 	^ step
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> step: anObject [
+StPulseContext >> step: anObject [
 	step := anObject
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> stream [
+StPulseContext >> stream [
 	^ stream
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> stream: anObject [
+StPulseContext >> stream: anObject [
 	stream := anObject
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> streamed: anObject [
+StPulseContext >> streamed: anObject [
 	streamed := anObject
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> text [
+StPulseContext >> text [
 	^ text
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> text: anObject [
+StPulseContext >> text: anObject [
 	text := anObject ifNil: [ self defaultText ]
 ]
 
 { #category : 'public' }
-StSpotterContext >> textTrimmed [
+StPulseContext >> textTrimmed [
 	^ textTrimmed ifNil: [ textTrimmed := self defaultTextTrimmed ]
 ]

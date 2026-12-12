@@ -1,8 +1,8 @@
 "
-A place to store the results of a `StSpotterQuery` and to send notifications about it.
+I am a place to store the results of a Pulse search and to send announcements about it.
 "
 Class {
-	#name : 'StSpotterStream',
+	#name : 'StPulseStream',
 	#superclass : 'Object',
 	#instVars : [
 		'onAddedSelector',
@@ -16,7 +16,7 @@ Class {
 }
 
 { #category : 'adding/removing' }
-StSpotterStream >> addObject: firstObject inProcessor: secondObject [
+StPulseStream >> addObject: firstObject inProcessor: secondObject [
 
 	self 
 		performSymbol: self onAddedSelector 
@@ -25,7 +25,7 @@ StSpotterStream >> addObject: firstObject inProcessor: secondObject [
 ]
 
 { #category : 'adding/removing' }
-StSpotterStream >> addObjects: aCollection inProcessor: aProcessor [
+StPulseStream >> addObjects: aCollection inProcessor: aProcessor [
 
 	self 
 		performSymbol: #addAllCandidates:in: 
@@ -34,19 +34,19 @@ StSpotterStream >> addObjects: aCollection inProcessor: aProcessor [
 ]
 
 { #category : 'accessing' }
-StSpotterStream >> onAddedSelector [
+StPulseStream >> onAddedSelector [
 
 	^ onAddedSelector
 ]
 
 { #category : 'accessing' }
-StSpotterStream >> onAddedSelector: anObject [
+StPulseStream >> onAddedSelector: anObject [
 
 	onAddedSelector := anObject
 ]
 
 { #category : 'performing' }
-StSpotterStream >> performSymbol: aSymbol withArguments: aCollection [
+StPulseStream >> performSymbol: aSymbol withArguments: aCollection [
 	| time |
 
 	"we save current timestamp here, so that defer block can check if it belongs to the correct task"
@@ -59,17 +59,17 @@ StSpotterStream >> performSymbol: aSymbol withArguments: aCollection [
 ]
 
 { #category : 'accessing' }
-StSpotterStream >> receiver [
+StPulseStream >> receiver [
 	^ receiver
 ]
 
 { #category : 'accessing' }
-StSpotterStream >> receiver: anObject [
+StPulseStream >> receiver: anObject [
 	receiver := anObject
 ]
 
 { #category : 'adding/removing' }
-StSpotterStream >> removeAllCandidates [
+StPulseStream >> removeAllCandidates [
 
 	self 
 		performSymbol: #removeAllCandidates 
@@ -78,11 +78,11 @@ StSpotterStream >> removeAllCandidates [
 ]
 
 { #category : 'accessing' }
-StSpotterStream >> timestamp [
+StPulseStream >> timestamp [
 	^ timestamp
 ]
 
 { #category : 'accessing' }
-StSpotterStream >> timestamp: anObject [
+StPulseStream >> timestamp: anObject [
 	timestamp := anObject
 ]
