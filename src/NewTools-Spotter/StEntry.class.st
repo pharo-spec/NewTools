@@ -128,3 +128,8 @@ StEntry >> spotterPreview [
 
 	^ self content spotterPreview: SpPresenterBuilder new
 ]
+
+{ #category : 'as yet unclassified' }
+StEntry >> stActDefault [
+	^ content stActDefault 
+]

@@ -1,6 +1,6 @@
 Extension { #name : 'Class' }
 
-{ #category : '*NewTools-Spotter-Extensions' }
+{ #category : '*NewTools-Spotter' }
 Class >> spotterPreview: aBuilder [
 
 	^ aBuilder newCode
