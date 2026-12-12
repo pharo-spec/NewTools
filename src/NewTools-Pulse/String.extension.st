@@ -1,6 +1,15 @@
 Extension { #name : 'String' }
 
 { #category : '*NewTools-Pulse' }
+String >> pulsePreview: aBuilder [
+
+	^ aBuilder newText
+		beNotEditable;
+		text: self;
+		yourself
+]
+
+{ #category : '*NewTools-Pulse' }
 String >> splitCamelCase [
 	
 	| results accum previousIsLower |
@@ -21,13 +30,4 @@ String >> splitCamelCase [
 	results add: accum.
 	
 	^ results.
-]
-
-{ #category : '*NewTools-Pulse' }
-String >> spotterPreview: aBuilder [
-
-	^ aBuilder newText
-		beNotEditable;
-		text: self;
-		yourself
 ]

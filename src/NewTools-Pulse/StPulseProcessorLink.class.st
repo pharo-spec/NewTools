@@ -22,7 +22,7 @@ StPulseProcessorLink class >> from: aDoubleLink [
 ]
 
 { #category : 'accessing' }
-StPulseProcessorLink >> asStSpotterProcessorLink [
+StPulseProcessorLink >> asStPulseProcessorLink [
 
 	^ self
 ]

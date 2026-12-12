@@ -940,7 +940,7 @@ StPulse >> showPreview: aPresenter [
 
 	previewContainer removeAll.
 	aPresenter ifNil: [ ^ self ].
-	aPresenter spotterPreview ifNotNil: [ :previewPresenter |
+	aPresenter pulsePreview ifNotNil: [ :previewPresenter |
 		self addKeyboardBehavior: previewPresenter. 
 		previewContainer add: (previewPresenter
 			addStyle: 'stPulsePreview' ;

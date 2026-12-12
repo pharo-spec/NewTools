@@ -1,21 +1,21 @@
 Extension { #name : 'Object' }
 
 { #category : '*NewTools-Pulse' }
-Object >> asStSpotterCandidateLink [
+Object >> asStPulseCandidateLink [
 
 	^ StPulseCandidateLink value: self
 ]
 
 { #category : '*NewTools-Pulse' }
-Object >> asStSpotterProcessorLink [
+Object >> asStPulseProcessorLink [
 
 	^ StPulseProcessorLink value: self
 ]
 
 { #category : '*NewTools-Pulse' }
-Object >> spotterPreview: aBuilder [
+Object >> pulsePreview: aBuilder [
 
-	^ self displayString spotterPreview: aBuilder
+	^ self displayString pulsePreview: aBuilder
 ]
 
 { #category : '*NewTools-Pulse' }

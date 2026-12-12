@@ -2,8 +2,8 @@
 Announces the ammount of candidates found changed.
 "
 Class {
-	#name : 'StSpotterCandidatesAmountChanged',
-	#superclass : 'StSpotterAnnouncement',
+	#name : 'StPulseCandidatesAmountChanged',
+	#superclass : 'StPulseAnnouncement',
 	#instVars : [
 		'amount'
 	],
@@ -13,13 +13,13 @@ Class {
 }
 
 { #category : 'accessing' }
-StSpotterCandidatesAmountChanged >> amount [
+StPulseCandidatesAmountChanged >> amount [
 
 	^ amount
 ]
 
 { #category : 'accessing' }
-StSpotterCandidatesAmountChanged >> amount: anObject [
+StPulseCandidatesAmountChanged >> amount: anObject [
 
 	amount := anObject
 ]

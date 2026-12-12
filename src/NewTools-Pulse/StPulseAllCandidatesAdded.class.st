@@ -2,8 +2,8 @@
 Announce all candidates has been found.
 "
 Class {
-	#name : 'StSpotterAllCandidatesAdded',
-	#superclass : 'StSpotterAnnouncement',
+	#name : 'StPulseAllCandidatesAdded',
+	#superclass : 'StPulseAnnouncement',
 	#instVars : [
 		'candidateLinks'
 	],
@@ -13,11 +13,11 @@ Class {
 }
 
 { #category : 'accessing' }
-StSpotterAllCandidatesAdded >> candidateLinks [
+StPulseAllCandidatesAdded >> candidateLinks [
 	^ candidateLinks
 ]
 
 { #category : 'accessing' }
-StSpotterAllCandidatesAdded >> candidateLinks: anObject [
+StPulseAllCandidatesAdded >> candidateLinks: anObject [
 	candidateLinks := anObject
 ]

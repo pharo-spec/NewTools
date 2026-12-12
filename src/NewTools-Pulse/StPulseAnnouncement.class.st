@@ -2,7 +2,7 @@
 A base announcement for spotter events.
 "
 Class {
-	#name : 'StSpotterAnnouncement',
+	#name : 'StPulseAnnouncement',
 	#superclass : 'Announcement',
 	#instVars : [
 		'category'
@@ -13,13 +13,13 @@ Class {
 }
 
 { #category : 'accessing' }
-StSpotterAnnouncement >> category [
+StPulseAnnouncement >> category [
 	"Return the category (ie the kind of group of elements). This has nothing to do with class category."
 	^ category
 ]
 
 { #category : 'accessing' }
-StSpotterAnnouncement >> category: anObject [
+StPulseAnnouncement >> category: anObject [
 	"Set the category (ie the kind of group of elements). This has nothing to do with class category."
 	category := anObject
 ]

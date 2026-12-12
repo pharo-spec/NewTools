@@ -1,7 +1,7 @@
 Extension { #name : 'CompiledMethod' }
 
 { #category : '*NewTools-Pulse' }
-CompiledMethod >> spotterPreview: aBuilder [
+CompiledMethod >> pulsePreview: aBuilder [
 
 	^ aBuilder newCode
 		beForMethod: self;

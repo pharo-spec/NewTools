@@ -2,7 +2,7 @@
 Announce a processor execution started.
 "
 Class {
-	#name : 'StSpotterProcessorStarted',
+	#name : 'StPulseProcessorStarted',
 	#superclass : 'Announcement',
 	#instVars : [
 		'processor'
@@ -13,7 +13,7 @@ Class {
 }
 
 { #category : 'instance creation' }
-StSpotterProcessorStarted class >> newProcessor: aProcessor [
+StPulseProcessorStarted class >> newProcessor: aProcessor [
 
 	^ self new 
 		processor: aProcessor;
@@ -21,13 +21,13 @@ StSpotterProcessorStarted class >> newProcessor: aProcessor [
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorStarted >> processor [
+StPulseProcessorStarted >> processor [
 
 	^ processor
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorStarted >> processor: anObject [
+StPulseProcessorStarted >> processor: anObject [
 
 	processor := anObject
 ]

@@ -17,21 +17,20 @@ Class {
 { #category : 'private' }
 StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
-	| candidateList stream context processor |
-	
-	candidateList := StPulseCandidatesList new.
-	candidateList announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self.
-	stream := StPulseStream new 
-		onAddedSelector: #addCandidate:in:;
-		receiver: candidateList;
-		yourself.
 
-	context:= StPulseContext new 
-		step: self;
-		stream: stream;
-		text: text;
-		search: text;
-		yourself.
+	| candidateList stream context processor |
+	candidateList := StPulseCandidatesList new.
+	candidateList announcer when: StPulseCandidateAdded send: #candidateAdded: to: self.
+	stream := StPulseStream new
+		          onAddedSelector: #addCandidate:in:;
+		          receiver: candidateList;
+		          yourself.
+
+	context := StPulseContext new
+		           stream: stream;
+		           text: text;
+		           search: text;
+		           yourself.
 
 	(self processorsForContext: aDockSpotterContext) do: [ :each |
 		processor := each new.
@@ -49,21 +48,20 @@ StPulseModel >> candidateAdded: ann [
 { #category : 'private' }
 StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
-	| candidateList stream context processor |
-	
-	candidateList := StPulseCandidatesList new.
-	candidateList announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self.
-	stream := StPulseStream new 
-		onAddedSelector: #addCandidate:in:;
-		receiver: candidateList;
-		yourself.
 
-	context:= StPulseContext new 
-		step: self;
-		stream: stream;
-		text: text;
-		search: text;
-		yourself.
+	| candidateList stream context processor |
+	candidateList := StPulseCandidatesList new.
+	candidateList announcer when: StPulseCandidateAdded send: #candidateAdded: to: self.
+	stream := StPulseStream new
+		          onAddedSelector: #addCandidate:in:;
+		          receiver: candidateList;
+		          yourself.
+
+	context := StPulseContext new
+		           stream: stream;
+		           text: text;
+		           search: text;
+		           yourself.
 
 	(self processorsForContext: aDockSpotterContext) do: [ :each |
 		processor := each new.

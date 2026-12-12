@@ -28,7 +28,7 @@ StPulseCandidateLink >> > anotherCandidateLink [
 ]
 
 { #category : 'converting' }
-StPulseCandidateLink >> asStSpotterCandidateLink [
+StPulseCandidateLink >> asStPulseCandidateLink [
 
 	^ self
 ]
@@ -113,7 +113,7 @@ StPulseCandidateLink >> processorLink: anObject [
 StPulseCandidateLink >> renderingProcessor: aProcessorLink [
 
 	renderingProcessorLink ifNil: [ 
-		renderingProcessorLink := aProcessorLink processor asStSpotterProcessorLink ].
+		renderingProcessorLink := aProcessorLink processor asStPulseProcessorLink ].
 	processorLink ifNil: [ processorLink := aProcessorLink ]
 ]
 

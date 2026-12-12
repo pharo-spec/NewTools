@@ -58,19 +58,18 @@ StAbstractProcessorTest >> runForText: aText [
 	candidates := StMockCandidatesList new.
 	text := aText.
 	stream := StMockPulseStream new
-		receiver: candidates;
-		yourself.
+		          receiver: candidates;
+		          yourself.
 
-	context:= StPulseContext new 
-		step: self;
-		stream: stream;
-		text: text;
-		search: text;
-		yourself.
+	context := StPulseContext new
+		           stream: stream;
+		           text: text;
+		           search: text;
+		           yourself.
 
 	processor := self processor.
-			
-	processor filterInContext: context.
+
+	processor filterInContext: context
 ]
 
 { #category : 'running' }

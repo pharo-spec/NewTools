@@ -1,9 +1,9 @@
 Extension { #name : 'MenuItemMorph' }
 
 { #category : '*NewTools-Pulse' }
-MenuItemMorph >> spotterPreview: aBuilder [
+MenuItemMorph >> pulsePreview: aBuilder [
 
-	^ self balloonText spotterPreview: aBuilder
+	^ self balloonText pulsePreview: aBuilder
 ]
 
 { #category : '*NewTools-Pulse' }

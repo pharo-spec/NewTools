@@ -2,7 +2,7 @@
 Announce a processor execution ended.
 "
 Class {
-	#name : 'StSpotterProcessorEnded',
+	#name : 'StPulseProcessorEnded',
 	#superclass : 'Announcement',
 	#instVars : [
 		'processor'
@@ -13,7 +13,7 @@ Class {
 }
 
 { #category : 'instance creation' }
-StSpotterProcessorEnded class >> newProcessor: aProcessor [
+StPulseProcessorEnded class >> newProcessor: aProcessor [
 
 	^ self new 
 		processor: aProcessor;
@@ -21,13 +21,13 @@ StSpotterProcessorEnded class >> newProcessor: aProcessor [
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorEnded >> processor [
+StPulseProcessorEnded >> processor [
 
 	^ processor
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorEnded >> processor: anObject [
+StPulseProcessorEnded >> processor: anObject [
 
 	processor := anObject
 ]

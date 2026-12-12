@@ -6,7 +6,6 @@ Class {
 	#name : 'StPulseContext',
 	#superclass : 'Object',
 	#instVars : [
-		'step',
 		'stream',
 		'search',
 		'text',
@@ -160,21 +159,6 @@ StPulseContext >> search [
 StPulseContext >> search: anObject [
 	" search stores the fully entered text (including categories) "
 	search := anObject
-]
-
-{ #category : 'accessing - dynamic' }
-StPulseContext >> spotter [
-	^ self step spotter
-]
-
-{ #category : 'accessing' }
-StPulseContext >> step [
-	^ step
-]
-
-{ #category : 'accessing' }
-StPulseContext >> step: anObject [
-	step := anObject
 ]
 
 { #category : 'accessing' }

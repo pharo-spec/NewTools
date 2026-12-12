@@ -23,13 +23,13 @@ StPulseCandidatesList >> addAllCandidates: aCollection in: aProcessor [
 	allLinks := aCollection collect: [ :each | 
 		| processorLink candidateLink |
 		processorLink := self getProcessorLink: aProcessor.
-		candidateLink := each asStSpotterCandidateLink processorLink: processorLink.	"if head is nil, it means there are no candidates yet"
+		candidateLink := each asStPulseCandidateLink processorLink: processorLink.	"if head is nil, it means there are no candidates yet"
 		candidateLink := processorLink isEmpty
 			ifTrue: [ self privateAddCandidate: candidateLink inEmpty: processorLink ]
 			ifFalse: [ self privateAddCandidate: candidateLink inNotEmpty: processorLink ].
 		candidateLink ].
 
-	self announcer announce: (StSpotterAllCandidatesAdded new
+	self announcer announce: (StPulseAllCandidatesAdded new
 		candidateLinks: allLinks;
 		category: aProcessor;
 		yourself)
@@ -42,7 +42,7 @@ StPulseCandidatesList >> addCandidate: anObjectOrLink in: aProcessor [
 	
 	"processorLink is DoubleLink"
 	processorLink := self getProcessorLink: aProcessor.
-	candidateLink := anObjectOrLink asStSpotterCandidateLink processorLink: processorLink.
+	candidateLink := anObjectOrLink asStPulseCandidateLink processorLink: processorLink.
 	
 	"if head is nil, it means there are no candidates yet"
 	candidateLink := processorLink isEmpty
@@ -61,7 +61,7 @@ StPulseCandidatesList >> addCandidate: anObjectOrLink in: aProcessor [
 StPulseCandidatesList >> addProcessor: aProcessor [
 	| processorLink |
 	
-	processorLink := aProcessor asStSpotterProcessorLink.
+	processorLink := aProcessor asStPulseProcessorLink.
 	"linking processor with it's link"
 	self processorLinksMap add: (aProcessor -> processorLink).
 	self processors addLast: processorLink.
@@ -121,7 +121,7 @@ StPulseCandidatesList >> notifyAllCandidatesRemoved [
 { #category : 'notifying' }
 StPulseCandidatesList >> notifyCandidateAdded: aCandidateLink in: aProcessor [
 
-	self announcer announce: (StSpotterCandidateAdded new 
+	self announcer announce: (StPulseCandidateAdded new 
 		candidateLink: aCandidateLink; 
 		category: aProcessor; 
 		yourself).
@@ -133,7 +133,7 @@ StPulseCandidatesList >> onAmountChanged: anInteger in: aProcessor [
 	"If amount is not positive there is no need to do anything"
 	
 	anInteger <= 0 ifTrue: [ ^ self ].
-	self announcer announce: (StSpotterCandidatesAmountChanged new 
+	self announcer announce: (StPulseCandidatesAmountChanged new 
 		amount: anInteger; 
 		category: aProcessor; 
 		yourself)
@@ -178,7 +178,7 @@ StPulseCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aProces
 { #category : 'notifying' }
 StPulseCandidatesList >> processorEnded: aProcessor [
 
-	self announcer announce: (StSpotterProcessorEnded newProcessor: self)
+	self announcer announce: (StPulseProcessorEnded newProcessor: self)
 ]
 
 { #category : 'accessing' }
@@ -191,7 +191,7 @@ StPulseCandidatesList >> processorLinksMap [
 { #category : 'notifying' }
 StPulseCandidatesList >> processorStarted: aProcessor [
 
-	self announcer announce: (StSpotterProcessorStarted newProcessor: self)
+	self announcer announce: (StPulseProcessorStarted newProcessor: self)
 ]
 
 { #category : 'accessing' }

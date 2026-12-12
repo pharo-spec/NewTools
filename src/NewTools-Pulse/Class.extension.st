@@ -1,7 +1,7 @@
 Extension { #name : 'Class' }
 
 { #category : '*NewTools-Pulse' }
-Class >> spotterPreview: aBuilder [
+Class >> pulsePreview: aBuilder [
 
 	^ aBuilder newCode
 		beForScripting;
