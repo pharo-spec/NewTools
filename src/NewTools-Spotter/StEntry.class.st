@@ -83,12 +83,6 @@ StEntry >> doEvaluate [
 	self subclassResponsibility 
 ]
 
-{ #category : 'evaluating' }
-StEntry >> evaluateFor: aSpotter [ 
-
-	self doEvaluate
-]
-
 { #category : 'comparing' }
 StEntry >> hash [
 

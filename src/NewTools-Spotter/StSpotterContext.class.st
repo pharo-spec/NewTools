@@ -56,19 +56,6 @@ StSpotterContext >> cacheAt: aSymbol ifAbsentPut: aBlock [
 	^ self cache at: aSymbol ifAbsentPut: aBlock
 ]
 
-{ #category : 'testing' }
-StSpotterContext >> canContinue [
-	 " divein / really ugly, spotter-step does not really know why it was created or where it comes from :( "
-	" another hack: diveIncategory must never continue because it just streams all items from the previous step. continuing in diveInCategory would duplicate all items! " 
-	^ self step event == #diveIn
-		or: [ self step event isNil ]
-]
-
-{ #category : 'accessing' }
-StSpotterContext >> continuing [
-	^ continuing
-]
-
 { #category : 'accessing - defaults' }
 StSpotterContext >> defaultCache [
 	^ IdentityDictionary new 
@@ -85,11 +72,6 @@ StSpotterContext >> defaultContinuing [
 { #category : 'accessing - defaults' }
 StSpotterContext >> defaultText [
 	^ ''
-]
-
-{ #category : 'accessing - defaults' }
-StSpotterContext >> defaultTextLowercase [
-	^ self textTrimmed asLowercase
 ]
 
 { #category : 'accessing - defaults' }
@@ -206,11 +188,6 @@ StSpotterContext >> stream: anObject [
 ]
 
 { #category : 'accessing' }
-StSpotterContext >> streamed [
-	^ streamed
-]
-
-{ #category : 'accessing' }
 StSpotterContext >> streamed: anObject [
 	streamed := anObject
 ]
@@ -228,12 +205,4 @@ StSpotterContext >> text: anObject [
 { #category : 'public' }
 StSpotterContext >> textTrimmed [
 	^ textTrimmed ifNil: [ textTrimmed := self defaultTextTrimmed ]
-]
-
-{ #category : 'private' }
-StSpotterContext >> withContinue: aBoolean do: aBlock [
-	| previousContinuing |
-	previousContinuing := continuing.
-	^ [ continuing := aBoolean. aBlock value ]
-		ensure: [ continuing := previousContinuing ]
 ]
