@@ -89,12 +89,6 @@ StEntry >> hash [
 	^ self content hash
 ]
 
-{ #category : 'spotter-extensions' }
-StEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
-
-	^ aSpotterPresenter headerCategoryFor: aLink
-]
-
 { #category : 'accessing' }
 StEntry >> iconName [
 	

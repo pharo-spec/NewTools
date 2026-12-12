@@ -35,12 +35,6 @@ StHistoryPackageEntry >> content [
 ]
 
 { #category : 'accessing' }
-StHistoryPackageEntry >> contentName [ 
-
-	^ contentName
-]
-
-{ #category : 'accessing' }
 StHistoryPackageEntry >> contentName: aSymbol [
 
 	contentName := aSymbol

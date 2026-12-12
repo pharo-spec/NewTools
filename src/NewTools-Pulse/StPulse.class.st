@@ -835,12 +835,6 @@ StPulse >> paginator [
 	^ paginator
 ]
 
-{ #category : 'private - accessing' }
-StPulse >> previewContainer [
-
-	^ previewContainer
-]
-
 { #category : 'private - service' }
 StPulse >> processAddedCandidates [
 	"If its empty, the history is put in its place. That's why it is not checked."
@@ -1054,12 +1048,6 @@ StPulse >> visitClassEntry: aClassEntry [
 
 	aClassEntry content ifNil: [ ^ self ].
 	self systemNavigation browse: aClassEntry content
-]
-
-{ #category : 'visiting' }
-StPulse >> visitMenuEntry: anEntry [ 
-	
-	anEntry doEvaluate
 ]
 
 { #category : 'visiting' }

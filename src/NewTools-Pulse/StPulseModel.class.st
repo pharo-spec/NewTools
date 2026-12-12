@@ -27,7 +27,6 @@ StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 		yourself.
 
 	context:= StSpotterContext new 
-		step: self;
 		stream: stream;
 		text: text;
 		search: text;
@@ -59,7 +58,6 @@ StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
 		yourself.
 
 	context:= StSpotterContext new 
-		step: self;
 		stream: stream;
 		text: text;
 		search: text;

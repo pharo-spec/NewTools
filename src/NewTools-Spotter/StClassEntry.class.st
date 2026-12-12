@@ -45,12 +45,6 @@ StClassEntry >> doEvaluate [
 	content browse
 ]
 
-{ #category : 'spotter-extensions' }
-StClassEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
-
-	^ aSpotterPresenter headerCategoryUnifiedFor: aLink
-]
-
 { #category : 'accessing' }
 StClassEntry >> iconName [
 

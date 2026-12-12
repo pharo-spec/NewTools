@@ -72,11 +72,6 @@ StSpotterPragmaBasedProcessor >> displayStringOn: stream [
 ]
 
 { #category : 'private' }
-StSpotterPragmaBasedProcessor >> doContinueFilterInContext: aSpotterContext [
-	^ aSpotterContext doContinueFilterForProcessor: self
-]
-
-{ #category : 'private' }
 StSpotterPragmaBasedProcessor >> doFilterInContext: aSpotterContext [
 	"override this method to:
 	- add items to the stream
