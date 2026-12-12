@@ -84,11 +84,6 @@ StPulsePragmaBasedProcessor >> displayStringOn: stream [
 ]
 
 { #category : 'private' }
-StPulsePragmaBasedProcessor >> doContinueFilterInContext: aSpotterContext [
-	^ aSpotterContext doContinueFilterForProcessor: self
-]
-
-{ #category : 'private' }
 StPulsePragmaBasedProcessor >> doFilterInContext: aSpotterContext [
 	"override this method to:
 	- add items to the stream

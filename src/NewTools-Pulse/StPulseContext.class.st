@@ -10,12 +10,8 @@ Class {
 		'search',
 		'text',
 		'textTrimmed',
-		'textLowercase',
 		'processor',
-		'filter',
-		'streamed',
-		'cache',
-		'continuing'
+		'filter'
 	],
 	#category : 'NewTools-Pulse-Model',
 	#package : 'NewTools-Pulse',
@@ -30,44 +26,6 @@ StPulseContext >> addItem: anObject [
 		inProcessor: self processor
 ]
 
-{ #category : 'accessing' }
-StPulseContext >> cache [
-	^ cache
-]
-
-{ #category : 'accessing' }
-StPulseContext >> cache: anObject [
-	cache := anObject
-]
-
-{ #category : 'public' }
-StPulseContext >> cacheAt: aSymbol [
-	^ self cacheAt: aSymbol ifAbsent: [ nil ]
-]
-
-{ #category : 'public' }
-StPulseContext >> cacheAt: aSymbol ifAbsent: aBlock [
-	^ self cache at: aSymbol ifAbsent: aBlock
-]
-
-{ #category : 'public' }
-StPulseContext >> cacheAt: aSymbol ifAbsentPut: aBlock [
-	^ self cache at: aSymbol ifAbsentPut: aBlock
-]
-
-{ #category : 'accessing - defaults' }
-StPulseContext >> defaultCache [
-	^ IdentityDictionary new 
-		at: #processorsAndFilters put: (IdentityDictionary new: 100); " not a limitation, just a reasonable start size "
-		at: #processorsAndStreamed put: (IdentityDictionary new: 100); " not a limitation, just a reasonable start size "
-		yourself
-]
-
-{ #category : 'accessing - defaults' }
-StPulseContext >> defaultContinuing [
-	^ false
-]
-
 { #category : 'accessing - defaults' }
 StPulseContext >> defaultText [
 	^ ''
@@ -76,21 +34,6 @@ StPulseContext >> defaultText [
 { #category : 'accessing - defaults' }
 StPulseContext >> defaultTextTrimmed [
 	^ self text trimBoth
-]
-
-{ #category : 'private' }
-StPulseContext >> doContinueFilterForProcessor: aGTProcessor [
-	self processor: aGTProcessor.
-	self filter: ((self cache at: #processorsAndFilters) at: aGTProcessor).
-	self streamed: ((self cache at: #processorsAndStreamed) at: aGTProcessor).
-
-	^ aGTProcessor withItemsLimit: aGTProcessor continueItemsLimit do: [ filter value: self ]
-]
-
-{ #category : 'comparing' }
-StPulseContext >> equals: aContext [
-	aContext ifNil: [ ^ false ].
-   ^ self matches: aContext search
 ]
 
 { #category : 'accessing' }
@@ -105,11 +48,9 @@ StPulseContext >> filter: anObject [
 
 { #category : 'initialization' }
 StPulseContext >> initialize [
+
 	super initialize.
-	
-	cache := self defaultCache.
-	text := self defaultText.
-	continuing := self defaultContinuing.
+	text := self defaultText
 ]
 
 { #category : 'testing' }
@@ -126,12 +67,6 @@ StPulseContext >> isNotEmpty [
 { #category : 'public' }
 StPulseContext >> itemsLimit [
 	^ self processor itemsLimit
-]
-
-{ #category : 'testing' }
-StPulseContext >> matches: aString [
-	^ self isEmpty not
-		and: [ self search = aString ]
 ]
 
 { #category : 'testing' }
@@ -169,11 +104,6 @@ StPulseContext >> stream [
 { #category : 'accessing' }
 StPulseContext >> stream: anObject [
 	stream := anObject
-]
-
-{ #category : 'accessing' }
-StPulseContext >> streamed: anObject [
-	streamed := anObject
 ]
 
 { #category : 'accessing' }

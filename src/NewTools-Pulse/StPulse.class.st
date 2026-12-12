@@ -1057,12 +1057,6 @@ StPulse >> visitClassEntry: aClassEntry [
 ]
 
 { #category : 'visiting' }
-StPulse >> visitMenuEntry: anEntry [ 
-	
-	anEntry doEvaluate
-]
-
-{ #category : 'visiting' }
 StPulse >> visitMethodEntry: aClassEntry [ 
 
 	aClassEntry content ifNil: [ ^ self ].
