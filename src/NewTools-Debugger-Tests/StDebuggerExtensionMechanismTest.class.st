@@ -23,7 +23,7 @@ StDebuggerExtensionMechanismTest >> debuggerClass [
 { #category : 'helpers' }
 StDebuggerExtensionMechanismTest >> disableTStDebuggerExtensionTestClassAsExtension [
 
-	TStDebuggerExtensionTestClass class compile: 'isOnlyForTests
+	StDebuggerExtensionTestClass class compile: 'isOnlyForTests
 
 	^ true'
 ]
@@ -31,7 +31,7 @@ StDebuggerExtensionMechanismTest >> disableTStDebuggerExtensionTestClassAsExtens
 { #category : 'helpers' }
 StDebuggerExtensionMechanismTest >> enableTStDebuggerExtensionTestClassAsExtension [
 
-	TStDebuggerExtensionTestClass class compile: 'isOnlyForTests
+	StDebuggerExtensionTestClass class compile: 'isOnlyForTests
 
 	^ false'
 ]
@@ -39,13 +39,13 @@ StDebuggerExtensionMechanismTest >> enableTStDebuggerExtensionTestClassAsExtensi
 { #category : 'helpers' }
 StDebuggerExtensionMechanismTest >> hideTStDebuggerExtensionTestClass [
 
-	TStDebuggerExtensionTestClass showInDebugger: false
+	StDebuggerExtensionTestClass showInDebugger: false
 ]
 
 { #category : 'helpers' }
 StDebuggerExtensionMechanismTest >> makeTStDebuggerExtensionTestClassAcceptPredicate [
 
-	TStDebuggerExtensionTestClass class compile:
+	StDebuggerExtensionTestClass class compile:
 		'acceptsPredicate: aStDebuggerContextPredicate
 
 	^ true'
@@ -54,7 +54,7 @@ StDebuggerExtensionMechanismTest >> makeTStDebuggerExtensionTestClassAcceptPredi
 { #category : 'helpers' }
 StDebuggerExtensionMechanismTest >> makeTStDebuggerExtensionTestClassDenyPredicate [
 
-	TStDebuggerExtensionTestClass class compile:
+	StDebuggerExtensionTestClass class compile:
 		'acceptsPredicate: aStDebuggerContextPredicate
 
 	^ false'
@@ -71,7 +71,7 @@ StDebuggerExtensionMechanismTest >> setUp [
 { #category : 'helpers' }
 StDebuggerExtensionMechanismTest >> showTStDebuggerExtensionTestClass [
 
-	TStDebuggerExtensionTestClass showInDebugger: true
+	StDebuggerExtensionTestClass showInDebugger: true
 ]
 
 { #category : 'running' }
@@ -90,7 +90,7 @@ StDebuggerExtensionMechanismTest >> tearDown [
 		wasActivated := oldActivatedExtensions includes: extension.
 		extension showInDebugger = wasActivated ifFalse: [
 			extension showInDebugger: wasActivated ] ].
-	TStDebuggerExtensionTestClass showInDebugger: false.
+	StDebuggerExtensionTestClass showInDebugger: false.
 	StDummyDebuggerPresenter showInDebugger: false.
 	self disableTStDebuggerExtensionTestClassAsExtension.
 	self makeTStDebuggerExtensionTestClassAcceptPredicate.
@@ -197,7 +197,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionAcceptsP
 	self makeTStDebuggerExtensionTestClassAcceptPredicate.
 	self hideTStDebuggerExtensionTestClass.
 
-	self deny: TStDebuggerExtensionTestClass showInDebugger.
+	self deny: StDebuggerExtensionTestClass showInDebugger.
 
 
 	dbg := self debugger
@@ -207,7 +207,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionAcceptsP
 		       yourself.
 
 	self assert:
-		(TStDebuggerExtensionTestClass acceptsPredicate:
+		(StDebuggerExtensionTestClass acceptsPredicate:
 			 dbg contextPredicate).
 
 	self assertEmpty: dbg extensionsToDisplay.
@@ -220,12 +220,12 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionAcceptsP
 	"We display the extension"
 	self showTStDebuggerExtensionTestClass.
 	
-	self assert: TStDebuggerExtensionTestClass showInDebugger.
+	self assert: StDebuggerExtensionTestClass showInDebugger.
 
 	"The extension is now activated and as it accepts the context predicate, it is displayed"
 	self
 		assertCollection: dbg extensionsToDisplay asOrderedCollection
-		equals: { TStDebuggerExtensionTestClass } asOrderedCollection.
+		equals: { StDebuggerExtensionTestClass } asOrderedCollection.
 
 	self assert: dbg extensionToolNotebook pages size equals: 1.
 	self assert: dbg extensionTools size equals: 1.
@@ -236,10 +236,10 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionAcceptsP
 	self assert: toolPage class identicalTo: SpNotebookPage.
 	self
 		assert: toolPage presenterProvider value class
-		identicalTo: TStDebuggerExtensionTestClass.
+		identicalTo: StDebuggerExtensionTestClass.
 	self
 		assert: toolPage title
-		equals: TStDebuggerExtensionTestClass new debuggerExtensionToolName.
+		equals: StDebuggerExtensionTestClass new debuggerExtensionToolName.
 	self
 		assert: toolPage presenterProvider value debugger
 		identicalTo: dbg.
@@ -259,7 +259,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionAcceptsP
 	self makeTStDebuggerExtensionTestClassAcceptPredicate.
 	self showTStDebuggerExtensionTestClass.
 
-	self assert: TStDebuggerExtensionTestClass showInDebugger.
+	self assert: StDebuggerExtensionTestClass showInDebugger.
 
 
 	dbg := self debugger
@@ -269,13 +269,13 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionAcceptsP
 		       yourself.
 
 	self assert:
-		(TStDebuggerExtensionTestClass acceptsPredicate:
+		(StDebuggerExtensionTestClass acceptsPredicate:
 			 dbg contextPredicate).
 
 	"The extension is displayed"
 	self
 		assertCollection: dbg extensionsToDisplay asOrderedCollection
-		equals: { TStDebuggerExtensionTestClass } asOrderedCollection.
+		equals: { StDebuggerExtensionTestClass } asOrderedCollection.
 
 	self assert: dbg extensionToolNotebook pages size equals: 1.
 	self assert: dbg extensionTools size equals: 1.
@@ -286,10 +286,10 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionAcceptsP
 	self assert: toolPage class identicalTo: SpNotebookPage.
 	self
 		assert: toolPage presenterProvider value class
-		identicalTo: TStDebuggerExtensionTestClass.
+		identicalTo: StDebuggerExtensionTestClass.
 	self
 		assert: toolPage title
-		equals: TStDebuggerExtensionTestClass new debuggerExtensionToolName.
+		equals: StDebuggerExtensionTestClass new debuggerExtensionToolName.
 	self
 		assert: toolPage presenterProvider value debugger
 		identicalTo: dbg.
@@ -300,7 +300,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionAcceptsP
 	"We hide the extension"
 	self hideTStDebuggerExtensionTestClass.
 	
-	self deny: TStDebuggerExtensionTestClass showInDebugger.
+	self deny: StDebuggerExtensionTestClass showInDebugger.
 
 	"The extension is deactivated, it is thus hidden even though it accepts the context predicate."
 	self assertEmpty: dbg extensionsToDisplay.
@@ -322,7 +322,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionDeniesPr
 	self makeTStDebuggerExtensionTestClassDenyPredicate.
 	self hideTStDebuggerExtensionTestClass.
 
-	self deny: TStDebuggerExtensionTestClass showInDebugger.
+	self deny: StDebuggerExtensionTestClass showInDebugger.
 
 
 	dbg := self debugger
@@ -332,7 +332,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionDeniesPr
 		       yourself.
 
 	self deny:
-		(TStDebuggerExtensionTestClass acceptsPredicate:
+		(StDebuggerExtensionTestClass acceptsPredicate:
 			 dbg contextPredicate).
 
 	self assertEmpty: dbg extensionsToDisplay.
@@ -345,7 +345,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionDeniesPr
 	"We display the extension"
 	self showTStDebuggerExtensionTestClass.
 
-	self assert: TStDebuggerExtensionTestClass showInDebugger.
+	self assert: StDebuggerExtensionTestClass showInDebugger.
 
 	"The extension is now activated but as it does not accept the context predicate, it is not displayed"
 	self assertEmpty: dbg extensionsToDisplay.
@@ -367,7 +367,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 	self makeTStDebuggerExtensionTestClassDenyPredicate.
 	self showTStDebuggerExtensionTestClass.
 
-	self assert: TStDebuggerExtensionTestClass showInDebugger.
+	self assert: StDebuggerExtensionTestClass showInDebugger.
 
 
 	dbg := self debugger
@@ -377,7 +377,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 		       yourself.
 
 	self deny:
-		(TStDebuggerExtensionTestClass acceptsPredicate:
+		(StDebuggerExtensionTestClass acceptsPredicate:
 			 dbg contextPredicate).
 
 	self assertEmpty: dbg extensionsToDisplay.
@@ -393,7 +393,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 	"The extension is activated and now accepts the predicate so it should be displayed in the debugger"
 	self
 		assertCollection: dbg extensionsToDisplay asOrderedCollection
-		equals: { TStDebuggerExtensionTestClass } asOrderedCollection.
+		equals: { StDebuggerExtensionTestClass } asOrderedCollection.
 
 	dbg updateExtensionsFromSession: session.
 	self assert: dbg extensionToolNotebook pages size equals: 1.
@@ -405,10 +405,10 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 	self assert: toolPage class identicalTo: SpNotebookPage.
 	self
 		assert: toolPage presenterProvider value class
-		identicalTo: TStDebuggerExtensionTestClass.
+		identicalTo: StDebuggerExtensionTestClass.
 	self
 		assert: toolPage title
-		equals: TStDebuggerExtensionTestClass new debuggerExtensionToolName.
+		equals: StDebuggerExtensionTestClass new debuggerExtensionToolName.
 	self
 		assert: toolPage presenterProvider value debugger
 		identicalTo: dbg.
@@ -428,7 +428,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 	self makeTStDebuggerExtensionTestClassDenyPredicate.
 	self showTStDebuggerExtensionTestClass.
 
-	self assert: TStDebuggerExtensionTestClass showInDebugger.
+	self assert: StDebuggerExtensionTestClass showInDebugger.
 
 
 	dbg := self debugger
@@ -438,7 +438,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 		       yourself.
 
 	self deny:
-		(TStDebuggerExtensionTestClass acceptsPredicate:
+		(StDebuggerExtensionTestClass acceptsPredicate:
 			 dbg contextPredicate).
 
 	self assertEmpty: dbg extensionsToDisplay.
@@ -454,7 +454,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 	"The extension is activated and now accepts the predicate so it should be displayed in the debugger"
 	self
 		assertCollection: dbg extensionsToDisplay asOrderedCollection
-		equals: { TStDebuggerExtensionTestClass } asOrderedCollection.
+		equals: { StDebuggerExtensionTestClass } asOrderedCollection.
 
 	dbg updateExtensionsFromSession: session.
 	self assert: dbg extensionToolNotebook pages size equals: 1.
@@ -484,7 +484,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 	self showTStDebuggerExtensionTestClass.
 	self makeTStDebuggerExtensionTestClassAcceptPredicate.
 
-	self assert: TStDebuggerExtensionTestClass showInDebugger.
+	self assert: StDebuggerExtensionTestClass showInDebugger.
 
 
 	dbg := self debugger
@@ -494,13 +494,13 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 		       yourself.
 
 	self assert:
-		(TStDebuggerExtensionTestClass acceptsPredicate:
+		(StDebuggerExtensionTestClass acceptsPredicate:
 			 dbg contextPredicate).
 
 	"The extension is displayed"
 	self
 		assertCollection: dbg extensionsToDisplay asOrderedCollection
-		equals: { TStDebuggerExtensionTestClass } asOrderedCollection.
+		equals: { StDebuggerExtensionTestClass } asOrderedCollection.
 
 	dbg updateExtensionsFromSession: session.
 	self assert: dbg extensionToolNotebook pages size equals: 1.
@@ -512,10 +512,10 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsActiva
 	self assert: toolPage class identicalTo: SpNotebookPage.
 	self
 		assert: toolPage presenterProvider value class
-		identicalTo: TStDebuggerExtensionTestClass.
+		identicalTo: StDebuggerExtensionTestClass.
 	self
 		assert: toolPage title
-		equals: TStDebuggerExtensionTestClass new debuggerExtensionToolName.
+		equals: StDebuggerExtensionTestClass new debuggerExtensionToolName.
 	self
 		assert: toolPage presenterProvider value debugger
 		identicalTo: dbg.
@@ -548,7 +548,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsDeacti
 	self hideTStDebuggerExtensionTestClass.
 	self makeTStDebuggerExtensionTestClassDenyPredicate.
 
-	self deny: TStDebuggerExtensionTestClass showInDebugger.
+	self deny: StDebuggerExtensionTestClass showInDebugger.
 
 
 	dbg := self debugger
@@ -558,7 +558,7 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsDeacti
 		       yourself.
 
 	self deny:
-		(TStDebuggerExtensionTestClass acceptsPredicate:
+		(StDebuggerExtensionTestClass acceptsPredicate:
 			 dbg contextPredicate).
 
 	self assertEmpty: dbg extensionsToDisplay.
@@ -585,9 +585,9 @@ StDebuggerExtensionMechanismTest >> testExtensionsToDisplayWhenExtensionIsDeacti
 { #category : 'tests - extensions' }
 StDebuggerExtensionMechanismTest >> testHasAnyActivatedExtensions [
 
-	self deny: (self debuggerClass hasAnyActivatedExtension: { TStDebuggerExtensionTestClass }).
-	TStDebuggerExtensionTestClass showInDebugger: true.
-	self assert: (self debuggerClass hasAnyActivatedExtension: { TStDebuggerExtensionTestClass })
+	self deny: (self debuggerClass hasAnyActivatedExtension: { StDebuggerExtensionTestClass }).
+	StDebuggerExtensionTestClass showInDebugger: true.
+	self assert: (self debuggerClass hasAnyActivatedExtension: { StDebuggerExtensionTestClass })
 ]
 
 { #category : 'tests - extensions' }
@@ -633,7 +633,7 @@ StDebuggerExtensionMechanismTest >> testUsesExtensions [
 	extensionClasses := self debuggerClass extensionToolsClasses.
 	self
 		assertCollection: extensionClasses
-		includesAny: { TStDebuggerExtensionTestClass }.
+		includesAny: { StDebuggerExtensionTestClass }.
 
 	"We deactivate all extensions: the debugger should not have any activated extension, 
 	and should not use extensions in its layout."
