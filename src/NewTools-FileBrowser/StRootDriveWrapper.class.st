@@ -51,7 +51,7 @@ StRootDriveWrapper >> directories [
 	This mecanism should probably be generalized."
 
 	^ [ (fileReference basename , '\') asFileReference directories ]
-		  on: FileSystemError
+		  on: FileException
 		  do: [
 			  StPharoApplication current inform: 'Missing permissions on ' , fileReference basename.
 			  #(  ) ]

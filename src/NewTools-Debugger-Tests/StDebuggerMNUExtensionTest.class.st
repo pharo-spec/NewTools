@@ -72,8 +72,8 @@ StDebuggerMNUExtensionTest >> testExtensionDisplaysFilteredProtocolsDNU [
 
 	self displayExtensionInDebugger.
 
-self assertCollection:  ( (debugger extensionTools first instVarNamed: #selectedProtocol) items collect: #name)  hasSameElements:  StTestDebuggerProvider protocolNames.
-self denyCollection: ( (debugger extensionTools first instVarNamed: #selectedProtocol) items collect: #name) includesAny: Object protocolNames.
+	self assertCollection: debugger extensionTools first classProtocolNames hasSameElements: StTestDebuggerProvider protocolNames.
+	self denyCollection: debugger extensionTools first classProtocolNames includesAny: Object protocolNames
 ]
 
 { #category : 'tests' }
@@ -90,9 +90,11 @@ StDebuggerMNUExtensionTest >> testExtensionDisplaysObjectProtocolsDNU [
 	self assert: debugger canExecuteCreateMissingMethodCommand.
 
 	self displayExtensionInDebugger.
-extensionFilteredProtocols:=( (debugger extensionTools first instVarNamed: #selectedProtocol) items ).
-self assertCollection:  (extensionFilteredProtocols collect: #name)  includesAll:  Object class protocolNames.
-self denyCollection: (extensionFilteredProtocols reject: #isExtensionProtocol thenCollect: #name) includesAny: ((Object allSuperclasses collect:#protocols) flattened reject:#isExtensionProtocol thenCollect:#name).
+	extensionFilteredProtocols := debugger extensionTools first classProtocolNames.
+	self assertCollection: extensionFilteredProtocols includesAll: Object class protocolNames.
+	self
+		denyCollection: (extensionFilteredProtocols reject: [ :each | each beginsWith: '*' ])
+		includesAny: ((Object allSuperclasses collect: #protocols) flattened reject: #isExtensionProtocol thenCollect: #name)
 ]
 
 { #category : 'tests' }
