@@ -6,7 +6,6 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'onAddedSelector',
-		'onRemoveSelector',
 		'receiver',
 		'timestamp'
 	],
