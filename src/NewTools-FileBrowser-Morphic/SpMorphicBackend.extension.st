@@ -26,6 +26,7 @@ SpMorphicBackend >> executeSaveFileDialog: aFileDialog [
 
 	| file |
 	(self newFileDialogFor: aFileDialog)
+		"aFileReference is the file chosen by the user in the save dialog"
 		okAction: [ :aFileReference | file := aFileReference ];
 		openModal.
 	^ file
