@@ -59,7 +59,7 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-Pulse-Tests' with: [ spec requires: #( 'NewTools-Pulse' ) ];
 				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FileBrowser-Morphic' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
-				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
+				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' ) ];
 				"dependency analyser"package: 'NewTools-DependencyAnalyser' with: [ spec requires: #( 'AIGraphAlgorithms' ) ];
 				package: 'NewTools-DependencyAnalyser-Tests'
 				with: [ spec requires: #( 'NewTools-DependencyAnalyser' 'NewTools-DependencyAnalyser-Tests-Data' ) ];
