@@ -27,6 +27,7 @@ StTestFileDialogMorphicBackend >> newFileDialogFor: aFileDialog [
 
 { #category : 'accessing' }
 StTestFileDialogMorphicBackend >> okAction: aOneArgBlock [
+	"aOneArgBlock receives the chosen file reference as its argument"
 
 	okAction := aOneArgBlock
 ]
