@@ -12,38 +12,36 @@ SpMorphicBackend >> executeOpenDirectoryDialog: aFileDialog [
 
 { #category : '*NewTools-FileBrowser-Morphic' }
 SpMorphicBackend >> executeOpenFileDialog: aFileDialog [
-	| dialog |
+	"StFileDialogPresenter>>#openModal answers the selected entries, or nil when cancelled"
 
-	dialog := self newFileDialogFor: aFileDialog.
-	^ dialog openModal answer 
-		ifNotNil: [ :aString | aString asFileReference ]
+	| entries |
+	entries := (self newFileDialogFor: aFileDialog) openModal.
+	entries isEmptyOrNil ifTrue: [ ^ nil ].
+	^ entries first asFileReference
 ]
 
 { #category : '*NewTools-FileBrowser-Morphic' }
 SpMorphicBackend >> executeSaveFileDialog: aFileDialog [
-	
-	<ignoreNotImplementedSelectors: #( answerSaveFile )>
-	| dialog |
-	dialog := self newFileDialogFor: aFileDialog.
-	dialog answerSaveFile.
-	^ dialog openModal answer 
-		ifNotNil: [ :aString | aString asFileReference ]
+"StSaveFilePresenter>>#openModal answers its window: the chosen file comes through the ok action, and stays nil when cancelled"
+
+	| file |
+	(self newFileDialogFor: aFileDialog)
+		"aFileReference is the file chosen by the user in the save dialog"
+		okAction: [ :aFileReference | file := aFileReference ];
+		openModal.
+	^ file
 ]
 
 { #category : '*NewTools-FileBrowser-Morphic' }
 SpMorphicBackend >> newFileDialogFor: aFileDialog [
-	| dialog dialogClass |
-	
-	dialogClass := aFileDialog isOpenFile
-		ifTrue: [ StOpenFilePresenter ]
-		ifFalse: [ StOpenDirectoryPresenter ].
-	dialog := dialogClass for: aFileDialog.
-	
-	aFileDialog path ifNotNil: [ :folder | dialog openFolder: folder ].
-	aFileDialog filters ifNotEmpty: [ :filters |
-		dialog fileNavigationSystem 
-			filter: (StCustomExtensionsFilter extensions: filters) ].
 
+	| dialog |
+	dialog := aFileDialog isSaveFile
+		ifTrue: [ StSaveFilePresenter newApplication: aFileDialog application ]
+		ifFalse: [ StOpenFilePresenter newApplication: aFileDialog application ].
+	aFileDialog title ifNotNil: [ :aString | dialog title: aString ].
+	aFileDialog path ifNotNil: [ :folder | dialog openFolder: folder ].
+	aFileDialog filters ifNotEmpty: [ :filters | dialog extensions: filters ].
 	^ dialog
 ]
 
