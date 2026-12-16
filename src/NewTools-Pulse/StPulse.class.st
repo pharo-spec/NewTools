@@ -378,7 +378,7 @@ StPulse >> addNextCandidates [
 	model := self selectedContext model.
 	search := model activeSearch.
 	model addNextEntriesOfAll: model sources thenDo: [
-		self application defer: [ (self isCurrentSearch: search) ifTrue: [ self extendResultListWith: search candidatesList candidates asArray ] ] ]
+		self application defer: [ (self isCurrentSearch: search) ifTrue: [ self extendResultListWith: search candidatesList entries ] ] ]
 ]
 
 { #category : 'initialization' }
@@ -778,7 +778,7 @@ StPulse >> searchAll [
 { #category : 'searching - api' }
 StPulse >> searchEnded: aSearch [
 
-	self application defer: [ (self isCurrentSearch: aSearch) ifTrue: [ self updateResultListWith: aSearch candidatesList candidates asArray ] ]
+	self application defer: [ (self isCurrentSearch: aSearch) ifTrue: [ self updateResultListWith: aSearch candidatesList entries ] ]
 ]
 
 { #category : 'searching' }
@@ -890,7 +890,7 @@ StPulse >> updatePresenter [
 ]
 
 { #category : 'searching - api' }
-StPulse >> updateResultList: aCandidateLink [
+StPulse >> updateResultList: aCandidate [
 	"The list is updated once, at the end of the search."
 ]
 

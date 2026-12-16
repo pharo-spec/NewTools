@@ -46,9 +46,9 @@ StClassEntry >> doEvaluate [
 ]
 
 { #category : 'spotter-extensions' }
-StClassEntry >> headerCategoryForUnifiedSource: aLink on: aSpotterPresenter [
+StClassEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
 
-	^ aSpotterPresenter headerCategoryUnifiedFor: aLink
+	^ aSpotterPresenter headerCategoryUnifiedFor: aCandidate
 ]
 
 { #category : 'accessing' }

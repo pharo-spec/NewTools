@@ -98,11 +98,11 @@ StSpotter class >> hideTips [
 ]
 
 { #category : 'private' }
-StSpotter class >> historize: aCandidateLink [
+StSpotter class >> historize: anEntry [
 
-	self basicHistory 
-		removeAllSuchThat: [ :each | each value = aCandidateLink value ];
-		addFirst: aCandidateLink
+	self basicHistory
+		removeAllSuchThat: [ :each | each = anEntry ];
+		addFirst: anEntry
 ]
 
 { #category : 'accessing' }
@@ -310,11 +310,11 @@ StSpotter >> activate: aPresenter [
 ]
 
 { #category : 'private - actions' }
-StSpotter >> activateLink: aCandidateLink [
+StSpotter >> activateCandidate: aCandidate [
 
 	self window close.
-	self historize: aCandidateLink.
-	aCandidateLink value evaluateFor: self
+	self historize: aCandidate entry.
+	aCandidate entry evaluateFor: self
 ]
 
 { #category : 'private' }
@@ -444,31 +444,31 @@ StSpotter >> handleKeyEvent: anEvent [
 ]
 
 { #category : 'private - updating' }
-StSpotter >> headerCategoryFor: aLink [
+StSpotter >> headerCategoryFor: aCandidate [
 
 	^ categories
-		  at: aLink source
+		  at: aCandidate source
 		  ifAbsentPut: [
-			  (self newSpotterHeaderPresenter: aLink source)
-				  finalAmount: (amounts at: aLink source ifAbsent: [ nil ]);
+			  (self newSpotterHeaderPresenter: aCandidate source)
+				  finalAmount: (amounts at: aCandidate source ifAbsent: [ nil ]);
 				  yourself ]
 ]
 
 { #category : 'private - updating' }
-StSpotter >> headerCategoryUnifiedFor: aLink [
+StSpotter >> headerCategoryUnifiedFor: aCandidate [
 
-	^ categories 
-		at: aLink value class
-		ifAbsentPut: [ 
-			(self newSpotterHeaderPresenter: aLink source)
-				type: aLink value class;
-				yourself ]
+	^ categories
+		  at: aCandidate entry class
+		  ifAbsentPut: [
+			  (self newSpotterHeaderPresenter: aCandidate source)
+				  type: aCandidate entry class;
+				  yourself ]
 ]
 
 { #category : 'private - actions' }
-StSpotter >> historize: aCandidateLink [
+StSpotter >> historize: anEntry [
 
-	self class historize: aCandidateLink
+	self class historize: anEntry
 ]
 
 { #category : 'initialization' }
@@ -598,8 +598,7 @@ StSpotter >> keepLastSelectedEntry [
 	 then the results of the search 'Obje' start to arrive... we need to keep the entry selected to 
 	 ensure the selection of 'Object' will stay there when the new results arrive."
 
-	lastSelectedEntry := resultList selectedItem 
-		ifNotNil: [ :aPresenter | aPresenter model value ]
+	lastSelectedEntry := resultList selectedItem ifNotNil: [ :aPresenter | aPresenter entry ]
 ]
 
 { #category : 'private - actions' }
@@ -628,9 +627,9 @@ StSpotter >> newModel [
 ]
 
 { #category : 'private - factory' }
-StSpotter >> newSpotterCandidateLinkPresenter: aLink [
+StSpotter >> newSpotterCandidatePresenter: aCandidate [
 
-	^ self instantiate: StSpotterCandidateLinkPresenter on: aLink
+	^ self instantiate: StSpotterCandidatePresenter on: aCandidate
 ]
 
 { #category : 'private - factory' }
@@ -646,27 +645,27 @@ StSpotter >> newSpotterHeaderPresenter: aSource [
 { #category : 'private - updating' }
 StSpotter >> nextSelectablePresenter: selectedPresenter oldPresenters: oldPresenters newPresenters: newPresenters [
 
-	"look for current selected presenter"	
+	"look for current selected presenter"
 	| text |
-	(selectedPresenter isNotNil and: [ selectedPresenter model isNotNil ]) ifTrue: [ 	
-		newPresenters 
-			detect: [ :each | each model value = selectedPresenter model value ]
+	selectedPresenter ifNotNil: [
+		newPresenters
+			detect: [ :each | each entry = selectedPresenter entry ]
 			ifFound: [ :aPresenter | ^ aPresenter ] ].
 	"not found, look for last selected"
-	lastSelectedEntry ifNotNil: [ 
-		newPresenters 
-			detect: [ :each | each model value = lastSelectedEntry ]
+	lastSelectedEntry ifNotNil: [
+		newPresenters
+			detect: [ :each | each entry = lastSelectedEntry ]
 			ifFound: [ :aPresenter | ^ aPresenter ] ].
 	"select first in list that matches"
 	text := self searchingString.
 	newPresenters
 		detect: [ :each | each matchesText: text ]
-		ifFound: [ :aPresenter | ^ aPresenter ]. 
+		ifFound: [ :aPresenter | ^ aPresenter ].
 	"select first in list that is not a header"
 	newPresenters
 		detect: [ :each | each isHeader not ]
-		ifFound: [ :aPresenter | ^ aPresenter ]. 
-	
+		ifFound: [ :aPresenter | ^ aPresenter ].
+
 	^ nil
 ]
 
@@ -694,10 +693,10 @@ StSpotter >> queuedUpdateResultList [
 		^ self ].
 
 	[ queue isEmpty ] whileFalse: [
-		| link header |
-		link := queue removeFirst.
-		header := link source headerCategoryFor: link on: self.
-		(header includesLink: link) ifFalse: [ header addCandidate: link inSpotter: self ] ].
+		| candidate header |
+		candidate := queue removeFirst.
+		header := candidate source headerCategoryFor: candidate on: self.
+		(header includesEntry: candidate entry) ifFalse: [ header addCandidate: candidate inSpotter: self ] ].
 
 	presenters := (categories values sorted: [ :each | each order ] ascending) flatCollect: [ :each | each withCandidates ].
 	selectedPresenter := self
@@ -766,8 +765,8 @@ StSpotter >> showPreview: aPresenter [
 	previewContainer removeAll.
 	(aPresenter isNil or: [ aPresenter isHeader ]) ifTrue: [ ^ self ].
 
-	aPresenter model value ifNotNil: [ :value |
-		value spotterPreview ifNotNil: [ :previewPresenter |
+	aPresenter entry ifNotNil: [ :entry |
+		entry spotterPreview ifNotNil: [ :previewPresenter |
 			previewContainer add: (previewPresenter
 					 owner: self;
 					 yourself) ] ]
@@ -882,10 +881,10 @@ StSpotter >> updatePresenter [
 ]
 
 { #category : 'private - updating' }
-StSpotter >> updateResultList: aCandidateLink [
+StSpotter >> updateResultList: aCandidate [
 	"The list is updated once, at the end of the search."
 
-	mutex critical: [ queue add: aCandidateLink ]
+	mutex critical: [ queue add: aCandidate ]
 ]
 
 { #category : 'private - updating' }

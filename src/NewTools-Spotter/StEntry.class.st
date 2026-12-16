@@ -96,9 +96,9 @@ StEntry >> hash [
 ]
 
 { #category : 'spotter-extensions' }
-StEntry >> headerCategoryForUnifiedSource: aLink on: aSpotterPresenter [
+StEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
 
-	^ aSpotterPresenter headerCategoryFor: aLink
+	^ aSpotterPresenter headerCategoryFor: aCandidate
 ]
 
 { #category : 'accessing' }

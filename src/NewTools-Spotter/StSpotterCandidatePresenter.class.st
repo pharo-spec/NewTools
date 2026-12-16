@@ -3,7 +3,7 @@ A presenter to show a candidate (an option that can be choosen).
 
 "
 Class {
-	#name : 'StSpotterCandidateLinkPresenter',
+	#name : 'StSpotterCandidatePresenter',
 	#superclass : 'StSpotterBasePresenter',
 	#instVars : [
 		'iconPresenter',
@@ -16,19 +16,19 @@ Class {
 }
 
 { #category : 'actions' }
-StSpotterCandidateLinkPresenter >> activateOn: spotterPresenter [
+StSpotterCandidatePresenter >> activateOn: spotterPresenter [
 
-	spotterPresenter activateLink: self model
+	spotterPresenter activateCandidate: self model
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLinkPresenter >> entry [
+StSpotterCandidatePresenter >> entry [
 
-	^ self model value
+	^ self model entry
 ]
 
 { #category : 'initialization' }
-StSpotterCandidateLinkPresenter >> initializePresenters [
+StSpotterCandidatePresenter >> initializePresenters [
 
 	self layout: (SpBoxLayout newLeftToRight
 		borderWidth: 2;
@@ -42,7 +42,7 @@ StSpotterCandidateLinkPresenter >> initializePresenters [
 ]
 
 { #category : 'testing' }
-StSpotterCandidateLinkPresenter >> matchesText: aString [
+StSpotterCandidatePresenter >> matchesText: aString [
 
 	^ self model 
 		ifNotNil: [ self model matchesText: aString ]
@@ -50,19 +50,19 @@ StSpotterCandidateLinkPresenter >> matchesText: aString [
 ]
 
 { #category : 'accessing - model' }
-StSpotterCandidateLinkPresenter >> model [
+StSpotterCandidatePresenter >> model [
 
 	^ model
 ]
 
 { #category : 'accessing - model' }
-StSpotterCandidateLinkPresenter >> setModelBeforeInitialization: aCandidateLink [
+StSpotterCandidatePresenter >> setModelBeforeInitialization: aCandidate [
 
-	model := aCandidateLink
+	model := aCandidate
 ]
 
 { #category : 'initialization' }
-StSpotterCandidateLinkPresenter >> updatePresenter [
+StSpotterCandidatePresenter >> updatePresenter [
 
 	self entry ifNil: [ ^ self ]. 
 	

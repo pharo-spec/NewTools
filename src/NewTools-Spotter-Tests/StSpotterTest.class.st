@@ -46,11 +46,11 @@ StSpotterTest >> testDiveInHeaderSelectsItsCategory [
 { #category : 'tests' }
 StSpotterTest >> testDiveInPackagesHeaderSelectsItsCategory [
 
-	| link |
-	link := (StSpotterCandidateLink value: (StPackageEntry on: Object package)) sourceLink: StCompleshionSource new asStSpotterSourceLink.
+	| candidate |
+	candidate := StSpotterCandidate entry: (StPackageEntry on: Object package) source: StCompleshionSource new.
 	spotter searchText text: 'Kernel'.
 
-	(link value headerCategoryForUnifiedSource: link on: spotter) diveIn.
+	(candidate entry headerCategoryForUnifiedSource: candidate on: spotter) diveIn.
 
 	self assert: spotter searchText text equals: '#Packages Kernel'
 ]

@@ -118,10 +118,10 @@ StCompleshionSource >> executeSearch [
 ]
 
 { #category : 'accessing' }
-StCompleshionSource >> headerCategoryFor: aLink on: aSpotterPresenter [
+StCompleshionSource >> headerCategoryFor: aCandidate on: aSpotterPresenter [
 	"Each category has its own header."
 
-	^ aLink value headerCategoryForUnifiedSource: aLink on: aSpotterPresenter
+	^ aCandidate entry headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter
 ]
 
 { #category : 'accessing - categories' }

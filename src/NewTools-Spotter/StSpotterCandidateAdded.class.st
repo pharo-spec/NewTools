@@ -5,7 +5,7 @@ Class {
 	#name : 'StSpotterCandidateAdded',
 	#superclass : 'StSpotterAnnouncement',
 	#instVars : [
-		'candidateLink'
+		'candidate'
 	],
 	#category : 'NewTools-Spotter-Announcements',
 	#package : 'NewTools-Spotter',
@@ -14,16 +14,12 @@ Class {
 
 { #category : 'accessing' }
 StSpotterCandidateAdded >> candidate [
-	^ candidateLink value
+
+	^ candidate
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateAdded >> candidateLink [
+StSpotterCandidateAdded >> candidate: aCandidate [
 
-	^ candidateLink
-]
-
-{ #category : 'accessing' }
-StSpotterCandidateAdded >> candidateLink: anObject [
-	candidateLink := anObject
+	candidate := aCandidate
 ]

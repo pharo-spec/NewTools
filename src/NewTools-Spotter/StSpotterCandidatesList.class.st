@@ -1,50 +1,30 @@
 "
-Maintains a list of candidates (results of a `StSpotterSearch`).
+I keep the results of a `StSpotterSearch`, one collection of `StSpotterCandidate` for each source. `entries` answers them source after source, even when the sources add their results in turn.
+
+The sources fill me (`addCandidate:in:`, `onAmountChanged:in:`), and I announce it to the search and to its model.
 "
 Class {
 	#name : 'StSpotterCandidatesList',
 	#superclass : 'Object',
 	#instVars : [
-		'categories',
-		'candidates',
 		'announcer',
-		'count',
-		'sourceLinksMap'
+		'candidatesBySource'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
 	#tag : 'Model'
 }
 
-{ #category : 'adding/removing' }
-StSpotterCandidatesList >> addCandidate: anObjectOrLink in: aSource [
-	"before adding candidates we need to define all categories, because their order is important"
-	| sourceLink candidateLink |
-	
-	sourceLink := self getSourceLink: aSource.
-	candidateLink := anObjectOrLink asStSpotterCandidateLink sourceLink: sourceLink.
-	
-	"if head is nil, it means there are no candidates yet"
-	candidateLink := sourceLink isEmpty
-		ifTrue: [ self privateAddCandidate: candidateLink inEmpty: sourceLink ]
-		ifFalse: [ self privateAddCandidate: candidateLink inNotEmpty: sourceLink ].
-		
-	count := count + 1.
-	candidateLink weight: count.
-		
-	self notifyCandidateAdded: candidateLink in: aSource.
-	
-	^ candidateLink
-]
+{ #category : 'adding' }
+StSpotterCandidatesList >> addCandidate: anEntry in: aSource [
 
-{ #category : 'adding/removing' }
-StSpotterCandidatesList >> addSource: aSource [
-
-	| sourceLink |
-	sourceLink := aSource asStSpotterSourceLink.
-	self sourceLinksMap add: aSource -> sourceLink.
-	self sources addLast: sourceLink.
-	^ sourceLink
+	| candidate |
+	candidate := StSpotterCandidate entry: anEntry source: aSource.
+	(candidatesBySource at: aSource ifAbsentPut: [ OrderedCollection new ]) add: candidate.
+	self announcer announce: (StSpotterCandidateAdded new
+			 candidate: candidate;
+			 category: aSource;
+			 yourself)
 ]
 
 { #category : 'accessing' }
@@ -53,50 +33,23 @@ StSpotterCandidatesList >> announcer [
 ]
 
 { #category : 'accessing' }
-StSpotterCandidatesList >> candidates [
+StSpotterCandidatesList >> entries [
+	"The results of the first source, then the ones of the following sources."
 
-	^ candidates ifNil: [ candidates := DoubleLinkedList new ]
-]
-
-{ #category : 'accessing' }
-StSpotterCandidatesList >> getSourceLink: aSource [
-
-	^ self sourceLinksMap at: aSource ifAbsentPut: [ self addSource: aSource ]
-]
-
-{ #category : 'candidates' }
-StSpotterCandidatesList >> head [
-
-	^ self candidates head
+	^ candidatesBySource values asArray flatCollect: [ :candidates | candidates collect: [ :each | each entry ] as: Array ]
 ]
 
 { #category : 'initialization' }
 StSpotterCandidatesList >> initialize [
 
 	super initialize.
-	count := 0
+	candidatesBySource := OrderedDictionary new
 ]
 
 { #category : 'testing' }
 StSpotterCandidatesList >> isEmpty [
-	"Return true if there are no candidates in the list, false otherwise"
-	^ self candidates isEmpty
-]
 
-{ #category : 'testing' }
-StSpotterCandidatesList >> isNotEmpty [
-	"Return true if there is at least one candidate in the list, false otherwise"
-
-	^ self candidates isNotEmpty
-]
-
-{ #category : 'notifying' }
-StSpotterCandidatesList >> notifyCandidateAdded: aCandidateLink in: aSource [
-
-	self announcer announce: (StSpotterCandidateAdded new 
-		candidateLink: aCandidateLink; 
-		category: aSource; 
-		yourself).
+	^ candidatesBySource isEmpty
 ]
 
 { #category : 'stream handling' }
@@ -109,81 +62,4 @@ StSpotterCandidatesList >> onAmountChanged: anInteger in: aSource [
 		amount: anInteger; 
 		category: aSource; 
 		yourself)
-]
-
-{ #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inEmpty: aSourceLink [
-	| head current |
-	current := aSourceLink.	"not nil"
-	head := nil.	"nil"
-	[ head isNil and: [ current isNotNil ] ]
-		whileTrue: [ current := current nextLink.	"next category"
-			"head of next category if not nil break loop"
-			current ifNotNil: [ head := current headLink ] ].
-
-	"means all next categories are empty, just add to the end"
-	current
-		ifNil: [ self candidates addLast: aCandidateLink ]
-		ifNotNil: [ self candidates add: aCandidateLink beforeLink: head ].
-	aSourceLink
-		headLink: aCandidateLink;
-		tailLink: aCandidateLink.
-
-	aSourceLink incrementSize.
-
-	^ aCandidateLink
-]
-
-{ #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aSourceLink [
-
-	self candidates add: aCandidateLink afterLink: aSourceLink tailLink.
-	aSourceLink incrementSize.
-	"updating category tail"
-	aSourceLink tailLink: aCandidateLink.
-	^ aCandidateLink
-]
-
-{ #category : 'adding/removing' }
-StSpotterCandidatesList >> removeAllCandidatesOf: aSource [
-	| sourceLink head tail current |
-	
-	sourceLink := self getSourceLink: aSource.
-	sourceLink isEmpty ifTrue: [ ^ self ].
-	
-	head := sourceLink headLink.
-	tail := sourceLink tailLink.
-		
-	(head = tail) ifTrue: [
-		self candidates stRemoveCycledLink: head.
-		sourceLink clear. ].
-	
-	current := head.
-	[ current = tail ] whileFalse: [ | nextCurrent |
-		nextCurrent := current nextLink.
-		self candidates stRemoveCycledLink: current.
-		current := nextCurrent ].
-	
-	self candidates stRemoveCycledLink: current.
-	
-	sourceLink clear.
-	
-	
-	
-	
-	
-	
-]
-
-{ #category : 'accessing' }
-StSpotterCandidatesList >> sourceLinksMap [
-
-	^ sourceLinksMap ifNil: [ sourceLinksMap := Dictionary new ]
-	
-]
-
-{ #category : 'accessing' }
-StSpotterCandidatesList >> sources [
-
-	^ categories ifNil: [ categories := DoubleLinkedList new ].
 ]

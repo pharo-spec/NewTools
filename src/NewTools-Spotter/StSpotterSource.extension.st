@@ -1,9 +1,9 @@
 Extension { #name : 'StSpotterSource' }
 
 { #category : '*NewTools-Spotter' }
-StSpotterSource >> headerCategoryFor: aLink on: aSpotterPresenter [
+StSpotterSource >> headerCategoryFor: aCandidate on: aSpotterPresenter [
 
-	^ aSpotterPresenter headerCategoryFor: aLink
+	^ aSpotterPresenter headerCategoryFor: aCandidate
 ]
 
 { #category : '*NewTools-Spotter' }

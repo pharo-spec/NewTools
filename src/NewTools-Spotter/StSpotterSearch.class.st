@@ -8,7 +8,6 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'candidatesList',
-		'candidateLinks',
 		'searchText',
 		'finished',
 		'spotterPresenter',
@@ -45,9 +44,7 @@ StSpotterSearch >> announcer [
 { #category : 'private' }
 StSpotterSearch >> candidateAdded: ann [
 
-	candidateLinks add: ann candidateLink.
-	spotterPresenter updateResultList: ann candidateLink
-	
+	spotterPresenter updateResultList: ann candidate
 ]
 
 { #category : 'accessing' }
@@ -70,8 +67,7 @@ StSpotterSearch >> initialize [
 	self initializeCandidatesList.
 	finished := false.
 	terminated := false.
-	findsAll := false.
-	candidateLinks := Set new
+	findsAll := false
 ]
 
 { #category : 'initialization' }
@@ -85,12 +81,6 @@ StSpotterSearch >> initializeCandidatesList [
 StSpotterSearch >> isFinished [
 
 	^ finished
-]
-
-{ #category : 'accessing' }
-StSpotterSearch >> links [
-
-	^ candidateLinks
 ]
 
 { #category : 'private - factory' }
@@ -125,12 +115,6 @@ StSpotterSearch >> relevantSourcesFor: aQuery [
 
 	aQuery hasAnyCategory ifFalse: [ ^ self sources ].
 	^ self sources select: [ :each | each isRelevantForQuery: aQuery ]
-]
-
-{ #category : 'accessing' }
-StSpotterSearch >> results [
-
-	^ self links collect: [ :each | each value ]
 ]
 
 { #category : 'accessing' }

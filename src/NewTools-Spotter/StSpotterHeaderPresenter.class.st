@@ -33,9 +33,9 @@ StSpotterHeaderPresenter >> activateOn: spotterPresenter [
 ]
 
 { #category : 'accessing' }
-StSpotterHeaderPresenter >> addCandidate: aCandidateLink inSpotter: spotterPresenter [
+StSpotterHeaderPresenter >> addCandidate: aCandidate inSpotter: spotterPresenter [
 
-	candidatePresentersList add: (spotterPresenter newSpotterCandidateLinkPresenter: aCandidateLink).
+	candidatePresentersList add: (spotterPresenter newSpotterCandidatePresenter: aCandidate).
 	self updateAmount
 ]
 
@@ -69,6 +69,13 @@ StSpotterHeaderPresenter >> doDive [
 ]
 
 { #category : 'accessing' }
+StSpotterHeaderPresenter >> entry [
+	"What identifies my row, to select it again when the list is updated."
+
+	^ self model
+]
+
+{ #category : 'accessing' }
 StSpotterHeaderPresenter >> finalAmount [
 
 	^ finalAmount
@@ -81,9 +88,9 @@ StSpotterHeaderPresenter >> finalAmount: aNumber [
 ]
 
 { #category : 'testing' }
-StSpotterHeaderPresenter >> includesLink: aLink [
+StSpotterHeaderPresenter >> includesEntry: anEntry [
 
-	^ candidatePresentersList anySatisfy: [ :each | each entry = aLink value ]
+	^ candidatePresentersList anySatisfy: [ :each | each entry = anEntry ]
 ]
 
 { #category : 'initialization' }
@@ -222,5 +229,5 @@ StSpotterHeaderPresenter >> whenDiveOutDo: aBlock [
 { #category : 'accessing' }
 StSpotterHeaderPresenter >> withCandidates [
 
-	^ { self }, (candidatePresentersList sort: [ :each | each model weight ] ascending)
+	^ { self } , candidatePresentersList
 ]

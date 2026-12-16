@@ -11,7 +11,7 @@ Class {
 { #category : 'private' }
 StPulseTest >> candidatesFor: aString in: aPage [
 
-	^ (self search: aString in: aPage) candidatesList candidates asArray
+	^ (self search: aString in: aPage) candidatesList entries
 ]
 
 { #category : 'private' }
@@ -75,7 +75,7 @@ StPulseTest >> testFullSearchFindsMoreThanAPage [
 	search
 		findAll;
 		process.
-	self assert: search candidatesList candidates size > StCompleshionIterator pageSize
+	self assert: search candidatesList entries size > StCompleshionIterator pageSize
 ]
 
 { #category : 'running' }
@@ -93,9 +93,9 @@ StPulseTest >> testNextCandidatesFollowTheFirstOnes [
 
 	| search first all |
 	search := self search: 'printOn' in: pulse environmentContext.
-	first := search candidatesList candidates asArray.
+	first := search candidatesList entries.
 	search sources do: [ :each | each addNextEntries ].
-	all := search candidatesList candidates asArray.
+	all := search candidatesList entries.
 	self assert: all size equals: first size + StCompleshionIterator pageSize.
 	self assert: (all first: first size) equals: first
 ]
@@ -189,7 +189,7 @@ StPulseTest >> testSourcesFillTheSameList [
 			          StCompleshionSource new.
 			          StWorldMenuSource new }.
 	search process.
-	labels := search candidatesList candidates asArray collect: [ :each | each categoryLabel ].
+	labels := search candidatesList entries collect: [ :each | each categoryLabel ].
 	self assert: (labels includes: 'menu').
 	self assert: (labels includes: 'class')
 ]
@@ -202,5 +202,5 @@ StPulseTest >> testTerminatedSearchFindsNothing [
 	search
 		terminate;
 		process.
-	self assertEmpty: search candidatesList candidates
+	self assertEmpty: search candidatesList entries
 ]
