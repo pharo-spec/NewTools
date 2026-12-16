@@ -24,18 +24,6 @@ StMockCandidatesList >> addCandidate: anEntry in: aSource [
 	
 ]
 
-{ #category : 'adding' }
-StMockCandidatesList >> addObject: anObject inSource: aSource [
-
-	results add: anObject
-]
-
-{ #category : 'adding' }
-StMockCandidatesList >> addObjects: aCollection inSource: aSource [
-
-	results addAll: aCollection
-]
-
 { #category : 'initialization' }
 StMockCandidatesList >> initialize [ 
 	

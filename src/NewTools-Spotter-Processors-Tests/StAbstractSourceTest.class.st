@@ -5,7 +5,6 @@ Class {
 		'text',
 		'candidates',
 		'context',
-		'stream',
 		'source'
 	],
 	#category : 'NewTools-Spotter-Processors-Tests',
@@ -51,19 +50,13 @@ StAbstractSourceTest >> runForText: aText [
 
 	candidates := StMockCandidatesList new.
 	text := aText.
-	stream := StMockSpotterStream new
-		receiver: candidates;
-		yourself.
-
-	context:= StSpotterContext new 
-		stream: stream;
+	context := StSpotterContext new
+		candidates: candidates;
 		text: text;
 		search: text;
 		yourself.
-
 	source := self source.
-			
-	source filterInContext: context.
+	source filterInContext: context
 ]
 
 { #category : 'tests' }

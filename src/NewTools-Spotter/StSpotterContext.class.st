@@ -1,21 +1,33 @@
 "
 Defines the context execution of a `StSpotterQuery`. 
-It has the `StSpotterContext>>#text` that is being searched and the `StSpotterContext>>#stream` for it. 
+It has the `StSpotterContext>>#text` that is being searched and the `StSpotterContext>>#candidates`, the list to which the sources add their results.
 "
 Class {
 	#name : 'StSpotterContext',
 	#superclass : 'Object',
 	#instVars : [
-		'stream',
 		'search',
 		'text',
 		'textTrimmed',
-		'query'
+		'query',
+		'candidates'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
 	#tag : 'Model'
 }
+
+{ #category : 'accessing' }
+StSpotterContext >> candidates [
+
+	^ candidates
+]
+
+{ #category : 'accessing' }
+StSpotterContext >> candidates: aCandidatesList [
+
+	candidates := aCandidatesList
+]
 
 { #category : 'accessing - defaults' }
 StSpotterContext >> defaultText [
@@ -81,16 +93,6 @@ StSpotterContext >> search: anObject [
 
 	search := anObject.
 	query := nil
-]
-
-{ #category : 'accessing' }
-StSpotterContext >> stream [
-	^ stream
-]
-
-{ #category : 'accessing' }
-StSpotterContext >> stream: anObject [
-	stream := anObject
 ]
 
 { #category : 'accessing' }

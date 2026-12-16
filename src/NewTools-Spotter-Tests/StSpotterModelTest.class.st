@@ -45,10 +45,7 @@ StSpotterModelTest >> testStoppedSourceEndsItsSearch [
 	| source context |
 	source := StWindowsSource new.
 	context := StSpotterContext new
-		           stream: (StSpotterStream new
-				            onAddedSelector: #addCandidate:in:;
-				            receiver: StSpotterCandidatesList new;
-				            yourself);
+		           candidates: StSpotterCandidatesList new;
 		           text: '';
 		           search: '';
 		           yourself.
@@ -57,5 +54,5 @@ StSpotterModelTest >> testStoppedSourceEndsItsSearch [
 
 	source executeQuery.
 
-	self assertEmpty: context stream receiver
+	self assertEmpty: context candidates
 ]

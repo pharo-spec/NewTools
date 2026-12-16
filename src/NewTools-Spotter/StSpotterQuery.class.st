@@ -85,21 +85,12 @@ StSpotterQuery >> links [
 ]
 
 { #category : 'private - factory' }
-StSpotterQuery >> newContextFor: aStream text: aString [
+StSpotterQuery >> newContextFor: aCandidatesList text: aString [
 
 	^ StSpotterContext new
-		stream: aStream;
+		candidates: aCandidatesList;
 		text: aString;
 		search: aString;
-		yourself
-]
-
-{ #category : 'private - factory' }
-StSpotterQuery >> newStreamFor: candidates [
-
-	^ StSpotterStream new
-		onAddedSelector: #addCandidate:in:;
-		receiver: candidates;
 		yourself
 ]
 
@@ -116,7 +107,7 @@ StSpotterQuery >> process [
 	spotterPresenter startNewProcess.
 
 	finished := false.
-	context := self newContextFor: (self newStreamFor: candidatesList) text: self searchText.
+	context := self newContextFor: candidatesList text: self searchText.
 	(self relevantSourcesFor: context query) do: [ :each | each filterInContext: context ].
 	finished := true.
 	self notifyEnded: context

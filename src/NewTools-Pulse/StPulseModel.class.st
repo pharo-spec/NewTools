@@ -30,13 +30,8 @@ StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
 { #category : 'private' }
 StPulseModel >> newContextFor: text on: aCandidatesList [
 
-	| stream |
-	stream := StSpotterStream new
-		          onAddedSelector: #addCandidate:in:;
-		          receiver: aCandidatesList;
-		          yourself.
 	^ StSpotterContext new
-		  stream: stream;
+		  candidates: aCandidatesList;
 		  text: text;
 		  search: text;
 		  yourself
