@@ -59,6 +59,13 @@ StSpotterPragmaBasedProcessor class >> settingsOn: aBuilder [
 		description: 'Number of total results per of category to show in Spotter'
 ]
 
+{ #category : 'filtering' }
+StSpotterPragmaBasedProcessor >> addNextEntries [
+	"See StSpotterProcessor>>#addNextEntries."
+
+	
+]
+
 { #category : 'public' }
 StSpotterPragmaBasedProcessor >> allFilteredCandidates [
 	^ allFilteredCandidates ifNil: [ allFilteredCandidates := OrderedCollection new ]

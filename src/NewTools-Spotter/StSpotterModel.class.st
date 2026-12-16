@@ -51,6 +51,19 @@ StSpotterModel >> activeStep [
 	^ self steps last
 ]
 
+{ #category : 'processing' }
+StSpotterModel >> addNextEntriesOf: aProcessor thenDo: aBlock [
+	"Continue the search of aProcessor, unless another query replaced the one the user is looking at."
+
+	| query |
+	query := self activeStep activeQuery ifNil: [ ^ self ].
+	self schedule: [
+		mutex critical: [
+			(query == self activeStep activeQuery and: [ query isFinished ]) ifTrue: [
+				aProcessor addNextEntries.
+				aBlock value ] ] ]
+]
+
 { #category : 'private' }
 StSpotterModel >> addStep: aStep [
 

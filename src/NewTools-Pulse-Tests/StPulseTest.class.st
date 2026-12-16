@@ -44,6 +44,17 @@ StPulseTest >> testHistoryIsWellInitialized [
 	
 ]
 
+{ #category : 'tests' }
+StPulseTest >> testNextCandidatesFollowTheFirstOnes [
+
+	| model first next |
+	model := StPulseModel new.
+	first := model candidatesFor: 'printOn' inContext: pulse environmentContext.
+	next := model nextCandidates.
+	self assert: next size equals: StCompleshionSource pageSize.
+	self denyCollection: next includesAny: first
+]
+
 { #category : 'tests - paginator' }
 StPulseTest >> testPaginatorIsOwnedByPulse [
 
@@ -92,7 +103,7 @@ StPulseTest >> testSearchingCandidates [
 	[ 
 		window := pulse open.
 		candidates := pulse model candidatesFor: 'Test' inContext: pulse environmentContext.
-		self assert: candidates size equals: 25.	
+		self assert: candidates size equals: StCompleshionSource pageSize.	
 	] ensure: [ window close ]
 ]
 

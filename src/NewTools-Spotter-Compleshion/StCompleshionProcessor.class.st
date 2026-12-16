@@ -66,6 +66,21 @@ StCompleshionProcessor class >> title [
 	^ 'Results'
 ]
 
+{ #category : 'filtering' }
+StCompleshionProcessor >> addNextEntries [
+	"The source resumes the search where it stopped."
+
+	self addResults: self filter nextEntries
+]
+
+{ #category : 'private' }
+StCompleshionProcessor >> addResults: entries [
+
+	entries do: [ :each | self query addResult: each ].
+	results addAll: entries.
+	self filter atEnd ifTrue: [ self query informAllResultAmount: results size ]
+]
+
 { #category : 'testing' }
 StCompleshionProcessor >> categoriesIncludes: aCategory [
 	"Whether aCategory is searched: the query selects no category, or one that aCategory begins with (#c for #Classes)."
@@ -86,9 +101,19 @@ StCompleshionProcessor >> configureFilter [
 	categories = self query categoriesSelected ifFalse: [
 		categories := self query categoriesSelected.
 		filter := nil ].
-	super configureFilter.
-	"A new query may find the results of the previous one."
-	filter clearDuplicates
+	super configureFilter
+]
+
+{ #category : 'filtering' }
+StCompleshionProcessor >> executeQuery [
+	"Give the first page at once: the window updates its list and its preview for each batch of results it receives."
+
+	| entries |
+	results := OrderedCollection new.
+	self query isSearchEmpty ifTrue: [ ^ self ].
+	self configureFilter.
+	entries := self filter nextEntries.
+	self isRunning ifTrue: [ self addResults: entries ]
 ]
 
 { #category : 'accessing' }
@@ -145,10 +170,10 @@ StCompleshionProcessor >> keyBindingForPackages [
 	^ $p meta
 ]
 
-{ #category : 'private' }
-StCompleshionProcessor >> newSource [
+{ #category : 'accessing' }
+StCompleshionProcessor >> maxResults [
 
-	^ super newSource asWithoutDuplicates
+	^ StCompleshionSource pageSize
 ]
 
 { #category : 'private' }

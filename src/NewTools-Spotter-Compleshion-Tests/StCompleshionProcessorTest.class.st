@@ -50,6 +50,15 @@ StCompleshionProcessorTest >> testAbbreviationIsFoundWhenEnabledInTheEditor [
 	self assert: (self firstResultFor: 'OrdCol') equals: OrderedCollection
 ]
 
+{ #category : 'tests' }
+StCompleshionProcessorTest >> testAddNextEntriesShowsMoreResults [
+
+	self runForText: 'printOn'.
+	self assertQuantityOfResults: processor maxResults.
+	processor addNextEntries.
+	self assertQuantityOfResults: processor maxResults + StCompleshionSource pageSize
+]
+
 { #category : 'tests - categories' }
 StCompleshionProcessorTest >> testCategoryCanBeAbbreviated [
 

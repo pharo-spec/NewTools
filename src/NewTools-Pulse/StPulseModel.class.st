@@ -7,7 +7,9 @@ Class {
 	#name : 'StPulseModel',
 	#superclass : 'Object',
 	#instVars : [
-		'candidateAddedAction'
+		'candidateAddedAction',
+		'processors',
+		'candidateList'
 	],
 	#category : 'NewTools-Pulse-Model',
 	#package : 'NewTools-Pulse',
@@ -17,26 +19,8 @@ Class {
 { #category : 'private' }
 StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
-	| candidateList stream context processor |
-	
-	candidateList := StSpotterCandidatesList new.
-	candidateList announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self.
-	stream := StSpotterStream new 
-		onAddedSelector: #addCandidate:in:;
-		receiver: candidateList;
-		yourself.
 
-	context:= StSpotterContext new 
-		step: self;
-		stream: stream;
-		text: text;
-		search: text;
-		yourself.
-
-	(self processorsForContext: aDockSpotterContext) do: [ :each |
-		processor := each new.
-		processor filterAllInContext: context ].
-	^ candidateList candidates asArray
+	^ self search: text in: aDockSpotterContext using: [ :processor :context | processor filterAllInContext: context ]
 ]
 
 { #category : 'private' }
@@ -49,32 +33,56 @@ StPulseModel >> candidateAdded: ann [
 { #category : 'private' }
 StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
-	| candidateList stream context processor |
-	
-	candidateList := StSpotterCandidatesList new.
-	candidateList announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self.
-	stream := StSpotterStream new 
-		onAddedSelector: #addCandidate:in:;
-		receiver: candidateList;
-		yourself.
 
-	context:= StSpotterContext new 
-		step: self;
-		stream: stream;
-		text: text;
-		search: text;
-		yourself.
+	^ self search: text in: aDockSpotterContext using: [ :processor :context | processor filterInContext: context ]
+]
 
-	(self processorsForContext: aDockSpotterContext) do: [ :each |
-		processor := each new.
-		processor filterInContext: context ].
-	^ candidateList candidates asArray
+{ #category : 'private' }
+StPulseModel >> newContextFor: text on: aCandidatesList [
+
+	| stream |
+	stream := StSpotterStream new
+		          onAddedSelector: #addCandidate:in:;
+		          receiver: aCandidatesList;
+		          yourself.
+	^ StSpotterContext new
+		  step: self;
+		  stream: stream;
+		  text: text;
+		  search: text;
+		  yourself
+]
+
+{ #category : 'accessing' }
+StPulseModel >> nextCandidates [
+	"Answer the candidates following the ones of the last search, empty at the end. Send it from the process that searches."
+
+	| count |
+	processors ifNil: [ ^ #(  ) ].
+	count := candidateList candidates size.
+	processors do: [ :each | each addNextEntries ].
+	^ candidateList candidates asArray allButFirst: count
 ]
 
 { #category : 'private' }
 StPulseModel >> processorsForContext: aContext [
 
 	^ aContext associatedProcessors
+]
+
+{ #category : 'private' }
+StPulseModel >> search: text in: aDockSpotterContext using: aBlock [
+	"Keep the processors and their list for nextCandidates."
+
+	| list context newProcessors |
+	list := StSpotterCandidatesList new.
+	list announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self.
+	context := self newContextFor: text on: list.
+	newProcessors := (self processorsForContext: aDockSpotterContext) collect: [ :each | each new ].
+	newProcessors do: [ :each | aBlock value: each value: context ].
+	candidateList := list.
+	processors := newProcessors.
+	^ list candidates asArray
 ]
 
 { #category : 'private' }

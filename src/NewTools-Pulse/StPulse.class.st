@@ -401,6 +401,19 @@ StPulse >> addKeyboardBehavior: aPresenter [
 				ifFalse:  [ searchPresenter takeKeyboardFocus ] ]
 ]
 
+{ #category : 'private' }
+StPulse >> addNextCandidates [
+	"Show the following results below the current ones, unless the text changed in the meantime."
+
+	| text |
+	text := lastSearchText.
+	self searchWorker schedule: [
+		| candidates |
+		text = lastSearchText ifTrue: [
+			candidates := self model nextCandidates.
+			candidates ifNotEmpty: [ self application defer: [ text = lastSearchText ifTrue: [ self appendToResultList: candidates ] ] ] ] ]
+]
+
 { #category : 'initialization' }
 StPulse >> addPreviewPanelTo: contentsLayout [
 
@@ -433,6 +446,17 @@ StPulse >> addProcessors: aWindowPresenter [
 StPulse >> addToPaginator: aPresenter [
 
 	paginator addPage: aPresenter
+]
+
+{ #category : 'private' }
+StPulse >> appendToResultList: candidates [
+
+	| index |
+	index := listPresenter selectedIndex.
+	listPresenter disableActivationDuring: [
+		listPresenter items: listPresenter items asArray , candidates.
+		listPresenter selectIndex: index scrollToSelection: true ].
+	self calculateListCounterPresenter
 ]
 
 { #category : 'private - actions' }
@@ -481,7 +505,7 @@ StPulse >> connectPresenters [
 	
 	listPresenter 
 		whenActivatedDo: [ self acceptSelection ];
-		whenSelectionChangedDo:[ self calculateListCounterPresenter ].
+		whenSelectionChangedDo: [ self resultSelectionChanged ].
 	
 	self addKeyboardBehavior: listPresenter.
 	
@@ -895,6 +919,15 @@ StPulse >> processSearch [
 			self showSpinner.
 			lastSearchText := waitingSearchText.
 			self doSearch: waitingSearchText ]
+]
+
+{ #category : 'private' }
+StPulse >> resultSelectionChanged [
+	"On the last result, ask for the following ones."
+
+	self calculateListCounterPresenter.
+	(listPresenter items isNotEmpty and: [ listPresenter selectedIndex = listPresenter items size ]) ifTrue: [
+		self addNextCandidates ]
 ]
 
 { #category : 'private - accessing' }

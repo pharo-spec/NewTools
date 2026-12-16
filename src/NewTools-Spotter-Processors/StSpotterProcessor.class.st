@@ -130,6 +130,13 @@ StSpotterProcessor >> actLogic [
 	^ [ :anItem :aStep | anItem evaluateFor: aStep ]
 ]
 
+{ #category : 'filtering' }
+StSpotterProcessor >> addNextEntries [
+	"Add the results following the ones already shown. By default there are none: only the first ones are searched."
+
+	
+]
+
 { #category : 'spotter-api' }
 StSpotterProcessor >> allFilteredCandidates [
 

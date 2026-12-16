@@ -325,6 +325,17 @@ StSpotter >> activateLink: aCandidateLink [
 	aCandidateLink value evaluateFor: self
 ]
 
+{ #category : 'private' }
+StSpotter >> addNextEntriesAt: index [
+	"On the last result of a section, ask for the following ones: they are there when the user moves down again."
+
+	| presenters |
+	presenters := resultList presenters.
+	(presenters at: index) isHeader ifTrue: [ ^ self ].
+	(index = presenters size or: [ (presenters at: index + 1) isHeader ]) ifFalse: [ ^ self ].
+	self model addNextEntriesOf: (presenters at: index) model processor thenDo: [ self flushPendingUpdates ]
+]
+
 { #category : 'initialization' }
 StSpotter >> addPreviewPanelTo: contentsLayout [
 
@@ -863,14 +874,16 @@ StSpotter >> transferFocusToResultListAtLast [
 
 { #category : 'private' }
 StSpotter >> transferFocusToSearchTextArrowDown [
-	| index |
 
+	| index |
 	resultList items ifEmpty: [ ^ self ].
 
 	index := resultList selection selectedIndex.
 	index = resultList items size
 		ifTrue: [ searchText takeKeyboardFocus ]
-		ifFalse: [ resultList selectIndex: index + 1 scrollToSelection: true ]
+		ifFalse: [
+			resultList selectIndex: index + 1 scrollToSelection: true.
+			self addNextEntriesAt: index + 1 ]
 ]
 
 { #category : 'private' }

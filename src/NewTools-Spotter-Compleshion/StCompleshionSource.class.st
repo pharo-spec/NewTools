@@ -1,5 +1,5 @@
 "
-I am the source of Spotter results built on the code completion engine. I answer, the best first, the entries of the classes, packages and implementors whose name matches the text (`filteringText:`, `next`, `atEnd`).
+I am the source of Spotter results built on the fetchers of the code completion. I answer, the best first, the entries of the classes, packages and implementors matching the text, a page at a time (`nextEntries`).
 
 ## Examples
 
@@ -9,21 +9,20 @@ StCompleshionSource instanceOnMistypedCollection
 
 ## Design Rationale
 
-- I use the standard `CoBinnedResultSet`: what matches, and the case and abbreviation settings, are the ones of the code editor.
-- The order comes from my fetchers: names in alphabetical order, classes first when the text begins with a capital, selectors first otherwise.
+- The order of the results is the one of my fetchers: for each kind of match (prefix, typos, abbreviations, words), one for each kind of name. A fetcher starts only when the previous ones are exhausted.
+- No bin sorts the results, so the entries of a new page always come after the ones already shown.
 - A text such as `Point>>#x` names a method: I look it up directly.
 
 ## Usage
 
 1. `StCompleshionProcessor>>newTextFilteringSource` creates me with the selected categories.
-2. The processor gives me the text with `filteringText:`, which restarts me, then reads me.
+2. The processor gives me the text with `filteringText:`, which restarts me, then reads me with `next` and `atEnd`.
 
-I am mutable and belong to one processor.
+I am mutable and belong to one processor. Only one process can read me: my entries come from a `Generator`.
 
 ## Implementation Notes
 
-- I still fetch everything before answering the first entry: the lazy use of the fetchers is to be done.
-- Candidates become Spotter entries (`spotterEntriesIn:`) only when they are read, because looking for the implementors of a selector scans all the classes.
+- The implementors of a selector are looked up only when its entry is reached, because it scans all the classes.
 "
 Class {
 	#name : 'StCompleshionSource',
@@ -33,10 +32,10 @@ Class {
 		'withClasses',
 		'withImplementors',
 		'withPackages',
-		'candidates',
-		'pendingEntries',
 		'lookupCount',
-		'implementorsIndex'
+		'implementorsIndex',
+		'entries',
+		'seen'
 	],
 	#category : 'NewTools-Spotter-Compleshion',
 	#package : 'NewTools-Spotter-Compleshion'
@@ -58,17 +57,36 @@ StCompleshionSource class >> instanceOnMistypedCollection [
 		  yourself
 ]
 
-{ #category : 'private' }
-StCompleshionSource >> addImplementorsTo: aFetcher [
+{ #category : 'accessing' }
+StCompleshionSource class >> pageSize [
+	"The number of entries a window asks for at once."
 
-	withImplementors ifTrue: [ aFetcher add: (CoCollectionFetcher onCollection: self selectorCandidates) ]
+	^ 20
+]
+
+{ #category : 'private - fetchers' }
+StCompleshionSource >> addClassesAndPackagesTo: aFetcher filter: aFilter [
+
+	withClasses ifTrue: [
+		aFetcher add: (StCompleshionNamesFetcher names: [ self class environment keys ] entryClass: CoGlobalEntry filter: aFilter) ].
+	withPackages ifTrue: [
+		aFetcher add: (StCompleshionNamesFetcher
+			 names: [ self class packageOrganizer packageNames ]
+			 entryClass: StCompleshionPackageEntry
+			 filter: aFilter) ]
+]
+
+{ #category : 'private - fetchers' }
+StCompleshionSource >> addSelectorsTo: aFetcher filter: aFilter [
+
+	withImplementors ifTrue: [
+		aFetcher add: (StCompleshionNamesFetcher names: [ Symbol selectorTable ] entryClass: CoSelectorEntry filter: aFilter) ]
 ]
 
 { #category : 'testing' }
 StCompleshionSource >> atEnd [
 
-	self ensurePendingEntries.
-	^ pendingEntries isEmpty
+	^ self entries atEnd
 ]
 
 { #category : 'private' }
@@ -83,32 +101,33 @@ StCompleshionSource >> behaviorNamed: aString [
 		  ifFalse: [ behavior ]
 ]
 
-{ #category : 'private' }
-StCompleshionSource >> classCandidates [
-
-	^ (self sortedNamesIn: self class environment keys) collect: [ :each | CoGlobalEntry contents: each node: nil ]
-]
-
 { #category : 'protected' }
 StCompleshionSource >> doReset [
 
-	candidates := nil.
-	pendingEntries := OrderedCollection new.
+	entries := nil.
+	seen := Set new.
 	lookupCount := 0.
 	implementorsIndex := nil
 ]
 
 { #category : 'private' }
-StCompleshionSource >> ensurePendingEntries [
-	"Candidates are turned into Spotter entries one by one, because looking for the implementors of a selector is slow."
+StCompleshionSource >> entries [
 
-	candidates ifNil: [
-		candidates := OrderedCollection new.
-		self isMethodReference
-			ifTrue: [ pendingEntries addAll: self referencedMethodEntries ]
-			ifFalse: [ candidates := self rankedCandidates ] ].
-	[ pendingEntries isEmpty and: [ candidates isNotEmpty ] ] whileTrue: [
-		pendingEntries addAll: (candidates removeFirst spotterEntriesIn: self) ]
+	^ entries ifNil: [ entries := Generator on: [ :generator | self entriesDo: [ :each | generator yield: each ] ] ]
+]
+
+{ #category : 'private' }
+StCompleshionSource >> entriesDo: aBlock [
+	"A name can be accepted by several filters: show it once."
+
+	filteringText ifEmpty: [ ^ self ].
+	self isMethodReference ifTrue: [ ^ self referencedMethodEntries do: aBlock ].
+	self newFetcher filteredEntriesDo: [ :candidate |
+		| key |
+		key := candidate class -> candidate contents asSymbol.
+		(seen includes: key) ifFalse: [
+			seen add: key.
+			(candidate spotterEntriesIn: self) do: aBlock ] ]
 ]
 
 { #category : 'accessing' }
@@ -117,6 +136,19 @@ StCompleshionSource >> filteringText: aString [
 
 	filteringText := aString.
 	self doReset
+]
+
+{ #category : 'private - fetchers' }
+StCompleshionSource >> filters [
+	"The kinds of match, the best first: prefix, typos, abbreviations (when enabled in the Code Completion settings), then the words anywhere in the name, which the code completion does not look for."
+
+	| prefix |
+	prefix := CoCaseInsensitiveBeginsWithFilter filterString: filteringText.
+	^ {
+		  prefix.
+		  (CoBinsFilter bins: { CoToleranceBin new } decoree: prefix).
+		  (CoBinsFilter bins: { CoSubsequenceBin new } decoree: prefix).
+		  (StCompleshionWordsFilter filterString: filteringText) }
 ]
 
 { #category : 'accessing' }
@@ -146,16 +178,20 @@ StCompleshionSource >> isMethodReference [
 	^ filteringText includesSubstring: '>>'
 ]
 
-{ #category : 'private' }
+{ #category : 'private - fetchers' }
 StCompleshionSource >> newFetcher [
-	"The order of the fetchers is the one of the results: a capital asks for classes first, a lowercase letter for selectors."
+	"The order of the fetchers is the one of the results, and each one starts only when the previous ones are exhausted. For each kind of match, a lowercase letter asks for selectors first, a capital for classes and packages."
 
 	| fetcher |
 	fetcher := CoFetcherSequence new.
-	filteringText first isLowercase ifTrue: [ self addImplementorsTo: fetcher ].
-	withClasses ifTrue: [ fetcher add: (CoCollectionFetcher onCollection: self classCandidates) ].
-	withPackages ifTrue: [ fetcher add: (CoCollectionFetcher onCollection: self packageCandidates) ].
-	filteringText first isLowercase ifFalse: [ self addImplementorsTo: fetcher ].
+	self filters do: [ :filter |
+		filteringText first isLowercase
+			ifTrue: [
+				self addSelectorsTo: fetcher filter: filter.
+				self addClassesAndPackagesTo: fetcher filter: filter ]
+			ifFalse: [
+				self addClassesAndPackagesTo: fetcher filter: filter.
+				self addSelectorsTo: fetcher filter: filter ] ].
 	^ fetcher
 ]
 
@@ -172,27 +208,14 @@ StCompleshionSource >> newImplementorsIndex [
 { #category : 'accessing' }
 StCompleshionSource >> next [
 
-	self ensurePendingEntries.
-	^ pendingEntries ifEmpty: [ nil ] ifNotEmpty: [ pendingEntries removeFirst ]
+	^ self entries next
 ]
 
-{ #category : 'private' }
-StCompleshionSource >> packageCandidates [
+{ #category : 'accessing' }
+StCompleshionSource >> nextEntries [
+	"Answer the next page of entries, empty at the end. The search resumes where it stopped. Only one process can ask: the entries come from a generator."
 
-	^ (self sortedNamesIn: self class packageOrganizer packageNames) collect: [ :each |
-		  StCompleshionPackageEntry contents: each node: nil ]
-]
-
-{ #category : 'private' }
-StCompleshionSource >> rankedCandidates [
-	"Answer the completion entries matching the text, the best first."
-
-	| resultSet |
-	filteringText ifEmpty: [ ^ OrderedCollection new ].
-	resultSet := CoBinnedResultSet fetcher: self newFetcher.
-	resultSet filter: (CoCaseInsensitiveBeginsWithFilter filterString: filteringText).
-	resultSet fetchAll.
-	^ resultSet results asOrderedCollection
+	^ self next: self class pageSize
 ]
 
 { #category : 'private' }
@@ -207,21 +230,6 @@ StCompleshionSource >> referencedMethodEntries [
 	selectorStart := parts second trimBoth trimLeft: [ :each | each = $# ].
 	^ ((behavior methods select: [ :each | each selector beginsWith: selectorStart ]) sorted: [ :a :b | a selector <= b selector ])
 		  collect: [ :each | StMethodEntry on: each ]
-]
-
-{ #category : 'private' }
-StCompleshionSource >> selectorCandidates [
-
-	^ (self sortedNamesIn: Symbol selectorTable) collect: [ :each | CoSelectorEntry contents: each node: nil ]
-]
-
-{ #category : 'private' }
-StCompleshionSource >> sortedNamesIn: aCollection [
-	"The names beginning with the first letter of the text, the only ones the bins accept, in alphabetical order: an exact name comes before the longer ones."
-
-	| firstLetter |
-	firstLetter := filteringText first: 1.
-	^ (aCollection select: [ :each | each beginsWith: firstLetter caseSensitive: false ]) asArray sort: [ :a :b | a <= b ]
 ]
 
 { #category : 'accessing' }
