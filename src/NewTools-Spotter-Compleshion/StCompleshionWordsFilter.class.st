@@ -15,7 +15,7 @@ StCompleshionWordsFilter instanceOnOrderedCollection
 
 ## Usage
 
-1. `StCompleshionSource>>filters` creates me, as the last kind of match.
+1. `StCompleshionSource>>middleFetcher` creates me.
 2. A `StCompleshionNamesFetcher` keeps me and asks me which names to answer.
 
 I do not change once created.

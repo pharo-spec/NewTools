@@ -1,5 +1,5 @@
 "
-I fetch the completion entries of the names accepted by one filter, in alphabetical order.
+I fetch what the fetchers of the code completion do not give yet: the package names, and the names containing the text in the middle (with a `StCompleshionWordsFilter`). I answer them in alphabetical order.
 
 ## Examples
 
@@ -9,16 +9,17 @@ StCompleshionNamesFetcher instanceOnCollectionNames
 
 ## Design Rationale
 
+- I am meant to move into the code completion.
 - The names come from a block, evaluated when my first entry is asked for: in a `CoFetcherSequence`, I cost nothing while the fetchers before me are enough to fill the page.
 
 ## Usage
 
-1. `StCompleshionSource` creates me, one for each kind of name and each filter, and puts me in a `CoFetcherSequence`.
+1. `StCompleshionSource` creates me (`packagesWith:`, `globalsWith:`, `selectorsWith:`) and puts me in a `CoFetcherSequence`.
 2. The sequence reads me when the previous fetchers are exhausted.
 
 ## Implementation Notes
 
-- My names have no order, so I read and filter all of them before answering the first entry. I am lazy between fetchers, not inside one.
+- My names have no order, so I read and filter all of them before answering the first entry.
 "
 Class {
 	#name : 'StCompleshionNamesFetcher',
@@ -31,6 +32,12 @@ Class {
 	#package : 'NewTools-Spotter-Compleshion',
 	#tag : 'Fetchers'
 }
+
+{ #category : 'instance creation' }
+StCompleshionNamesFetcher class >> globalsWith: aFilter [
+
+	^ self names: [ self class environment keys ] entryClass: CoGlobalEntry filter: aFilter
+]
 
 { #category : 'instances' }
 StCompleshionNamesFetcher class >> instanceOnCollectionNames [
@@ -51,6 +58,18 @@ StCompleshionNamesFetcher class >> names: aBlock entryClass: aClass filter: aFil
 		  entryClass: aClass;
 		  filter: aFilter;
 		  yourself
+]
+
+{ #category : 'instance creation' }
+StCompleshionNamesFetcher class >> packagesWith: aFilter [
+
+	^ self names: [ self class packageOrganizer packageNames ] entryClass: StCompleshionPackageEntry filter: aFilter
+]
+
+{ #category : 'instance creation' }
+StCompleshionNamesFetcher class >> selectorsWith: aFilter [
+
+	^ self names: [ Symbol selectorTable ] entryClass: CoSelectorEntry filter: aFilter
 ]
 
 { #category : 'enumerating' }
