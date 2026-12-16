@@ -15,7 +15,7 @@ StQuery instanceOnKernelPackages
 ## Usage
 
 1. `StSpotterContext>>query` creates me from the typed text, once for each search.
-2. All the sources of the search share me. `StSpotterQuery` asks them whether I concern them (`isRelevantForQuery:`).
+2. All the sources of the search share me. `StSpotterSearch` asks them whether I concern them (`isRelevantForQuery:`).
 3. A category shortcut asks me for another query (`toggling:`), whose `textInSearchBar` becomes the typed text.
 
 I never change: another text is another query.

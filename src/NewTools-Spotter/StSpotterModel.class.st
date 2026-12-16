@@ -2,7 +2,7 @@
 A model to process queries (to be used with StSpotter).
 The main method is `StSpotterModel>>processSearch:on:` (is the entry point to any query).
 
-To process searches the spotter model will use a worker pool to schedule a `StSpotterQuery`, which is the actual responsible of processing it.
+To process searches the spotter model will use a worker pool to schedule a `StSpotterSearch`, which is the actual responsible of processing it.
 "
 Class {
 	#name : 'StSpotterModel',
@@ -10,7 +10,6 @@ Class {
 	#instVars : [
 		'amountChangedAction',
 		'mutex',
-		'queryEndedAction',
 		'scheduler',
 		'activeQuery',
 		'searchDelay',
@@ -49,19 +48,10 @@ StSpotterModel >> announceAmountChanged: ann [
 		value: ann amount
 ]
 
-{ #category : 'private - announcing' }
-StSpotterModel >> announceQueryEnded: ann [
-
-	queryEndedAction ifNil: [ ^ self ].
-	queryEndedAction value
-]
-
 { #category : 'processing' }
 StSpotterModel >> connectQuery: aQuery [
 
-	aQuery announcer
-		when: StSpotterCandidatesAmountChanged send: #announceAmountChanged: to: self;
-		when: StSpotterQueryEnded send: #announceQueryEnded: to: self
+	aQuery announcer when: StSpotterCandidatesAmountChanged send: #announceAmountChanged: to: self
 ]
 
 { #category : 'processing' }
@@ -126,7 +116,7 @@ StSpotterModel >> processSearchNow: aString on: aSpotter [
 
 	| query |
 	searchDelay cancel.
-	query := StSpotterQuery newSearch: aString on: aSpotter.
+	query := StSpotterSearch newSearch: aString on: aSpotter.
 	self schedule: [ mutex critical: [ self processQuery: query ] ]
 ]
 
@@ -170,10 +160,4 @@ StSpotterModel >> stopProcessing [
 StSpotterModel >> whenAmountChangedDo: aBlock [
 
 	amountChangedAction := aBlock
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenQueryEndedDo: aBlock [
-
-	queryEndedAction := aBlock
 ]

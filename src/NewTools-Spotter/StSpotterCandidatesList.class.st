@@ -1,5 +1,5 @@
 "
-Maintains a list of candidates (results of a `StSpotterQuery`).
+Maintains a list of candidates (results of a `StSpotterSearch`).
 "
 Class {
 	#name : 'StSpotterCandidatesList',

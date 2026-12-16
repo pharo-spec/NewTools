@@ -6,25 +6,6 @@ Class {
 }
 
 { #category : 'tests' }
-StSpotterModelTest >> testAnnounceQueryEndedIsSentOnce [
-	| model count |
-
-	self skipOnPharoCITestingEnvironment.
-
-	count := 0.
-	(model := StSpotterModel new)
-		whenQueryEndedDo: [ count := count + 1 ].
-
-	[ 
-		model processSearch: 'Object' on: StSpotter new.
-	] fork.
-	
-	self waitUntilEnded: model.
-	
-	self assert: count equals: 1.
-]
-
-{ #category : 'tests' }
 StSpotterModelTest >> testOnlyTheLastSearchRemains [
 
 	| model spotter |

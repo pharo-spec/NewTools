@@ -1,5 +1,5 @@
 "
-Defines the context execution of a `StSpotterQuery`. 
+Defines the context execution of a `StSpotterSearch`. 
 It has the `StSpotterContext>>#text` that is being searched and the `StSpotterContext>>#candidates`, the list to which the sources add their results.
 "
 Class {

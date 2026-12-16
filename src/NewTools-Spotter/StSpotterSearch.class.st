@@ -1,10 +1,10 @@
 "
-A query (a search) for Spotter.
-A query iterates all defined `relevantSources` to retrieve the `results`.
+A search in Spotter.
+A search iterates all defined `relevantSources` to retrieve the `results`.
 To produce a result, it takes the `searchText` and `process` it.
 "
 Class {
-	#name : 'StSpotterQuery',
+	#name : 'StSpotterSearch',
 	#superclass : 'Object',
 	#instVars : [
 		'candidatesList',
@@ -20,13 +20,13 @@ Class {
 }
 
 { #category : 'instance creation' }
-StSpotterQuery class >> new [
+StSpotterSearch class >> new [
 
 	self error: 'Use #newSearch:on:'
 ]
 
 { #category : 'instance creation' }
-StSpotterQuery class >> newSearch: aString on: spotter [
+StSpotterSearch class >> newSearch: aString on: spotter [
 
 	^ super new 
 		spotter: spotter;
@@ -35,13 +35,13 @@ StSpotterQuery class >> newSearch: aString on: spotter [
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> announcer [
+StSpotterSearch >> announcer [
 
 	^ self candidatesList announcer
 ]
 
 { #category : 'private' }
-StSpotterQuery >> candidateAdded: ann [
+StSpotterSearch >> candidateAdded: ann [
 
 	candidateLinks add: ann candidateLink.
 	spotterPresenter updateResultList: ann candidateLink
@@ -49,13 +49,13 @@ StSpotterQuery >> candidateAdded: ann [
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> candidatesList [
+StSpotterSearch >> candidatesList [
 
 	^ candidatesList
 ]
 
 { #category : 'initialization' }
-StSpotterQuery >> initialize [
+StSpotterSearch >> initialize [
 
 	super initialize.
 	self initializeCandidatesList.
@@ -64,28 +64,26 @@ StSpotterQuery >> initialize [
 ]
 
 { #category : 'initialization' }
-StSpotterQuery >> initializeCandidatesList [
+StSpotterSearch >> initializeCandidatesList [
 
 	candidatesList := StSpotterCandidatesList new.
-	candidatesList announcer
-		when: StSpotterCandidateAdded send: #candidateAdded: to: self;
-		when: StSpotterQueryEnded send: #queryEnded: to: self
+	candidatesList announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self
 ]
 
 { #category : 'testing' }
-StSpotterQuery >> isFinished [
+StSpotterSearch >> isFinished [
 
 	^ finished
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> links [
+StSpotterSearch >> links [
 
 	^ candidateLinks
 ]
 
 { #category : 'private - factory' }
-StSpotterQuery >> newContextFor: aCandidatesList text: aString [
+StSpotterSearch >> newContextFor: aCandidatesList text: aString [
 
 	^ StSpotterContext new
 		candidates: aCandidatesList;
@@ -95,13 +93,7 @@ StSpotterQuery >> newContextFor: aCandidatesList text: aString [
 ]
 
 { #category : 'processing' }
-StSpotterQuery >> notifyEnded: aContext [
-
-	self announcer announce: StSpotterQueryEnded new
-]
-
-{ #category : 'processing' }
-StSpotterQuery >> process [
+StSpotterSearch >> process [
 
 	| context |
 	spotterPresenter startNewProcess.
@@ -110,60 +102,54 @@ StSpotterQuery >> process [
 	context := self newContextFor: candidatesList text: self searchText.
 	(self relevantSourcesFor: context query) do: [ :each | each filterInContext: context ].
 	finished := true.
-	self notifyEnded: context
-]
-
-{ #category : 'events' }
-StSpotterQuery >> queryEnded: aStSpotterQueryEnded [ 
-
 	spotterPresenter flushPendingUpdates
 ]
 
 { #category : 'private' }
-StSpotterQuery >> relevantSourcesFor: aQuery [
+StSpotterSearch >> relevantSourcesFor: aQuery [
 
 	aQuery hasAnyCategory ifFalse: [ ^ self sources ].
 	^ self sources select: [ :each | each isRelevantForQuery: aQuery ]
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> results [
+StSpotterSearch >> results [
 
 	^ self links collect: [ :each | each value ]
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> searchText [
+StSpotterSearch >> searchText [
 
 	^ searchText
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> searchText: aString [
+StSpotterSearch >> searchText: aString [
 
 	searchText := aString
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> sources [
+StSpotterSearch >> sources [
 
 	^ sources
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> sources: aCollection [
+StSpotterSearch >> sources: aCollection [
 
 	sources := aCollection
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> spotter: aSpotterPresenter [
+StSpotterSearch >> spotter: aSpotterPresenter [
 
  spotterPresenter := aSpotterPresenter
 ]
 
 { #category : 'accessing' }
-StSpotterQuery >> terminate [
+StSpotterSearch >> terminate [
 
 	self sources do: [ :each | each stop ]
 ]
