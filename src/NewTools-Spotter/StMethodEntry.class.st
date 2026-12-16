@@ -24,7 +24,7 @@ StMethodEntry >> accept: aSpotter [
 { #category : 'converting' }
 StMethodEntry >> asHistoryEntry [
 
-	^ StHistoryMethodEntry new: self
+	^ StHistoryMethodEntry on: content
 ]
 
 { #category : 'accessing' }

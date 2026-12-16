@@ -27,8 +27,9 @@ Class {
 		'query',
 		'modifiers'
 	],
-	#category : 'NewTools-Spotter',
-	#package : 'NewTools-Spotter'
+	#category : 'NewTools-Spotter-Model',
+	#package : 'NewTools-Spotter',
+	#tag : 'Model'
 }
 
 { #category : 'instance creation' }

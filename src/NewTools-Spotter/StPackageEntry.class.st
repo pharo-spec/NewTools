@@ -18,7 +18,7 @@ StPackageEntry class >> prepareUnifiedHeaderDescriptionFor: aHeaderPresenter [
 { #category : 'converting' }
 StPackageEntry >> asHistoryEntry [
 
-	^ StHistoryPackageEntry new: self
+	^ StHistoryPackageEntry on: content
 ]
 
 { #category : 'accessing' }

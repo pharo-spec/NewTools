@@ -1,19 +1,27 @@
 "
-I wrap an Enviroment entry (Classes, Methods and Packages), and then I'm stored in StPulseHistoryCollection.
-Each of the classes that inherits from me should define its behavior when being used, as the idea is to instead of storing the object, store a string that later allows you to reconstruct the object, thus evading leaks and hard references.
+I am an entry of the history of Pulse (`StPulseHistoryCollection`), made from the entry of a class, a method or a package.
+
+I do not keep the content of that entry, only a string from which `content` finds it again. So the history does not keep alive a class or a method that was removed: `content` answers nil, and the history forgets me.
+
+By default the string is the code that answers the content, such as `OrderedCollection` or `Object>>#printOn:`. A subclass can store something else by defining both `content:` and `content`.
+
+The entries create me with `on:` in their `asHistoryEntry`.
 "
 Class {
 	#name : 'StHistoryEntry',
 	#superclass : 'StEntry',
+	#instVars : [
+		'contentString'
+	],
 	#category : 'NewTools-Pulse-Entries',
 	#package : 'NewTools-Pulse',
 	#tag : 'Entries'
 }
 
-{ #category : 'instance creation' }
-StHistoryEntry class >> new [ 
+{ #category : 'testing' }
+StHistoryEntry class >> isAbstract [
 
-	self error: 'This class is abstract. Use his children'
+	^ self == StHistoryEntry
 ]
 
 { #category : 'converting' }
@@ -30,18 +38,31 @@ StHistoryEntry >> categoryLabel [
 
 { #category : 'accessing' }
 StHistoryEntry >> content [
+	"Nil when the content does not exist anymore."
 
-	self subclassResponsibility
+	^ [ OpalCompiler new evaluate: contentString ] onErrorDo: [ nil ]
+]
+
+{ #category : 'accessing' }
+StHistoryEntry >> content: anObject [
+
+	contentString := anObject printString
 ]
 
 { #category : 'accessing' }
 StHistoryEntry >> contentString [
 
-	^ self subclassResponsibility
+	^ contentString
+]
+
+{ #category : 'evaluating' }
+StHistoryEntry >> doEvaluate [
+
+	self content browse
 ]
 
 { #category : 'accessing' }
-StHistoryEntry >> isAbtract [ 
+StHistoryEntry >> iconName [
 
-	^ true
+	^ self content systemIconName
 ]

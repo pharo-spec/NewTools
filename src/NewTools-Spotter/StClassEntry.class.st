@@ -22,9 +22,9 @@ StClassEntry >> accept: aSpotter [
 ]
 
 { #category : 'converting' }
-StClassEntry >> asHistoryEntry [ 
+StClassEntry >> asHistoryEntry [
 
-	^ StHistoryClassEntry new: self
+	^ StHistoryClassEntry on: content
 ]
 
 { #category : 'accessing' }

@@ -4,64 +4,27 @@ I wrap a StPackageEntry entry name, then later use PackageOrganizer to look for 
 Class {
 	#name : 'StHistoryPackageEntry',
 	#superclass : 'StHistoryEntry',
-	#instVars : [
-		'contentName'
-	],
 	#category : 'NewTools-Pulse-Entries',
 	#package : 'NewTools-Pulse',
 	#tag : 'Entries'
 }
 
-{ #category : 'instance creation' }
-StHistoryPackageEntry class >> new [
+{ #category : 'accessing' }
+StHistoryPackageEntry >> content [
 
-	^ self basicNew
-]
-
-{ #category : 'instance creation' }
-StHistoryPackageEntry class >> new: aStEntry [
-
-	^ self new 
-		contentName: aStEntry content name;
-		yourself
+	^ PackageOrganizer default packageNamed: contentString ifAbsent: [ nil ]
 ]
 
 { #category : 'accessing' }
-StHistoryPackageEntry >> content [ 
+StHistoryPackageEntry >> content: aPackage [
 
-	^ PackageOrganizer default 
-		packageNamed: contentName
-		ifAbsent: [ ^ nil ]
-]
-
-{ #category : 'accessing' }
-StHistoryPackageEntry >> contentName [ 
-
-	^ contentName
-]
-
-{ #category : 'accessing' }
-StHistoryPackageEntry >> contentName: aSymbol [
-
-	contentName := aSymbol
-]
-
-{ #category : 'accessing' }
-StHistoryPackageEntry >> contentString [ 
-"For compatability"
-	^ contentName
+	contentString := aPackage name
 ]
 
 { #category : 'printing' }
 StHistoryPackageEntry >> displayStringOn: aStream [
 
-	aStream nextPutAll: self contentString
-]
-
-{ #category : 'evaluating' }
-StHistoryPackageEntry >> doEvaluate [
-
-	self contentEvaluated browse
+	aStream nextPutAll: contentString
 ]
 
 { #category : 'accessing' }

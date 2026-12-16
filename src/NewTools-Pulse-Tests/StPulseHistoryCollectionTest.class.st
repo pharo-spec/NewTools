@@ -87,6 +87,22 @@ StPulseHistoryCollectionTest >> testEntryUnderstandContentString [
 	
 ]
 
+{ #category : 'tests' }
+StPulseHistoryCollectionTest >> testHistoryEntryFindsItsContent [
+
+	{
+		(StClassEntry on: OrderedCollection).
+		(StClassEntry on: OrderedCollection class).
+		(StMethodEntry on: Object >> #printOn:).
+		(StPackageEntry on: Object package) } do: [ :each | self assert: each asHistoryEntry content identicalTo: each content ]
+]
+
+{ #category : 'tests' }
+StPulseHistoryCollectionTest >> testHistoryEntryOfMissingPackageHasNoContent [
+
+	self assert: (StHistoryPackageEntry on: (Package named: 'NoSuchPackageInTheImage')) content isNil
+]
+
 { #category : 'running' }
 StPulseHistoryCollectionTest >> testMaxEntries [
 	
