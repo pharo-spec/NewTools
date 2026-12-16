@@ -1,6 +1,6 @@
 "
-A model to process queries (to be used with StSpotter).
-The main method is `StSpotterModel>>processSearch:on:` (is the entry point to any query).
+A model to process searches (to be used with StSpotter).
+The main method is `StSpotterModel>>processSearch:on:` (is the entry point to any search).
 
 To process searches the spotter model will use a worker pool to schedule a `StSpotterSearch`, which is the actual responsible of processing it.
 "
@@ -11,9 +11,9 @@ Class {
 		'amountChangedAction',
 		'mutex',
 		'scheduler',
-		'activeQuery',
 		'searchDelay',
-		'sources'
+		'sources',
+		'activeSearch'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -21,20 +21,20 @@ Class {
 }
 
 { #category : 'accessing' }
-StSpotterModel >> activeQuery [
+StSpotterModel >> activeSearch [
 
-	^ activeQuery
+	^ activeSearch
 ]
 
 { #category : 'processing' }
 StSpotterModel >> addNextEntriesOf: aSource thenDo: aBlock [
-	"Continue the search of aSource, unless another query replaced the one the user is looking at."
+	"Continue the search of aSource, unless another search replaced the one the user is looking at."
 
-	| query |
-	query := activeQuery ifNil: [ ^ self ].
+	| search |
+	search := activeSearch ifNil: [ ^ self ].
 	self schedule: [
 		mutex critical: [
-			(query == activeQuery and: [ query isFinished ]) ifTrue: [
+			(search == activeSearch and: [ search isFinished ]) ifTrue: [
 				aSource addNextEntries.
 				aBlock value ] ] ]
 ]
@@ -49,18 +49,18 @@ StSpotterModel >> announceAmountChanged: ann [
 ]
 
 { #category : 'processing' }
-StSpotterModel >> connectQuery: aQuery [
+StSpotterModel >> connectSearch: aSearch [
 
-	aQuery announcer when: StSpotterCandidatesAmountChanged send: #announceAmountChanged: to: self
+	aSearch announcer when: StSpotterCandidatesAmountChanged send: #announceAmountChanged: to: self
 ]
 
 { #category : 'processing' }
-StSpotterModel >> deactivateQuery [
-	"Stop the current query, and ignore what it still announces."
+StSpotterModel >> deactivateSearch [
+	"Stop the current search, and ignore what it still announces."
 
-	activeQuery ifNil: [ ^ self ].
-	activeQuery terminate.
-	activeQuery announcer unsubscribe: self
+	activeSearch ifNil: [ ^ self ].
+	activeSearch terminate.
+	activeSearch announcer unsubscribe: self
 ]
 
 { #category : 'private' }
@@ -91,17 +91,17 @@ StSpotterModel >> isFree [
 { #category : 'testing' }
 StSpotterModel >> isSearchFinished [
 
-	^ activeQuery isNil or: [ activeQuery isFinished ]
+	^ activeSearch isNil or: [ activeSearch isFinished ]
 ]
 
 { #category : 'processing' }
-StSpotterModel >> processQuery: aQuery [
+StSpotterModel >> processSearch: aSearch [
 
-	self deactivateQuery.
-	aQuery sources: (self sources sorted: #order ascending).
-	activeQuery := aQuery.
-	self connectQuery: aQuery.
-	aQuery process
+	self deactivateSearch.
+	aSearch sources: (self sources sorted: #order ascending).
+	activeSearch := aSearch.
+	self connectSearch: aSearch.
+	aSearch process
 ]
 
 { #category : 'private - queries' }
@@ -114,10 +114,10 @@ StSpotterModel >> processSearch: aString on: aSpotter [
 { #category : 'private - queries' }
 StSpotterModel >> processSearchNow: aString on: aSpotter [
 
-	| query |
+	| search |
 	searchDelay cancel.
-	query := StSpotterSearch newSearch: aString on: aSpotter.
-	self schedule: [ mutex critical: [ self processQuery: query ] ]
+	search := StSpotterSearch newSearch: aString on: aSpotter.
+	self schedule: [ mutex critical: [ self processSearch: search ] ]
 ]
 
 { #category : 'accessing' }
@@ -152,7 +152,7 @@ StSpotterModel >> sources: aCollection [
 StSpotterModel >> stopProcessing [
 
 	searchDelay cancel.
-	self deactivateQuery.
+	self deactivateSearch.
 	scheduler stop
 ]
 

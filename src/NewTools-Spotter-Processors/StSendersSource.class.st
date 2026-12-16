@@ -41,10 +41,10 @@ StSendersSource >> categoriesIncludes: aCategory [
 ]
 
 { #category : 'filtering' }
-StSendersSource >> executeQuery [
+StSendersSource >> executeSearch [
 
 	self askingForSenders ifFalse: [ ^ self ].
-	^ super executeQuery 
+	^ super executeSearch
 ]
 
 { #category : 'key-bindings' }

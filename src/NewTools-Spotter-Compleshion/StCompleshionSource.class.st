@@ -105,7 +105,7 @@ StCompleshionSource >> configureFilter [
 ]
 
 { #category : 'filtering' }
-StCompleshionSource >> executeQuery [
+StCompleshionSource >> executeSearch [
 	"Give the first page at once: the window updates its list and its preview for each batch of results it receives."
 
 	| entries |

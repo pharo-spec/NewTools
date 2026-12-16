@@ -1,6 +1,6 @@
 "
 I am a extensible spotter source. 
-I perform the integration with Spotter, but also I handle the lifecycle of the query, creating it from the spotter context; storing the results and the filter. 
+I perform the integration with Spotter, but also I handle the lifecycle of the search, taking the query from the spotter context; storing the results and the filter. 
 
 The filter is divided in two instance variables. The #filter contains the whole iterator that will be used. As some of the parts of the decorator requires to be notified when the filtering text is changed there is a collection of filters that require this.
 
@@ -177,7 +177,7 @@ StSpotterSource >> ensureFilter [
 ]
 
 { #category : 'filtering' }
-StSpotterSource >> executeFullQuery [
+StSpotterSource >> executeFullSearch [
 
 	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ self ].
 
@@ -195,7 +195,7 @@ StSpotterSource >> executeFullQuery [
 ]
 
 { #category : 'filtering' }
-StSpotterSource >> executeQuery [
+StSpotterSource >> executeSearch [
 
 	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ self ].
 
@@ -223,7 +223,7 @@ StSpotterSource >> filterAllInContext: aSpotterContext [
 
 	running := true.
 	self searchInContext: aSpotterContext.
-	self executeFullQuery.
+	self executeFullSearch.
 	running := false
 ]
 
@@ -232,7 +232,7 @@ StSpotterSource >> filterInContext: aSpotterContext [
 
 	running := true.
 	self searchInContext: aSpotterContext.
-	self executeQuery.
+	self executeSearch.
 	running := false
 ]
 

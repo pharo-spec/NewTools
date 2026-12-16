@@ -590,8 +590,8 @@ StSpotter >> isShowingTips [
 
 { #category : 'private - processing' }
 StSpotter >> keepLastSelectedEntry [
-	"When starting a process (a new query), it may happen that I have already a selection on the 
-	 result list. Since my new query may be a refination (or expansion) of an existing search. 
+	"When starting a process (a new search), it may happen that I have already a selection on the 
+	 result list. Since my new search may be a refination (or expansion) of an existing search. 
 	 As an explication, if you search for the string 'Obje', what in fact happens in spotter is that 
 	 several search starts and resuls are produced before having time of cancelling it. 
 	 So, you may be browsing the result of the search 'Obj' to select 'Object', 

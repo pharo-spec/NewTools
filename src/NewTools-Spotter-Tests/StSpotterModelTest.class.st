@@ -17,7 +17,7 @@ StSpotterModelTest >> testOnlyTheLastSearchRemains [
 	self waitUntilEnded: model.
 
 	self assert: model isSearchFinished.
-	self assert: model activeQuery searchText equals: 'print' ] ensure: [ model stopProcessing ]
+	self assert: model activeSearch searchText equals: 'print' ] ensure: [ model stopProcessing ]
 ]
 
 { #category : 'tests' }
@@ -33,7 +33,7 @@ StSpotterModelTest >> testStoppedSourceEndsItsSearch [
 	source searchInContext: context.
 	source stop.
 
-	source executeQuery.
+	source executeSearch.
 
 	self assertEmpty: context candidates
 ]

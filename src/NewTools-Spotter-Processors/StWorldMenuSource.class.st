@@ -35,10 +35,10 @@ StWorldMenuSource >> askingForMenu [
 ]
 
 { #category : 'filtering' }
-StWorldMenuSource >> executeQuery [
+StWorldMenuSource >> executeSearch [
 
 	self askingForMenu ifFalse: [ ^ self ].
-	^ super executeQuery
+	^ super executeSearch
 ]
 
 { #category : 'spotter-api' }
