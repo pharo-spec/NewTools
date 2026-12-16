@@ -51,7 +51,7 @@ StAbstractSourceTest >> runForText: aText [
 	candidates := StMockCandidatesList new.
 	text := aText.
 	context := StSpotterContext new
-		candidates: candidates;
+		receiver: candidates;
 		text: text;
 		search: text;
 		yourself.

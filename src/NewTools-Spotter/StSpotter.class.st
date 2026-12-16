@@ -381,12 +381,6 @@ StSpotter >> addTipsPanel [
 			 yourself)
 ]
 
-{ #category : 'private' }
-StSpotter >> configureModel: aModel [
-
-	aModel whenAmountChangedDo: [ :source :amount | self updateResultSource: source amount: amount ]
-]
-
 { #category : 'private - actions' }
 StSpotter >> currentQuery [
 
@@ -397,8 +391,6 @@ StSpotter >> currentQuery [
 StSpotter >> defaultModel [
 
 	^ self newModel
-		in: [ :this | self configureModel: this ];
-		yourself
 ]
 
 { #category : 'private - actions' }
@@ -755,8 +747,7 @@ StSpotter >> searchingString [
 { #category : 'accessing - model' }
 StSpotter >> setModelBeforeInitialization: aSpotterModel [
 
-	model := aSpotterModel.
-	self configureModel: model
+	model := aSpotterModel
 ]
 
 { #category : 'private - actions' }

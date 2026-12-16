@@ -3,14 +3,13 @@ I run the searches of a window, or of a page of it, with my `sources`: all the e
 
 `processSearch:on:` is the entry point: it waits for a pause in the typing, then `processSearchNow:on:` runs a `StSpotterSearch` in a worker. `processFullSearchNow:on:` searches all the results instead of the first ones. Only one search is active: starting another one interrupts it.
 
-The window must understand `startNewProcess`, `updateResultList:` (one result was found) and `searchEnded:`.
+The window must understand `startNewProcess`, `updateResultList:` (one result was found), `updateResultSource:amount:` (the total of a source is known) and `searchEnded:`.
 `stopProcessing` must be sent when the window closes.
 "
 Class {
 	#name : 'StSpotterModel',
 	#superclass : 'Object',
 	#instVars : [
-		'amountChangedAction',
 		'mutex',
 		'scheduler',
 		'searchDelay',
@@ -28,7 +27,6 @@ StSpotterModel >> activateSearch: aSearch [
 
 	self deactivateSearch.
 	aSearch sources: (self sources sorted: #order ascending).
-	self connectSearch: aSearch.
 	activeSearch := aSearch
 ]
 
@@ -58,28 +56,10 @@ StSpotterModel >> addNextEntriesOfAll: someSources thenDo: aBlock [
 				aBlock value ] ] ]
 ]
 
-{ #category : 'private - announcing' }
-StSpotterModel >> announceAmountChanged: ann [
-
-	amountChangedAction ifNil: [ ^ self ].
-	amountChangedAction 
-		value: ann category 
-		value: ann amount
-]
-
-{ #category : 'processing' }
-StSpotterModel >> connectSearch: aSearch [
-
-	aSearch announcer when: StSpotterCandidatesAmountChanged send: #announceAmountChanged: to: self
-]
-
 { #category : 'processing' }
 StSpotterModel >> deactivateSearch [
-	"Stop the current search, and ignore what it still announces."
 
-	activeSearch ifNil: [ ^ self ].
-	activeSearch terminate.
-	activeSearch announcer unsubscribe: self
+	activeSearch ifNotNil: [ activeSearch terminate ]
 ]
 
 { #category : 'private' }
@@ -184,10 +164,4 @@ StSpotterModel >> stopSearch [
 
 	searchDelay cancel.
 	self deactivateSearch
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenAmountChangedDo: aBlock [
-
-	amountChangedAction := aBlock
 ]

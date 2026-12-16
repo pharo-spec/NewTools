@@ -158,7 +158,7 @@ StSpotterSource >> addResult: anEntry [
 	"Let the other processes run before each result, so that a search can be interrupted."
 
 	Processor yield.
-	context candidates addCandidate: anEntry in: self
+	context receiver addCandidate: anEntry in: self
 ]
 
 { #category : 'filtering' }
@@ -239,7 +239,7 @@ StSpotterSource >> filterInContext: aSpotterContext [
 { #category : 'filtering' }
 StSpotterSource >> informAllResultAmount: anInteger [
 
-	context candidates onAmountChanged: anInteger in: self
+	context receiver onAmountChanged: anInteger in: self
 ]
 
 { #category : 'initialization' }

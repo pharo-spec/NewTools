@@ -378,7 +378,7 @@ StPulse >> addNextCandidates [
 	model := self selectedContext model.
 	search := model activeSearch.
 	model addNextEntriesOfAll: model sources thenDo: [
-		self application defer: [ (self isCurrentSearch: search) ifTrue: [ self extendResultListWith: search candidatesList entries ] ] ]
+		self application defer: [ (self isCurrentSearch: search) ifTrue: [ self extendResultListWith: search entries ] ] ]
 ]
 
 { #category : 'initialization' }
@@ -778,7 +778,7 @@ StPulse >> searchAll [
 { #category : 'searching - api' }
 StPulse >> searchEnded: aSearch [
 
-	self application defer: [ (self isCurrentSearch: aSearch) ifTrue: [ self updateResultListWith: aSearch candidatesList entries ] ]
+	self application defer: [ (self isCurrentSearch: aSearch) ifTrue: [ self updateResultListWith: aSearch entries ] ]
 ]
 
 { #category : 'searching' }
@@ -907,6 +907,11 @@ StPulse >> updateResultListWith: aCollection [
 		listPresenter items: list.
 		self calculateListCounterPresenter ].
 	list isNotEmpty ifTrue: [ listPresenter selectFirst ]
+]
+
+{ #category : 'searching - api' }
+StPulse >> updateResultSource: aSource amount: anInteger [
+	"The list has no header to show the total of a source."
 ]
 
 { #category : 'searching' }

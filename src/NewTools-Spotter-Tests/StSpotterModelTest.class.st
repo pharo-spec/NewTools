@@ -8,16 +8,16 @@ Class {
 { #category : 'tests' }
 StSpotterModelTest >> testEntriesStayGroupedBySource [
 
-	| list history windows |
-	list := StSpotterCandidatesList new.
+	| search history windows |
+	search := StSpotterSearch newSearch: '' on: StSpotter new.
 	history := StHistorySource new.
 	windows := StWindowsSource new.
-	list
+	search
 		addCandidate: 1 in: history;
 		addCandidate: 2 in: windows;
 		addCandidate: 3 in: history.
 
-	self assertCollection: list entries equals: #( 1 3 2 )
+	self assertCollection: search entries equals: #( 1 3 2 )
 ]
 
 { #category : 'tests' }
@@ -38,17 +38,13 @@ StSpotterModelTest >> testOnlyTheLastSearchRemains [
 { #category : 'tests' }
 StSpotterModelTest >> testStoppedSourceEndsItsSearch [
 
-	| source context |
+	| source search |
 	source := StWindowsSource new.
-	context := StSpotterContext new
-		           candidates: StSpotterCandidatesList new;
-		           text: '';
-		           search: '';
-		           yourself.
-	source searchInContext: context.
+	search := StSpotterSearch newSearch: '' on: StSpotter new.
+	source searchInContext: search newContext.
 	source stop.
 
 	source executeSearch.
 
-	self assertEmpty: context candidates
+	self assertEmpty: search entries
 ]
