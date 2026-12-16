@@ -156,12 +156,9 @@ StSpotterPragmaBasedProcessor >> installKeymappingsOn: aPresenter onExecution: a
 ]
 
 { #category : 'testing' }
-StSpotterPragmaBasedProcessor >> isRelevantForQuery: categoryQueryPrefix [
-	| trimmedProcessorTitle |
-	trimmedProcessorTitle := self title asLowercase 
-										copyReplaceAll: String space
-										with: ''.
-	^ trimmedProcessorTitle beginsWith: categoryQueryPrefix
+StSpotterPragmaBasedProcessor >> isRelevantForQuery: aQuery [
+
+	^ aQuery selectsCategory: (self title copyWithout: Character space)
 ]
 
 { #category : 'testing' }

@@ -76,16 +76,16 @@ StCompleshionProcessor >> addNextEntries [
 { #category : 'private' }
 StCompleshionProcessor >> addResults: entries [
 
-	entries do: [ :each | self query addResult: each ].
+	entries do: [ :each | self addResult: each ].
 	results addAll: entries.
-	self filter atEnd ifTrue: [ self query informAllResultAmount: results size ]
+	self filter atEnd ifTrue: [ self informAllResultAmount: results size ]
 ]
 
 { #category : 'testing' }
 StCompleshionProcessor >> categoriesIncludes: aCategory [
 	"Whether aCategory is searched: the query selects no category, or one that aCategory begins with (#c for #Classes)."
 
-	^ categories isEmptyOrNil or: [ categories anySatisfy: [ :each | aCategory asLowercase beginsWith: each asLowercase ] ]
+	^ self query hasAnyCategory not or: [ self query selectsCategory: aCategory ]
 ]
 
 { #category : 'accessing - categories' }
@@ -141,12 +141,12 @@ StCompleshionProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
 				action
 					shortcutKey: each key actionModifier;
 					action: [
-						self query toggleFilter: each value.
+						self toggleCategory: each value.
 						aBlock cull: self ] ] ]
 ]
 
 { #category : 'testing' }
-StCompleshionProcessor >> isRelevantForQuery: aString [
+StCompleshionProcessor >> isRelevantForQuery: aQuery [
 	"The categories of the query are handled by my source."
 
 	^ true

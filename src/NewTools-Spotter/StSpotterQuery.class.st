@@ -61,15 +61,6 @@ StSpotterQuery >> candidatesList [
 	^ candidatesList
 ]
 
-{ #category : 'private' }
-StSpotterQuery >> filteringText [
-		
-	^ self searchText substrings 
-		detect: [ :each | each beginsWith: '#' ]
-		ifFound: [ :categoryQuery | categoryQuery ]
-		ifNone: [ nil ]
-]
-
 { #category : 'initialization' }
 StSpotterQuery >> initialize [
 
@@ -138,21 +129,19 @@ StSpotterQuery >> notifyStarted: aContext [
 
 { #category : 'processing' }
 StSpotterQuery >> process [
-	| stream context |
 
+	| stream context |
 	spotterPresenter startNewProcess.
 
 	finished := false.
 	stream := self newStreamFor: candidatesList.
 	context := self newContextFor: stream text: self searchText.
 	self notifyStarted: context.
-	self relevantProcessors
-		do: [ :each | each filterInContext: context ].
+	(self relevantProcessorsFor: context query) do: [ :each | each filterInContext: context ].
 	finished := true.
 	self notifyEnded: context.
 
-	self candidatesList isEmpty 
-		ifTrue: [ spotterPresenter removeAllResults ]
+	self candidatesList isEmpty ifTrue: [ spotterPresenter removeAllResults ]
 ]
 
 { #category : 'accessing' }
@@ -174,17 +163,10 @@ StSpotterQuery >> queryEnded: aStSpotterQueryEnded [
 ]
 
 { #category : 'private' }
-StSpotterQuery >> relevantProcessors [
+StSpotterQuery >> relevantProcessorsFor: aQuery [
 
-	^ self filteringText
-		ifNotNil: [ :aString | self relevantProcessorsFor: aString ]
-		ifNil: [ self processors ]
-]
-
-{ #category : 'private' }
-StSpotterQuery >> relevantProcessorsFor: aString [
-		
-	^ (self processors select: [ :each | each isRelevantForQuery: aString ])
+	aQuery hasAnyCategory ifFalse: [ ^ self processors ].
+	^ self processors select: [ :each | each isRelevantForQuery: aQuery ]
 ]
 
 { #category : 'accessing' }

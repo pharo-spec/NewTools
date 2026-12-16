@@ -20,7 +20,8 @@ Class {
 		'results',
 		'query',
 		'running',
-		'textFilteringIterators'
+		'textFilteringIterators',
+		'context'
 	],
 	#classInstVars : [
 		'enabled'
@@ -137,6 +138,14 @@ StSpotterProcessor >> addNextEntries [
 	
 ]
 
+{ #category : 'filtering' }
+StSpotterProcessor >> addResult: anEntry [
+
+	context stream performSymbol: #addCandidate:in: withArguments: {
+		anEntry.
+		self }
+]
+
 { #category : 'spotter-api' }
 StSpotterProcessor >> allFilteredCandidates [
 
@@ -165,43 +174,37 @@ StSpotterProcessor >> ensureFilter [
 { #category : 'filtering' }
 StSpotterProcessor >> executeFullQuery [
 
-	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) 
-		ifTrue: [ ^ self ].
-	
+	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ self ].
+
 	self configureFilter.
-	
+
 	results := OrderedCollection new.
-	[ self isRunning and: [ self filter atEnd ] ] 
-		whileFalse: [
-			self filter next ifNotNil: [ :aResult | 
-				self query addResult: aResult.
-				results add: aResult ] ].
+	[ self isRunning and: [ self filter atEnd ] ] whileFalse: [
+		self filter next ifNotNil: [ :aResult |
+			self addResult: aResult.
+			results add: aResult ] ].
 
-	(results size = self maxResults)
-		ifTrue: [ ^ self ].
+	results size = self maxResults ifTrue: [ ^ self ].
 
-	self query informAllResultAmount: results size
+	self informAllResultAmount: results size
 ]
 
 { #category : 'filtering' }
 StSpotterProcessor >> executeQuery [
 
-	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) 
-		ifTrue: [ ^ self ].
-	
+	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ self ].
+
 	self configureFilter.
-	
+
 	results := OrderedCollection new.
-	[ self isRunning and: [ self filter atEnd or: [ results size = self maxResults ] ] ] 
-		whileFalse: [
-			self filter next ifNotNil: [ :aResult | 
-				self query addResult: aResult.
-				results add: aResult ] ].
+	[ self isRunning and: [ self filter atEnd or: [ results size = self maxResults ] ] ] whileFalse: [
+		self filter next ifNotNil: [ :aResult |
+			self addResult: aResult.
+			results add: aResult ] ].
 
-	(results size = self maxResults)
-		ifTrue: [ ^ self ].
+	results size = self maxResults ifTrue: [ ^ self ].
 
-	self query informAllResultAmount: results size
+	self informAllResultAmount: results size
 ]
 
 { #category : 'filtering' }
@@ -211,21 +214,29 @@ StSpotterProcessor >> filter [
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> filterAllInContext: aSpotterContext [ 
+StSpotterProcessor >> filterAllInContext: aSpotterContext [
 
 	self notifyStarted: aSpotterContext.
-	self query updateFromContext: aSpotterContext.
+	self searchInContext: aSpotterContext.
 	self executeFullQuery.
-	self notifyEnded: aSpotterContext.
+	self notifyEnded: aSpotterContext
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> filterInContext: aSpotterContext [ 
+StSpotterProcessor >> filterInContext: aSpotterContext [
 
 	self notifyStarted: aSpotterContext.
-	self query updateFromContext: aSpotterContext.
+	self searchInContext: aSpotterContext.
 	self executeQuery.
-	self notifyEnded: aSpotterContext.
+	self notifyEnded: aSpotterContext
+]
+
+{ #category : 'filtering' }
+StSpotterProcessor >> informAllResultAmount: anInteger [
+
+	context stream performSymbol: #onAmountChanged:in: withArguments: {
+		anInteger.
+		self }
 ]
 
 { #category : 'initialization' }
@@ -247,10 +258,9 @@ StSpotterProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> isRelevantForQuery: categoryQueryPrefix [
+StSpotterProcessor >> isRelevantForQuery: aQuery [
 
-	^ (self title asLowercase copyReplaceAll: String space with: '')
-			beginsWith: categoryQueryPrefix
+	^ aQuery selectsCategory: (self title copyWithout: Character space)
 ]
 
 { #category : 'spotter-api' }
@@ -342,10 +352,7 @@ StSpotterProcessor >> order: aNumber [
 { #category : 'accessing' }
 StSpotterProcessor >> query [
 
-	^ query ifNil: [ 
-		query := StQuery new 
-			processor: self; 
-			yourself ]
+	^ query ifNil: [ query := StQuery new ]
 ]
 
 { #category : 'accessing' }
@@ -358,6 +365,13 @@ StSpotterProcessor >> query: aQuery [
 StSpotterProcessor >> render: anEntry [
 		
 	^ anEntry render
+]
+
+{ #category : 'private' }
+StSpotterProcessor >> searchInContext: aSpotterContext [
+
+	context := aSpotterContext.
+	query := aSpotterContext query
 ]
 
 { #category : 'configuration' }
@@ -376,4 +390,11 @@ StSpotterProcessor >> stop [
 StSpotterProcessor >> title [
 
 	^ self class title
+]
+
+{ #category : 'private' }
+StSpotterProcessor >> toggleCategory: aTag [
+	"The query does not change: take another one."
+
+	self query: (self query toggling: aTag)
 ]

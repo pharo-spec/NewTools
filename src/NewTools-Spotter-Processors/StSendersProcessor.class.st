@@ -50,16 +50,17 @@ StSendersProcessor >> executeQuery [
 { #category : 'key-bindings' }
 StSendersProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
 
-	aPresenter addShortcutWith: [ :action | action 
-		shortcutKey: self keyBinding;
-		action: [ 
-			self query toggleFilter: self sendersTag.
-			aBlock cull: self ] ]
+	aPresenter addShortcutWith: [ :action |
+		action
+			shortcutKey: self keyBinding;
+			action: [
+				self toggleCategory: self sendersTag.
+				aBlock cull: self ] ]
 ]
 
 { #category : 'spotter-api' }
-StSendersProcessor >> isRelevantForQuery: aString [ 
-	
+StSendersProcessor >> isRelevantForQuery: aQuery [
+
 	^ true
 ]
 

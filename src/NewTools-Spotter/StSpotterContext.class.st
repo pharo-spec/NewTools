@@ -16,7 +16,8 @@ Class {
 		'filter',
 		'streamed',
 		'cache',
-		'continuing'
+		'continuing',
+		'query'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -219,6 +220,13 @@ StSpotterContext >> processor: anObject [
 	processor := anObject
 ]
 
+{ #category : 'accessing' }
+StSpotterContext >> query [
+	"What the user typed, shared by all the processors."
+
+	^ query ifNil: [ query := StQuery from: (search ifNil: [ '' ]) ]
+]
+
 { #category : 'public' }
 StSpotterContext >> removeCacheAt: aSymbol [
 	^ self cache removeKey: aSymbol ifAbsent: [ nil ]
@@ -232,7 +240,9 @@ StSpotterContext >> search [
 { #category : 'accessing' }
 StSpotterContext >> search: anObject [
 	" search stores the fully entered text (including categories) "
-	search := anObject
+
+	search := anObject.
+	query := nil
 ]
 
 { #category : 'accessing - dynamic' }

@@ -43,8 +43,8 @@ StWorldMenuProcessor >> executeQuery [
 ]
 
 { #category : 'spotter-api' }
-StWorldMenuProcessor >> isRelevantForQuery: aString [ 
-	
+StWorldMenuProcessor >> isRelevantForQuery: aQuery [
+
 	^ true
 ]
 
