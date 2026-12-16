@@ -46,7 +46,6 @@ StPulseModel >> newContextFor: text on: aCandidatesList [
 		          receiver: aCandidatesList;
 		          yourself.
 	^ StSpotterContext new
-		  step: self;
 		  stream: stream;
 		  text: text;
 		  search: text;

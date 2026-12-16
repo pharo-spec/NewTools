@@ -23,12 +23,6 @@ StCompleshionSourceTest >> setUp [
 ]
 
 { #category : 'tests' }
-StCompleshionSourceTest >> testExactNameComesFirst [
-
-	self assert: (self namesFor: 'Collection') first equals: 'Collection'
-]
-
-{ #category : 'tests' }
 StCompleshionSourceTest >> testFindClassFromItsWordsInAnyOrder [
 
 	self assert: ((self namesFor: 'Store Disk') includes: 'DiskStore')

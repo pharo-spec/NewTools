@@ -18,7 +18,8 @@ Class {
 		'helpLabelPresenter',
 		'order',
 		'diveOutAction',
-		'nested'
+		'nested',
+		'category'
 	],
 	#category : 'NewTools-Spotter-View',
 	#package : 'NewTools-Spotter',
@@ -38,18 +39,25 @@ StSpotterHeaderPresenter >> addCandidate: aCandidateLink inSpotter: spotterPrese
 	self updateAmount
 ]
 
+{ #category : 'accessing' }
+StSpotterHeaderPresenter >> category [
+	"The name that selects this section in the search text: Implementors for #Implementors."
+
+	^ category ifNil: [ (self model title copyWithout: Character space) asSymbol ]
+]
+
 { #category : 'private - actions' }
 StSpotterHeaderPresenter >> diveIn [
 
 	diveInAction ifNil: [ ^ self ].
-	diveInAction cull: self model
+	diveInAction cull: self
 ]
 
 { #category : 'private - actions' }
 StSpotterHeaderPresenter >> diveOut [
 
 	diveOutAction ifNil: [ ^ self ].
-	diveOutAction cull: self model
+	diveOutAction cull: self
 ]
 
 { #category : 'actions' }
@@ -147,6 +155,7 @@ StSpotterHeaderPresenter >> order [
 { #category : 'accessing' }
 StSpotterHeaderPresenter >> prepareAsClasses [
 
+	category := self model classesTag.
 	labelPresenter label: self model labelForClasses.
 	helpLabelPresenter label: (self model keyBindingForClasses acceptVisitor: OSPlatform current shortcutPrinter).
 ]
@@ -155,6 +164,7 @@ StSpotterHeaderPresenter >> prepareAsClasses [
 StSpotterHeaderPresenter >> prepareAsImplementors [
 
 	order := self model order + 1.
+	category := self model implementorsTag.
 	labelPresenter label: self model labelForImplementors.
 	helpLabelPresenter label: (self model keyBindingForImplementors acceptVisitor: OSPlatform current shortcutPrinter).
 ]
@@ -163,6 +173,7 @@ StSpotterHeaderPresenter >> prepareAsImplementors [
 StSpotterHeaderPresenter >> prepareAsPackages [
 
 	order := self model order + 2.
+	category := self model packagesTag.
 	labelPresenter label: self model labelForPackages.
 	helpLabelPresenter label: (self model keyBindingForPackages acceptVisitor: OSPlatform current shortcutPrinter).
 ]

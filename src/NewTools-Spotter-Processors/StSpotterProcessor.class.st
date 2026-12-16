@@ -23,6 +23,9 @@ Class {
 		'textFilteringIterators',
 		'context'
 	],
+	#classVars : [
+		'DefaultItemsLimit'
+	],
 	#classInstVars : [
 		'enabled'
 	],
@@ -47,6 +50,18 @@ StSpotterProcessor class >> allEnabledSubclasses [
 StSpotterProcessor class >> defaultEnabled [
 
 	^ self subclassResponsibility 
+]
+
+{ #category : 'accessing - defaults' }
+StSpotterProcessor class >> defaultItemsLimit [
+
+	^ DefaultItemsLimit ifNil: [ DefaultItemsLimit := 25 ]
+]
+
+{ #category : 'accessing - defaults' }
+StSpotterProcessor class >> defaultItemsLimit: aValue [
+
+	DefaultItemsLimit := aValue
 ]
 
 { #category : 'settings' }
@@ -97,6 +112,14 @@ StSpotterProcessor class >> settingsDescription [
 StSpotterProcessor class >> settingsOn: aBuilder [
 
 	<systemsettings>
+	(aBuilder setting: #defaultItemsLimit)
+		target: self;
+		parentName: #spotter;
+		label: 'Number of results per category';
+		defaultValue: 25;
+		order: 100;
+		description: 'Number of results per category to show in Spotter'.
+
 	(aBuilder group: #spotterProcessors)
 		parentName: #spotter;
 		label: 'Sources';
@@ -125,12 +148,6 @@ StSpotterProcessor class >> title [
 	^ self subclassResponsibility 
 ]
 
-{ #category : 'accessing' }
-StSpotterProcessor >> actLogic [
-
-	^ [ :anItem :aStep | anItem evaluateFor: aStep ]
-]
-
 { #category : 'filtering' }
 StSpotterProcessor >> addNextEntries [
 	"Add the results following the ones already shown. By default there are none: only the first ones are searched."
@@ -144,16 +161,6 @@ StSpotterProcessor >> addResult: anEntry [
 	context stream performSymbol: #addCandidate:in: withArguments: {
 		anEntry.
 		self }
-]
-
-{ #category : 'spotter-api' }
-StSpotterProcessor >> allFilteredCandidates [
-
-	| result |
-	self configureFilter.
-	result := OrderedCollection new.
-	[ self filter atEnd or: [ result size > StSpotterPragmaBasedProcessor defaultNestedItemsLimit ]] whileFalse: [ result add: self filter next ].
-	^ result
 ]
 
 { #category : 'filtering' }
@@ -270,18 +277,6 @@ StSpotterProcessor >> isRunning [
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> itemIcon [
-
-	^ [ :anItem | anItem icon ]
-]
-
-{ #category : 'accessing' }
-StSpotterProcessor >> itemIconName [
-
-	^ [ :item | item systemIconName ]
-]
-
-{ #category : 'accessing' }
 StSpotterProcessor >> itemName [
 
 	^ [ :anItem | anItem asString ]
@@ -295,7 +290,7 @@ StSpotterProcessor >> keyBinding [
 { #category : 'configuration' }
 StSpotterProcessor >> maxResults [
 
-	^ StSpotterPragmaBasedProcessor defaultItemsLimit
+	^ self class defaultItemsLimit
 ]
 
 { #category : 'filtering' }

@@ -66,12 +66,6 @@ StSpotterProcessorLink >> isEmpty [
 	^ self headLink isNil
 ]
 
-{ #category : 'testing' }
-StSpotterProcessorLink >> isFull [
-
-	^ self size = self processor itemsLimit
-]
-
 { #category : 'accessing' }
 StSpotterProcessorLink >> processor [
 

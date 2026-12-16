@@ -85,12 +85,6 @@ StIterator >> next: aQuantity [
 				doWhileTrue: [ total < aQuantity and: [ last isNotNil ] ] ]
 ]
 
-{ #category : 'events' }
-StIterator >> onReset: aValuable [
-
-	onReset := aValuable
-]
-
 { #category : 'reseting' }
 StIterator >> reset [
 

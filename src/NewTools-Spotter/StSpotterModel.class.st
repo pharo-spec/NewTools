@@ -8,17 +8,14 @@ Class {
 	#name : 'StSpotterModel',
 	#superclass : 'Object',
 	#instVars : [
-		'steps',
-		'searchUpdatedAction',
 		'amountChangedAction',
 		'mutex',
 		'queryStartedAction',
 		'queryEndedAction',
-		'noResultsAction',
 		'scheduler',
-		'pendingQuery',
 		'queryRequestTime',
-		'processors'
+		'processors',
+		'activeQuery'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -31,53 +28,17 @@ StSpotterModel class >> delayBeforeQuery [
 	^ 500 milliSeconds 
 ]
 
-{ #category : 'instance creation' }
-StSpotterModel class >> newOrigin: anObject [ 
-
-	^ self basicNew 
-		initializeOrigin: anObject;
-		yourself
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> activeProcessors [
-
-	^ self activeStep processors
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> activeStep [
-
-	^ self steps last
-]
-
 { #category : 'processing' }
 StSpotterModel >> addNextEntriesOf: aProcessor thenDo: aBlock [
 	"Continue the search of aProcessor, unless another query replaced the one the user is looking at."
 
 	| query |
-	query := self activeStep activeQuery ifNil: [ ^ self ].
+	query := activeQuery ifNil: [ ^ self ].
 	self schedule: [
 		mutex critical: [
-			(query == self activeStep activeQuery and: [ query isFinished ]) ifTrue: [
+			(query == activeQuery and: [ query isFinished ]) ifTrue: [
 				aProcessor addNextEntries.
 				aBlock value ] ] ]
-]
-
-{ #category : 'private' }
-StSpotterModel >> addStep: aStep [
-
-	steps ifNil: [ steps := OrderedCollection new ].
-	steps addLast: aStep
-]
-
-{ #category : 'private - announcing' }
-StSpotterModel >> announceAllCandidatesAdded: ann [
-
-	searchUpdatedAction ifNil: [ ^ self ].
-
-	ann candidateLinks 
-		do: [ :each | searchUpdatedAction value: each ]
 ]
 
 { #category : 'private - announcing' }
@@ -87,20 +48,6 @@ StSpotterModel >> announceAmountChanged: ann [
 	amountChangedAction 
 		value: ann category 
 		value: ann amount
-]
-
-{ #category : 'private - announcing' }
-StSpotterModel >> announceCandidateAdded: ann [
-
-	searchUpdatedAction ifNil: [ ^ self ].
-	searchUpdatedAction value: ann candidateLink
-]
-
-{ #category : 'private - announcing' }
-StSpotterModel >> announceNoResults [
-
-	noResultsAction ifNil: [ ^ self ].
-	noResultsAction value
 ]
 
 { #category : 'private - announcing' }
@@ -117,6 +64,24 @@ StSpotterModel >> announceQueryStarted: ann [
 	queryStartedAction value
 ]
 
+{ #category : 'processing' }
+StSpotterModel >> connectQuery: aQuery [
+
+	aQuery announcer
+		when: StSpotterCandidatesAmountChanged send: #announceAmountChanged: to: self;
+		when: StSpotterQueryStarted send: #announceQueryStarted: to: self;
+		when: StSpotterQueryEnded send: #announceQueryEnded: to: self
+]
+
+{ #category : 'processing' }
+StSpotterModel >> deactivateQuery [
+	"Stop the current query, and ignore what it still announces."
+
+	activeQuery ifNil: [ ^ self ].
+	activeQuery terminate.
+	activeQuery announcer unsubscribe: self
+]
+
 { #category : 'private' }
 StSpotterModel >> defaultProcessors [
 
@@ -125,14 +90,10 @@ StSpotterModel >> defaultProcessors [
 		sort: #order ascending 
 ]
 
-{ #category : 'private - queries' }
+{ #category : 'processing' }
 StSpotterModel >> doProcessSearch: aString on: spotter [
 
-	pendingQuery := StSpotterQuery 
-		newSearch: aString 
-		on: spotter.
-	
-	self pushQuery: pendingQuery
+	self pushQuery: (StSpotterQuery newSearch: aString on: spotter)
 ]
 
 { #category : 'initialization' }
@@ -147,64 +108,10 @@ StSpotterModel >> initialize [
 	mutex := Mutex new
 ]
 
-{ #category : 'initialization' }
-StSpotterModel >> initializeOrigin: anObject [
-	
-	self initialize.
-	self addStep: (self newStep
-		origin: anObject;
-		yourself)
-]
-
 { #category : 'testing' }
 StSpotterModel >> isFree [ 
 
   ^ scheduler isFree
-]
-
-{ #category : 'testing' }
-StSpotterModel >> isNested [
-
-	^ self steps size > 1
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> lastSearchText [
-
-	^ self activeStep lastSearchText
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> links [
-
-	^ self activeStep links
-]
-
-{ #category : 'private - factory' }
-StSpotterModel >> newDefaultStep [
-
-	^ self newStep
-		origin: self;
-		yourself
-]
-
-{ #category : 'private - factory' }
-StSpotterModel >> newStep [
-
-	^ StSpotterStep on: self
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> popStep [
-	| lastQuery |
-
-	"Do not pop first"
-	self steps size > 1 ifFalse: [ ^ self ]. 
-
-	lastQuery := self activeStep activeQuery.
-	self activeStep deactivate.
-	self steps removeLast.
-	self activeStep activate
 ]
 
 { #category : 'private - queries' }
@@ -220,7 +127,7 @@ StSpotterModel >> processSearch: aString on: spotter [
 { #category : 'accessing' }
 StSpotterModel >> processors [
 
-	^ processors ifNil: [ self defaultProcessors ]
+	^ processors ifNil: [ processors := self defaultProcessors ]
 ]
 
 { #category : 'accessing' }
@@ -229,32 +136,16 @@ StSpotterModel >> processors: aCollection [
 	processors := aCollection
 ]
 
-{ #category : 'accessing - query' }
+{ #category : 'processing' }
 StSpotterModel >> pushQuery: aQuery [
 
-	self schedule: [ 
-		mutex critical: [ 
-			self activeStep pushQuery: aQuery ] ]
-]
-
-{ #category : 'private - queries' }
-StSpotterModel >> pushStepForProcessor: aProcessor [
-	| step allCandidates processorLink |
-
-	self activeStep deactivate.
-
-	step := self newStep.
-	processorLink := aProcessor asStSpotterProcessorLink.
-	allCandidates := aProcessor allFilteredCandidates collect: [ :each | 
-		each asStSpotterCandidateLink renderingProcessor: processorLink ].
-	step origin: allCandidates.
-	self addStep: step
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> results [
-
-	^ self activeStep results
+	self schedule: [
+		mutex critical: [
+			self deactivateQuery.
+			aQuery processors: (self processors sorted: #order ascending).
+			activeQuery := aQuery.
+			self connectQuery: aQuery.
+			aQuery process ] ]
 ]
 
 { #category : 'accessing' }
@@ -273,13 +164,6 @@ StSpotterModel >> scheduler [
 	^ scheduler
 ]
 
-{ #category : 'accessing' }
-StSpotterModel >> stSpotterProcessorsFor: aStep [
-
-	self processors 
-		do: [ :each | aStep addProcessor: each ]
-]
-
 { #category : 'accessing - query' }
 StSpotterModel >> startProcessingOn: spotter [
 
@@ -287,32 +171,17 @@ StSpotterModel >> startProcessingOn: spotter [
 
 ]
 
-{ #category : 'private' }
-StSpotterModel >> steps [
-
-	^ steps ifNil: [ 
-		self addStep: self newDefaultStep.
-		steps ]
-]
-
-{ #category : 'accessing - query' }
+{ #category : 'processing' }
 StSpotterModel >> stopProcessing [
 
-	self activeStep deactivate.
+	self deactivateQuery.
 	scheduler stop
-	
 ]
 
 { #category : 'events' }
 StSpotterModel >> whenAmountChangedDo: aBlock [
 
 	amountChangedAction := aBlock
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenNoResultsDo: aBlock [
-
-	noResultsAction := aBlock
 ]
 
 { #category : 'events' }
@@ -325,10 +194,4 @@ StSpotterModel >> whenQueryEndedDo: aBlock [
 StSpotterModel >> whenQueryStartedDo: aBlock [
 
 	queryStartedAction := aBlock
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenSearchUpdatedDo: aBlock [
-
-	searchUpdatedAction := aBlock
 ]

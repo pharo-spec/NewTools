@@ -17,25 +17,6 @@ Class {
 }
 
 { #category : 'adding/removing' }
-StSpotterCandidatesList >> addAllCandidates: aCollection in: aProcessor [
-	| allLinks |
-	
-	allLinks := aCollection collect: [ :each | 
-		| processorLink candidateLink |
-		processorLink := self getProcessorLink: aProcessor.
-		candidateLink := each asStSpotterCandidateLink processorLink: processorLink.	"if head is nil, it means there are no candidates yet"
-		candidateLink := processorLink isEmpty
-			ifTrue: [ self privateAddCandidate: candidateLink inEmpty: processorLink ]
-			ifFalse: [ self privateAddCandidate: candidateLink inNotEmpty: processorLink ].
-		candidateLink ].
-
-	self announcer announce: (StSpotterAllCandidatesAdded new
-		candidateLinks: allLinks;
-		category: aProcessor;
-		yourself)
-]
-
-{ #category : 'adding/removing' }
 StSpotterCandidatesList >> addCandidate: anObjectOrLink in: aProcessor [
 	"before adding candidates we need to define all categories, because their order is important"
 	| processorLink candidateLink |
@@ -80,49 +61,10 @@ StSpotterCandidatesList >> candidates [
 	^ candidates ifNil: [ candidates := DoubleLinkedList new ]
 ]
 
-{ #category : 'candidates' }
-StSpotterCandidatesList >> getCandidateLink: aCandiate in: aProcessor [
-	"returns a corresponding candidateLink, that belongs to a processor"
-	(self getCandidateLinks: (self getProcessorLink: aProcessor))
-		do: [ :each | each value = aCandiate ifTrue: [ ^ each ] ].
-	
-	^ nil
-	
-]
-
-{ #category : 'candidates' }
-StSpotterCandidatesList >> getCandidateLinks: aProcessorLink [
-	"returns all candidate links that belongs to a processor link"
-	| list head tail current |
-	
-	head := aProcessorLink headLink.
-	tail := aProcessorLink tailLink.
-	
-	list := OrderedCollection new.
-	head ifNil: [ ^ list ].
-	(head = tail) ifTrue: [ list add: head. ^ list ].
-	
-	current := head.
-	
-	[ current = tail ] whileFalse: [
-		list add: current.
-		current := current nextLink ].
-	"adding last one"
-	list add: current.
-	
-	^ list
-]
-
 { #category : 'processors' }
 StSpotterCandidatesList >> getProcessorLink: aProcessor [
 
 	^ self processorLinksMap at: aProcessor ifAbsentPut: [ self addProcessor: aProcessor ]
-]
-
-{ #category : 'processors' }
-StSpotterCandidatesList >> getProcessorLinkByCandidateLink: aCandidateLink [
-
-	^ aCandidateLink processorLink
 ]
 
 { #category : 'candidates' }
@@ -151,31 +93,6 @@ StSpotterCandidatesList >> isNotEmpty [
 	^ self candidates isNotEmpty
 ]
 
-{ #category : 'processors' }
-StSpotterCandidatesList >> nextProcessorLinkOf: aProcessorLink [
-	"returns next processor link, that has more than zero candidates.
-	if passed processor is the last one, will continue searching from the beginning"
-	| current |
-	
-	aProcessorLink ifNil: [ ^ aProcessorLink ].
-	
-	current := aProcessorLink nextLink.
-	current ifNil: [ current := self processors head ].
-	
-	[ current = aProcessorLink ] whileFalse: [
-		(current isEmpty) ifFalse: [ ^ current ].
-		current := current nextLink.
-		current ifNil: [ current := self processors head ] ].
-
-	^ aProcessorLink
-]
-
-{ #category : 'notifying' }
-StSpotterCandidatesList >> notifyAllCandidatesRemoved [
-
-	"self announcer announce: (GTSpotterAllCandidatesRemoved new)"
-]
-
 { #category : 'notifying' }
 StSpotterCandidatesList >> notifyCandidateAdded: aCandidateLink in: aProcessor [
 
@@ -195,26 +112,6 @@ StSpotterCandidatesList >> onAmountChanged: anInteger in: aProcessor [
 		amount: anInteger; 
 		category: aProcessor; 
 		yourself)
-]
-
-{ #category : 'processors' }
-StSpotterCandidatesList >> previousProcessorLinkOf: aProcessorLink [
-	"returns previous processor link, that has more than zero candidates.
-	if passed processor is the first one, will continue searching from the end"
-	| current |
-	
-	aProcessorLink ifNil: [ ^ aProcessorLink ].
-	
-	current := aProcessorLink previousLink.
-	current ifNil: [ current := self processors stTail ].
-	
-	[ current = aProcessorLink ] whileFalse: [
-		(current isEmpty) ifFalse: [ ^ current ].
-		current := current previousLink.
-		current ifNil: [ current := self processors stTail ] ].
-
-	^ aProcessorLink
-	
 ]
 
 { #category : 'private' }
@@ -253,37 +150,6 @@ StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aProc
 	^ aCandidateLink
 ]
 
-{ #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink weightedIn: aProcessorLink [
-
-	^ aProcessorLink isFull
-		ifTrue: [ self privateAddCandidate: aCandidateLink weightedInFull: aProcessorLink ]
-		ifFalse: [ self privateAddCandidate: aCandidateLink weightedInNotFull: aProcessorLink ]
-]
-
-{ #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink weightedInFull: aProcessorLink [
-
-	
-]
-
-{ #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink weightedInNotFull: aProcessorLink [
-	| head tail |
-	
-	head := aProcessorLink headLink.
-	tail := aProcessorLink tailLink.
-
-	"fast check if we need to add it before first"
-	(aCandidateLink weight > head weight)
-		ifTrue: [ head := self candidates add: aCandidateLink beforeLink: head ]
-		ifFalse: [
-			"fast check if we need to add it after the last"
-			(aCandidateLink weight > tail weight)
-				ifFalse: [ tail := self candidates add: aCandidateLink afterLink: tail ]
-				ifTrue: [  ] ]
-]
-
 { #category : 'notifying' }
 StSpotterCandidatesList >> processorEnded: aProcessor [
 
@@ -307,14 +173,6 @@ StSpotterCandidatesList >> processorStarted: aProcessor [
 StSpotterCandidatesList >> processors [
 
 	^ categories ifNil: [ categories := DoubleLinkedList new ].
-]
-
-{ #category : 'adding/removing' }
-StSpotterCandidatesList >> removeAllCandidates [
-
-	self processors linksDo: [ :each | each clear ].
-	self candidates removeAll.
-	self notifyAllCandidatesRemoved
 ]
 
 { #category : 'adding/removing' }
@@ -346,10 +204,4 @@ StSpotterCandidatesList >> removeAllCandidatesOf: aProcessor [
 	
 	
 	
-]
-
-{ #category : 'candidates' }
-StSpotterCandidatesList >> stTail [
-
-	^ self candidates stTail
 ]

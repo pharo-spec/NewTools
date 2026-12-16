@@ -183,12 +183,6 @@ StSpotter class >> openOn: aModel [
 ]
 
 { #category : 'instance creation' }
-StSpotter class >> openOnOrigin: anObject [
-
-	^ self openOn: (StSpotterModel newOrigin: anObject)
-]
-
-{ #category : 'instance creation' }
 StSpotter class >> openWithText: aText [
 
 "If a Spotter is already open, it closes itself and opens the Finder instead.  
@@ -398,16 +392,19 @@ StSpotter >> allowUIToDraw [
 ]
 
 { #category : 'private' }
-StSpotter >> configureModel: aModel [ 
+StSpotter >> configureModel: aModel [
 
-	aModel 
-		whenNoResultsDo: [ self removeAllResults ];
-		"whenSearchUpdatedDo: [ :aCandidateLink | 
-			self updateResultList: aCandidateLink ];"
-		whenAmountChangedDo: [ :processor :amount | 
+	aModel
+		whenAmountChangedDo: [ :processor :amount |
 			self updateResultProcessor: processor amount: amount ];
 		whenQueryStartedDo: [ self showSpinner ];
 		whenQueryEndedDo: [ self hideSpinner ]
+]
+
+{ #category : 'private - actions' }
+StSpotter >> currentQuery [
+
+	^ StQuery from: searchText text
 ]
 
 { #category : 'private' }
@@ -419,26 +416,17 @@ StSpotter >> defaultModel [
 ]
 
 { #category : 'private - actions' }
-StSpotter >> diveInProcessor: aProcessor [
+StSpotter >> diveIn: aHeader [
+	"Show only the section of aHeader: its category replaces the ones in the search text."
 
-	self model schedule: [
-		self showSpinner.
-		self resetLastSelectedEntry.
-		self removeAllResults.
-		self model pushStepForProcessor: aProcessor.
-		resultList verticalAlignment desiredVisibleRow: 1.
-		searchText text: '' ]
+	self searchCategories: { aHeader category }
 ]
 
 { #category : 'private - actions' }
 StSpotter >> diveOut [
+	"Show all the sections again."
 
-	self resetLastSelectedEntry.
-	self removeAllResults.
-	self model popStep.
-	self model lastSearchText ifNotNil: [ :aString | 
-		searchText text: aString.
-		searchText cursorPositionIndex: aString size + 1 ]
+	self searchCategories: #(  )
 ]
 
 { #category : 'actions' }
@@ -591,20 +579,18 @@ StSpotter >> initializePresenters [
 StSpotter >> initializeWindow: aWindowPresenter [
 
 	super initializeWindow: aWindowPresenter.
-	aWindowPresenter 
+	aWindowPresenter
 		title: 'Spotter';
 		withoutDecorations;
 		initialExtent: self preferredExtent;
 		whenOpenedDo: [ self startProcessing ];
-		whenClosedDo: [ 
+		whenClosedDo: [
 			self stopProcessing.
 			self class windowClosed ];
 		centered.
 
-	self flag: #TODO. "This is more or less hacky, since I am using the processors that are
-	relevant to the first level of spotter as the only ones, but for now it is working"
-	self model activeProcessors do: [ :each | 
-		each 
+	self model processors do: [ :each |
+		each
 			installKeymappingsOn: aWindowPresenter
 			onExecution: [ :aProcessor | self updateSearchFromProcessor: aProcessor ] ]
 ]
@@ -676,10 +662,10 @@ StSpotter >> newSpotterCandidateLinkPresenter: aLink [
 StSpotter >> newSpotterHeaderPresenter: aProcessor [
 
 	^ (self instantiate: StSpotterHeaderPresenter on: aProcessor)
-		nested: self model isNested;
-		whenDiveInDo: [ :processor | self diveInProcessor: processor ];
-		whenDiveOutDo: [ self diveOut ];
-		yourself
+		  nested: self currentQuery hasAnyCategory;
+		  whenDiveInDo: [ :header | self diveIn: header ];
+		  whenDiveOutDo: [ self diveOut ];
+		  yourself
 ]
 
 { #category : 'private - updating' }
@@ -777,6 +763,13 @@ StSpotter >> resetLastSelectedEntry [
 	lastSelectedEntry := nil
 ]
 
+{ #category : 'private - actions' }
+StSpotter >> searchCategories: aCollection [
+
+	self resetLastSelectedEntry.
+	self showQuery: (StQuery text: self currentQuery searchingText categories: aCollection)
+]
+
 { #category : 'private' }
 StSpotter >> searchText [
 
@@ -812,6 +805,13 @@ StSpotter >> showPreview: aPresenter [
 			previewContainer add: (previewPresenter
 					 owner: self;
 					 yourself) ] ]
+]
+
+{ #category : 'private - actions' }
+StSpotter >> showQuery: aQuery [
+
+	searchText text: aQuery textInSearchBar.
+	searchText cursorPositionIndex: searchText text size + 1
 ]
 
 { #category : 'private - actions' }
@@ -900,9 +900,9 @@ StSpotter >> transferFocusToSearchTextArrowUp [
 
 { #category : 'private - actions' }
 StSpotter >> tryDiveIn [
+
 	| item |
-	
-	self model isNested ifTrue: [ ^ self ].
+	self currentQuery hasAnyCategory ifTrue: [ ^ self ].
 	item := resultList selectedItem.
 	item ifNil: [ ^ self ].
 	item isHeader ifFalse: [ ^ self ].
@@ -911,9 +911,9 @@ StSpotter >> tryDiveIn [
 
 { #category : 'private - actions' }
 StSpotter >> tryDiveOut [
+
 	| item |
-	
-	self model isNested ifFalse: [ ^ self ].
+	self currentQuery hasAnyCategory ifFalse: [ ^ self ].
 	item := resultList selectedItem.
 	item ifNil: [ ^ self ].
 	item isHeader ifFalse: [ ^ self ].
@@ -958,6 +958,5 @@ StSpotter >> updateSearch: aString [
 { #category : 'private - updating' }
 StSpotter >> updateSearchFromProcessor: aProcessor [
 
-	searchText text: aProcessor query textInSearchBar.
-	searchText cursorPositionIndex: searchText text size + 1.
+	self showQuery: aProcessor query
 ]

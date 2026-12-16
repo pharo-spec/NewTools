@@ -6,7 +6,6 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'onAddedSelector',
-		'onRemoveSelector',
 		'receiver',
 		'timestamp'
 	],
@@ -24,15 +23,6 @@ StSpotterStream >> addObject: firstObject inProcessor: secondObject [
 	Processor yield
 ]
 
-{ #category : 'adding/removing' }
-StSpotterStream >> addObjects: aCollection inProcessor: aProcessor [
-
-	self 
-		performSymbol: #addAllCandidates:in: 
-		withArguments: { aCollection . aProcessor }.
-	Processor yield
-]
-
 { #category : 'accessing' }
 StSpotterStream >> onAddedSelector [
 
@@ -43,18 +33,6 @@ StSpotterStream >> onAddedSelector [
 StSpotterStream >> onAddedSelector: anObject [
 
 	onAddedSelector := anObject
-]
-
-{ #category : 'accessing' }
-StSpotterStream >> onRemoveSelector [
-
-	^ onRemoveSelector
-]
-
-{ #category : 'accessing' }
-StSpotterStream >> onRemoveSelector: anObject [
-
-	onRemoveSelector := anObject
 ]
 
 { #category : 'performing' }
@@ -80,15 +58,6 @@ StSpotterStream >> receiver: anObject [
 	receiver := anObject
 ]
 
-{ #category : 'adding/removing' }
-StSpotterStream >> removeAllCandidates [
-
-	self 
-		performSymbol: #removeAllCandidates 
-		withArguments: { }.
-	Processor yield
-]
-
 { #category : 'accessing' }
 StSpotterStream >> timestamp [
 	^ timestamp
@@ -97,10 +66,4 @@ StSpotterStream >> timestamp [
 { #category : 'accessing' }
 StSpotterStream >> timestamp: anObject [
 	timestamp := anObject
-]
-
-{ #category : 'updating' }
-StSpotterStream >> updateTimestamp [
-
-	self timestamp: Time microsecondClockValue
 ]

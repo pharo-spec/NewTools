@@ -34,13 +34,6 @@ StSpotterQuery class >> newSearch: aString on: spotter [
 		yourself
 ]
 
-{ #category : 'private' }
-StSpotterQuery >> allCandidatesAdded: ann [
-	
-	ann candidateLinks ifEmpty: [ ^ self ].
-	candidateLinks addAll: ann candidateLinks
-]
-
 { #category : 'accessing' }
 StSpotterQuery >> announcer [
 
@@ -74,12 +67,9 @@ StSpotterQuery >> initialize [
 StSpotterQuery >> initializeCandidatesList [
 
 	candidatesList := StSpotterCandidatesList new.
-	candidatesList announcer 
+	candidatesList announcer
 		when: StSpotterCandidateAdded send: #candidateAdded: to: self;
-		when: StSpotterAllCandidatesAdded send: #allCandidatesAdded: to: self;
-		"when: GTSpotterAllCandidatesRemoved do: [ self deselect ];
-		when: StSpotterQueryStarted send: #queryStarted: to: self;"
-		when: StSpotterQueryEnded send: #queryEnded: to: self.
+		when: StSpotterQueryEnded send: #queryEnded: to: self
 ]
 
 { #category : 'testing' }
@@ -97,8 +87,7 @@ StSpotterQuery >> links [
 { #category : 'private - factory' }
 StSpotterQuery >> newContextFor: aStream text: aString [
 
-	^ StSpotterContext new 
-		step: self;
+	^ StSpotterContext new
 		stream: aStream;
 		text: aString;
 		search: aString;
@@ -110,7 +99,6 @@ StSpotterQuery >> newStreamFor: candidates [
 
 	^ StSpotterStream new
 		onAddedSelector: #addCandidate:in:;
-		onRemoveSelector: #removeAllCandidatesOf:;
 		receiver: candidates;
 		yourself
 ]

@@ -62,7 +62,6 @@ StAbstractProcessorTest >> runForText: aText [
 		yourself.
 
 	context:= StSpotterContext new 
-		step: self;
 		stream: stream;
 		text: text;
 		search: text;

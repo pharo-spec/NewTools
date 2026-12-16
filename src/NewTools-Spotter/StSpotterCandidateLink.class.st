@@ -58,12 +58,6 @@ StSpotterCandidateLink >> displayStringOn: stream [
 ]
 
 { #category : 'testing' }
-StSpotterCandidateLink >> isFirst [
-
-	^ self previousLink processorLink ~= self processorLink
-]
-
-{ #category : 'testing' }
 StSpotterCandidateLink >> matchesText: aString [
 	
 	^ self value 
@@ -113,13 +107,6 @@ StSpotterCandidateLink >> processorLink: anObject [
 	processorLink ifNil: [ self renderingProcessor: anObject ].
 	processorLink := anObject.
 	
-]
-
-{ #category : 'accessing' }
-StSpotterCandidateLink >> renderingProcessor [
-
-	renderingProcessorLink ifNil: [ self renderingProcessor: processorLink ].
-	^ renderingProcessorLink value
 ]
 
 { #category : 'accessing' }
