@@ -56,13 +56,12 @@ BaselineOfNewTools >> baseline: spec [
 							includes: #( 'NewTools-Spotter-Compleshion' ) ];
 				package: 'NewTools-Spotter-Extensions' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-SettingsBrowser' ) ];
 				package: 'NewTools-Spotter-Processors-Tests' with: [ spec requires: #( 'NewTools-Spotter-Processors' ) ];
-				package: 'NewTools-Spotter-Tests' with: [ spec requires: #( 'NewTools-Spotter' ) ];
+				package: 'NewTools-Spotter-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Compleshion' ) ];
 				"Uses HeuristicCompletion-Model, which is part of Pharo"package: 'NewTools-Spotter-Compleshion'
 				with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Processors' ) ];
 				package: 'NewTools-Spotter-Compleshion-Tests'
 				with: [ spec requires: #( 'NewTools-Spotter-Compleshion' 'NewTools-Spotter-Processors-Tests' ) ];
 				package: 'NewTools-Morphic-Spotter' with: [ spec requires: #( 'NewTools-Morphic' ) ];
-				package: 'NewTools-Pulse-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Compleshion' ) ];
 				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FileBrowser-Morphic' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
 				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' ) ];
@@ -152,7 +151,7 @@ BaselineOfNewTools >> baseline: spec [
 				group: 'Spotter'
 				with: #( 'NewTools-Morphic-Spotter' 'NewTools-Spotter-Processors' 'NewTools-Spotter' 'NewTools-Spotter-Extensions'
 					   'NewTools-Spotter-Compleshion' 'NewTools-Spotter-Compleshion-Tests'
-					   'NewTools-Spotter-Tests' 'NewTools-Spotter-Processors-Tests' 'NewTools-Pulse-Tests' );
+					   'NewTools-Spotter-Tests' 'NewTools-Spotter-Processors-Tests' );
 				group: 'SystemReporter' with: #( 'Core' 'NewTools-SystemReporter' );
 				group: 'Methods'
 				with: #( 'Core' 'NewTools-SpTextPresenterDecorators' 'NewTools-MethodBrowsers' 'NewTools-MethodBrowsers-Tests' );

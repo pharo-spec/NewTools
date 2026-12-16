@@ -4,8 +4,9 @@ Class {
 	#instVars : [
 		'pulse'
 	],
-	#category : 'NewTools-Pulse-Tests',
-	#package : 'NewTools-Pulse-Tests'
+	#category : 'NewTools-Spotter-Tests-Pulse',
+	#package : 'NewTools-Spotter-Tests',
+	#tag : 'Pulse'
 }
 
 { #category : 'private' }
