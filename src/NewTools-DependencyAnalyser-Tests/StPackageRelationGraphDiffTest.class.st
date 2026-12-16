@@ -22,9 +22,9 @@ StPackageRelationGraphDiffTest >> setUp [
 	packageB := StPackage onPackageNamed: 'B'.
 	packageCollectionsAbstract := StPackage onPackageNamed: 'Collections-Abstract'.
 	packageCollectionsString := StPackage onPackageNamed: 'Collections-Strings'.
-	oldRelationGraph := StPackageRelationGraph onPackages: (Array with: packageCollectionsAbstract with: packageCollectionsString).
+	oldRelationGraph := StPackageRelationGraph onPackages: { packageCollectionsAbstract. packageCollectionsString }.
 	newRelationGraph := StPackageRelationGraph onPackages:
-		                    (Array with: (StPackage onPackageNamed: 'Collections-Abstract') with: (StPackage onPackageNamed: 'Collections-Strings')).
+		                    { (StPackage onPackageNamed: 'Collections-Abstract'). (StPackage onPackageNamed: 'Collections-Strings') }.
 	oldRelationGraph build.
 	newRelationGraph build.
 

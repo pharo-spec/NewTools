@@ -25,7 +25,7 @@ Package >> spotterMonticelloPackageFor: aStep [
 	aStep listProcessor
 		title: 'Monticello Package';
 		allCandidates: [ self mcPackage 
-			ifNotNil: [ :mcPackage | Array with: mcPackage ] 
+			ifNotNil: [ :mcPackage | { mcPackage } ] 
 			ifNil: [ #() ] ];
 		itemIconName: [ :item | #monticelloPackage ];
 		filter: StFilterSubstring
@@ -37,7 +37,7 @@ Package >> spotterMonticelloWorkingCopyFor: aStep [
 	aStep listProcessor
 		title: 'Monticello Working Copy';
 		allCandidates: [ self mcPackage 
-			ifNotNil: [ :mcPackage | Array with: mcPackage workingCopy ] 
+			ifNotNil: [ :mcPackage | { mcPackage workingCopy } ] 
 			ifNil: [ #() ] ];
 		itemIconName: [ :item | #versionControl ];
 		filter: StFilterSubstring

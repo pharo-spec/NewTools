@@ -6,7 +6,7 @@ MCPackage >> spotterForPackageFor: aStep [
 
 	aStep listProcessor
 		title: 'Packages';
-		allCandidates: [ Array with: self systemPackage ];
+		allCandidates: [ { self systemPackage } ];
 		itemName: [ :package | package name ];
 		itemIconName: [ :item | #package ];
 		filter: StFilterSubstring
@@ -18,7 +18,7 @@ MCPackage >> spotterMonticelloWorkingCopyFor: aStep [
 
 	aStep listProcessor
 		title: 'Monticello Working Copy';
-		allCandidates: [ Array with: self workingCopy ];
+		allCandidates: [ { self workingCopy } ];
 		itemIconName: [ :item | #versionControl ];
 		filter: StFilterSubstring
 ]
