@@ -24,11 +24,25 @@ StWorldMenuProcessorTest >> processor [
 ]
 
 { #category : 'tests' }
+StWorldMenuProcessorTest >> testAnotherCategoryGivesNoMenuEntry [
+
+	self runForText: '#win Save'.
+	self assertQuantityOfResults: 0
+]
+
+{ #category : 'tests' }
 StWorldMenuProcessorTest >> testEmptyQueryShowsResults [
 
 	self runForText: ''.
 	self assertResultsIncludesMenuEntry: 'Spotter'.
 
+]
+
+{ #category : 'tests' }
+StWorldMenuProcessorTest >> testMenuCategoryGivesMenuEntries [
+
+	self runForText: '#menu Save'.
+	self assertResultsIncludesMenuEntry: 'Save'
 ]
 
 { #category : 'tests' }

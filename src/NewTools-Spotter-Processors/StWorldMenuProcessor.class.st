@@ -29,10 +29,9 @@ StWorldMenuProcessor class >> title [
 
 { #category : 'filtering' }
 StWorldMenuProcessor >> askingForMenu [
+	"A selected category other than #menu excludes the menu entries."
 
-	^ (query hasCategoryMatching: #menu) 
-		or: [ query isSearchEmpty not
-		or: [ query hasAnyCategory not and: [ query isSearchEmpty ] ] ]
+	^ self query hasAnyCategory not or: [ self query hasCategoryMatching: #menu ]
 ]
 
 { #category : 'filtering' }
