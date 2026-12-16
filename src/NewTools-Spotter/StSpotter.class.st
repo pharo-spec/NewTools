@@ -731,6 +731,12 @@ StSpotter >> searchCategories: aCollection [
 ]
 
 { #category : 'private' }
+StSpotter >> searchEnded: aSearch [
+
+	self flushPendingUpdates
+]
+
+{ #category : 'private' }
 StSpotter >> searchText [
 
 	^ searchText

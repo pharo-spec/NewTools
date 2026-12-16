@@ -13,7 +13,7 @@ StCompleshionSource instanceDefault
 
 ## Usage
 
-`StSpotterModel>>defaultSources` creates me for Spotter, when I am enabled in the settings, and `StPulseModel>>candidatesFor:inContext:` for Pulse. See `StSpotterSource` for the rest.
+`StSpotterModel>>defaultSources` creates me for Spotter, when I am enabled in the settings, and `StPulseSearchContext>>newSources` for Pulse. See `StSpotterSource` for the rest.
 
 ## Implementation Notes
 
@@ -68,8 +68,9 @@ StCompleshionSource class >> title [
 
 { #category : 'filtering' }
 StCompleshionSource >> addNextEntries [
-	"The source resumes the search where it stopped."
+	"The iterator resumes the search where it stopped. Without text nothing was searched: it still holds the previous search."
 
+	self query isSearchEmpty ifTrue: [ ^ self ].
 	self addResults: self filter nextEntries
 ]
 

@@ -24,13 +24,11 @@ Pulse shows the first page of results, and adds the next page when the selection
 
 Any time you open either a class, a method or a package (anything that is in the environment tab) it is stored as a HistoryEntry version of itself, which stores either its contents serialized to a string or in the case of the package it stores the package name and when its pulled it makes the search. This was done to evade hard references, and every HistoryEntry are stored in a memory circular logger that cleans itself from any nil entry or any entry with a nil content.
 
-The UI works with a single list whose context is defined by the page of the paginator that is opened at the moment. When the user writes, the search starts after a short pause (see `StSearchDelay`, shared with `StSpotter`). When the window opens or the page changes, it starts at once (see `StPulse>>searchUsing:`). The list is updated once, when the search ends.
+The UI works with a single list whose context is defined by the page of the paginator that is opened at the moment. When the user writes, the search starts after a short pause (see `StSearchDelay`, shared with `StSpotter`). When the window opens or the page changes, it starts at once (see `StPulse>>searchNow`). Each page searches with its own `StSpotterModel` and its own sources, which all fill the list (see `StPulseSearchContext`). The list is updated once, when the search ends.
 "
 Class {
 	#name : 'StPulse',
 	#superclass : 'StPresenter',
-	#traits : 'SpTModel',
-	#classTraits : 'SpTModel classTrait',
 	#instVars : [
 		'emptyPresenter',
 		'searchPresenter',
@@ -45,10 +43,7 @@ Class {
 		'paginator',
 		'windowsContext',
 		'toolsContext',
-		'environmentContext',
-		'searchWorker',
-		'searchDelay',
-		'currentSearch'
+		'environmentContext'
 	],
 	#classVars : [
 		'Activated',
@@ -375,17 +370,15 @@ StPulse >> addKeyboardBehavior: aPresenter [
 				ifFalse:  [ searchPresenter takeKeyboardFocus ] ]
 ]
 
-{ #category : 'private' }
+{ #category : 'searching' }
 StPulse >> addNextCandidates [
-	"Show the following results below the current ones, unless another search started in the meantime."
+	"Show the following results too, unless another search started in the meantime."
 
-	| search |
-	search := currentSearch.
-	self searchWorker schedule: [
-		| candidates |
-		search == currentSearch ifTrue: [
-			candidates := self model nextCandidates.
-			candidates ifNotEmpty: [ self application defer: [ search == currentSearch ifTrue: [ self appendToResultList: candidates ] ] ] ] ]
+	| model search |
+	model := self selectedContext model.
+	search := model activeSearch.
+	model addNextEntriesOfAll: model sources thenDo: [
+		self application defer: [ (self isCurrentSearch: search) ifTrue: [ self extendResultListWith: search candidatesList candidates asArray ] ] ]
 ]
 
 { #category : 'initialization' }
@@ -400,37 +393,17 @@ StPulse >> addPreviewPanelTo: contentsLayout [
 { #category : 'initialization' }
 StPulse >> addSources: aWindowPresenter [
 
-	(self model sourcesForContext: self environmentContext) do: [ :each | 
-		each new
-		installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ].
-	
-	(self model sourcesForContext: self windowsContext) do: [ :each | 
-		each new
-		installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ].
-		
-	(self model sourcesForContext: self toolsContext) do: [ :each | 
-		each new
-		installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ]
+	paginator pages do: [ :page |
+		page newSources do: [ :each |
+			each
+				installKeymappingsOn: aWindowPresenter
+				onExecution: [ :aSource | self updateSearchFromSource: aSource ] ] ]
 ]
 
 { #category : 'private - accessing' }
 StPulse >> addToPaginator: aPresenter [
 
 	paginator addPage: aPresenter
-]
-
-{ #category : 'private' }
-StPulse >> appendToResultList: candidates [
-
-	| index |
-	index := listPresenter selectedIndex.
-	listPresenter disableActivationDuring: [
-		listPresenter items: listPresenter items asArray , candidates.
-		listPresenter selectIndex: index scrollToSelection: true ].
-	self calculateListCounterPresenter
 ]
 
 { #category : 'private - actions' }
@@ -520,6 +493,19 @@ StPulse >> environmentContext [
 		environmentContext := StPulseSearchContext searchEnvironment ]
 ]
 
+{ #category : 'searching' }
+StPulse >> extendResultListWith: candidates [
+	"Each source adds its results after its previous ones, so they are not always at the end: keep the selected item, not its index."
+
+	| selected |
+	candidates size > listPresenter items size ifFalse: [ ^ self ].
+	selected := listPresenter selectedItem.
+	listPresenter disableActivationDuring: [
+		listPresenter items: candidates.
+		listPresenter selectIndex: (candidates identityIndexOf: selected) scrollToSelection: true ].
+	self calculateListCounterPresenter
+]
+
 { #category : 'private - actions' }
 StPulse >> findAllButtonAction [
 
@@ -607,14 +593,6 @@ StPulse >> historize: aStEntry [
 StPulse >> historyEntries [
 
 	^ self class history entries
-]
-
-{ #category : 'initialization' }
-StPulse >> initialize [
-
-	self setModelBeforeInitialization: StPulseModel new.
-	searchDelay := StSearchDelay new.
-	super initialize
 ]
 
 { #category : 'initialization' }
@@ -740,6 +718,13 @@ StPulse >> initializeWindow: aWindowPresenter [
 	self addSources: aWindowPresenter
 ]
 
+{ #category : 'searching' }
+StPulse >> isCurrentSearch: aSearch [
+	"Another search may have started since aSearch, or another page may be selected."
+
+	^ self selectedContext isCurrentSearch: aSearch
+]
+
 { #category : 'testing' }
 StPulse >> isShowingPreview [
 
@@ -781,51 +766,33 @@ StPulse >> resultSelectionChanged [
 		self addNextCandidates ]
 ]
 
-{ #category : 'private - actions' }
+{ #category : 'searching' }
 StPulse >> searchAll [
 
-	self searchUsing: [ :text :context | self model allCandidatesFor: text inContext: context ].
+	self owner ifNil: [ ^ self ].
+	self stopOtherPages.
+	self selectedContext model processFullSearchNow: searchPresenter text on: self.
 	findAllButton label: 'Fetching all...'
 ]
 
-{ #category : 'private - actions' }
+{ #category : 'searching - api' }
+StPulse >> searchEnded: aSearch [
+
+	self application defer: [ (self isCurrentSearch: aSearch) ifTrue: [ self updateResultListWith: aSearch candidatesList candidates asArray ] ]
+]
+
+{ #category : 'searching' }
 StPulse >> searchNow [
 
-	self searchUsing: [ :text :context | self model candidatesFor: text inContext: context ]
+	self owner ifNil: [ ^ self ].
+	self stopOtherPages.
+	self selectedContext model processSearchNow: searchPresenter text on: self
 ]
 
 { #category : 'private - accessing' }
 StPulse >> searchPresenter [
 
 	^ searchPresenter
-]
-
-{ #category : 'private - actions' }
-StPulse >> searchUsing: aBlock [
-	"The list is updated once, at the end, unless another search started in the meantime."
-
-	| search text context |
-	self owner ifNil: [ ^ self ].
-	searchDelay cancel.
-	search := currentSearch := Object new.
-	text := searchPresenter text.
-	context := self selectedContext.
-	self model stopSearch.
-	self searchWorker purge.
-	self searchWorker schedule: [
-		| candidates |
-		candidates := aBlock value: text value: context.
-		self application defer: [ search == currentSearch ifTrue: [ self updateResultListWith: candidates ] ] ]
-]
-
-{ #category : 'private' }
-StPulse >> searchWorker [ 
-		
-	searchWorker ifNil: [ 
-	searchWorker := TKTWorker new  
-		name: 'StPulse search worker: ', UUID new asString ; 
-		start ].
-	^ searchWorker ensureIsWorking
 ]
 
 { #category : 'private' }
@@ -872,6 +839,17 @@ StPulse >> showPreview: aPresenter [
 			yourself) ] 
 ]
 
+{ #category : 'searching - api' }
+StPulse >> startNewProcess [
+	"Keep the previous results until the new ones are there."
+]
+
+{ #category : 'searching' }
+StPulse >> stopOtherPages [
+
+	paginator pages do: [ :each | each = self selectedContext ifFalse: [ each stopSearch ] ]
+]
+
 { #category : 'private - accessing' }
 StPulse >> toolsContext [
 
@@ -911,6 +889,11 @@ StPulse >> updatePresenter [
 	super updatePresenter
 ]
 
+{ #category : 'searching - api' }
+StPulse >> updateResultList: aCandidateLink [
+	"The list is updated once, at the end of the search."
+]
+
 { #category : 'private - updating' }
 StPulse >> updateResultListWith: aCollection [
 
@@ -926,11 +909,12 @@ StPulse >> updateResultListWith: aCollection [
 	list isNotEmpty ifTrue: [ listPresenter selectFirst ]
 ]
 
-{ #category : 'private - actions' }
+{ #category : 'searching' }
 StPulse >> updateSearch [
-	"Each letter typed comes here: search when the typing pauses."
+	"Each letter typed comes here: the model searches when the typing pauses."
 
-	searchDelay afterPauseDo: [ self application defer: [ self searchNow ] ]
+	self owner ifNil: [ ^ self ].
+	self selectedContext model processSearch: searchPresenter text on: self
 ]
 
 { #category : 'private - updating' }
@@ -980,14 +964,10 @@ StPulse >> visitWindowEntry: aWindowEntry [
 	aWindowEntry content stActDefault
 ]
 
-{ #category : 'private - accessing' }
+{ #category : 'initialization' }
 StPulse >> windowClosed [
 
-	searchDelay cancel.
-	currentSearch := nil.
-	self model stopSearch.
-	searchWorker ifNotNil: [ searchWorker stop ].
-	searchWorker := nil
+	paginator pages do: [ :each | each stopProcessing ]
 ]
 
 { #category : 'private - accessing' }

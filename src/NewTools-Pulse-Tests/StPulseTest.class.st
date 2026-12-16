@@ -8,6 +8,29 @@ Class {
 	#package : 'NewTools-Pulse-Tests'
 }
 
+{ #category : 'private' }
+StPulseTest >> candidatesFor: aString in: aPage [
+
+	^ (self search: aString in: aPage) candidatesList candidates asArray
+]
+
+{ #category : 'private' }
+StPulseTest >> newSearch: aString from: someSources [
+
+	^ (StSpotterSearch newSearch: aString on: pulse)
+		  sources: someSources;
+		  yourself
+]
+
+{ #category : 'private' }
+StPulseTest >> search: aString in: aPage [
+	"A search run here instead of in the worker of the page."
+
+	^ (self newSearch: aString from: aPage newSources)
+		  process;
+		  yourself
+]
+
 { #category : 'running' }
 StPulseTest >> setUp [
 	
@@ -17,7 +40,8 @@ StPulseTest >> setUp [
 
 { #category : 'running' }
 StPulseTest >> tearDown [
-	
+
+	pulse paginator pages do: [ :each | each stopProcessing ].
 	pulse := nil.
 	super tearDown
 ]
@@ -34,6 +58,26 @@ StPulseTest >> testDefaultKeyboardFocus [
 	 ] ensure: [ window close ]
 ]
 
+{ #category : 'tests' }
+StPulseTest >> testEachPageHasItsModel [
+
+	self deny: pulse environmentContext model identicalTo: pulse windowsContext model.
+	self
+		assertCollection: (pulse windowsContext model sources collect: [ :each | each class ])
+		hasSameElements: { StWindowsSource }
+]
+
+{ #category : 'tests' }
+StPulseTest >> testFullSearchFindsMoreThanAPage [
+
+	| search |
+	search := self newSearch: 'printOn' from: pulse environmentContext newSources.
+	search
+		findAll;
+		process.
+	self assert: search candidatesList candidates size > StCompleshionIterator pageSize
+]
+
 { #category : 'running' }
 StPulseTest >> testHistoryIsWellInitialized [
 
@@ -47,12 +91,13 @@ StPulseTest >> testHistoryIsWellInitialized [
 { #category : 'tests' }
 StPulseTest >> testNextCandidatesFollowTheFirstOnes [
 
-	| model first next |
-	model := StPulseModel new.
-	first := model candidatesFor: 'printOn' inContext: pulse environmentContext.
-	next := model nextCandidates.
-	self assert: next size equals: StCompleshionIterator pageSize.
-	self denyCollection: next includesAny: first
+	| search first all |
+	search := self search: 'printOn' in: pulse environmentContext.
+	first := search candidatesList candidates asArray.
+	search sources do: [ :each | each addNextEntries ].
+	all := search candidatesList candidates asArray.
+	self assert: all size equals: first size + StCompleshionIterator pageSize.
+	self assert: (all first: first size) equals: first
 ]
 
 { #category : 'tests - paginator' }
@@ -76,50 +121,45 @@ StPulseTest >> testPaginatorUsesThePulseApplication [
 { #category : 'running' }
 StPulseTest >> testSearchingAllTypeOfCandidates [
 
-	| window model candidates |
-	model := StPulseModel new.
+	| window candidates |
 	[
 		window := pulse open.
-		candidates := model candidatesFor: 'Test' inContext: pulse environmentContext.
+		candidates := self candidatesFor: 'Test' in: pulse environmentContext.
 		self assert: candidates first categoryLabel equals: 'class'.
 
-		candidates := model candidatesFor: 'test' inContext: pulse environmentContext.
+		candidates := self candidatesFor: 'test' in: pulse environmentContext.
 		self assert: candidates first categoryLabel equals: 'method'.
 
-		candidates := model candidatesFor: 'NewTools' inContext: pulse environmentContext.
+		candidates := self candidatesFor: 'NewTools' in: pulse environmentContext.
 		self assert: candidates first categoryLabel equals: 'package'.
 
-		candidates := model candidatesFor: '' inContext: pulse windowsContext.
+		candidates := self candidatesFor: '' in: pulse windowsContext.
 		self assert: candidates first categoryLabel equals: 'window'.
 
-		candidates := model candidatesFor: '' inContext: pulse toolsContext.
+		candidates := self candidatesFor: '' in: pulse toolsContext.
 		self assert: candidates first categoryLabel equals: 'menu' ] ensure: [ window close ]
 ]
 
 { #category : 'running' }
 StPulseTest >> testSearchingCandidates [
 
-	| candidates |
-	candidates := StPulseModel new candidatesFor: 'Test' inContext: pulse environmentContext.
-
-	self assert: candidates size equals: StCompleshionIterator pageSize
+	self
+		assert: (self candidatesFor: 'Test' in: pulse environmentContext) size
+		equals: StCompleshionIterator pageSize
 ]
 
 { #category : 'running' }
 StPulseTest >> testSearchingInexistentCandidate [
 
-	| candidates |
-	candidates := StPulseModel new candidatesFor: 'ClassThatDoesntExist' inContext: pulse environmentContext.
-
-	self assertEmpty: candidates
+	self assertEmpty: (self candidatesFor: 'ClassThatDoesntExist' in: pulse environmentContext)
 ]
 
 { #category : 'tests' }
 StPulseTest >> testSearchingMistypedClassFindsIt [
 
-	| candidates |
-	candidates := StPulseModel new candidatesFor: 'OrderdCollection' inContext: StPulseSearchContext searchEnvironment.
-	self assert: candidates first content equals: OrderedCollection
+	self
+		assert: (self candidatesFor: 'OrderdCollection' in: pulse environmentContext) first content
+		equals: OrderedCollection
 ]
 
 { #category : 'running' }
@@ -139,4 +179,28 @@ StPulseTest >> testSmoke [
 	[ self shouldnt: [ 
 		SpWindowForceOpenNonModal during: [ window := StPulse openWithTextOnCommands: '3' ] ] 
 		raise: Error ] ensure: [ window close ]
+]
+
+{ #category : 'tests' }
+StPulseTest >> testSourcesFillTheSameList [
+
+	| search labels |
+	search := self newSearch: 'Browser' from: {
+			          StCompleshionSource new.
+			          StWorldMenuSource new }.
+	search process.
+	labels := search candidatesList candidates asArray collect: [ :each | each categoryLabel ].
+	self assert: (labels includes: 'menu').
+	self assert: (labels includes: 'class')
+]
+
+{ #category : 'tests' }
+StPulseTest >> testTerminatedSearchFindsNothing [
+
+	| search |
+	search := self newSearch: 'printOn' from: pulse environmentContext newSources.
+	search
+		terminate;
+		process.
+	self assertEmpty: search candidatesList candidates
 ]

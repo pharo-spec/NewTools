@@ -1,8 +1,10 @@
 "
-A model to process searches (to be used with StSpotter).
-The main method is `StSpotterModel>>processSearch:on:` (is the entry point to any search).
+I run the searches of a window, or of a page of it, with my `sources`: all the enabled ones by default (Spotter), or given ones (`sources:`, a page of Pulse).
 
-To process searches the spotter model will use a worker pool to schedule a `StSpotterSearch`, which is the actual responsible of processing it.
+`processSearch:on:` is the entry point: it waits for a pause in the typing, then `processSearchNow:on:` runs a `StSpotterSearch` in a worker. `processFullSearchNow:on:` searches all the results instead of the first ones. Only one search is active: starting another one interrupts it.
+
+The window must understand `startNewProcess`, `updateResultList:` (one result was found) and `searchEnded:`.
+`stopProcessing` must be sent when the window closes.
 "
 Class {
 	#name : 'StSpotterModel',
@@ -20,6 +22,16 @@ Class {
 	#tag : 'Model'
 }
 
+{ #category : 'processing' }
+StSpotterModel >> activateSearch: aSearch [
+	"Interrupt the current search. From now on, aSearch is the one the user waits for."
+
+	self deactivateSearch.
+	aSearch sources: (self sources sorted: #order ascending).
+	self connectSearch: aSearch.
+	activeSearch := aSearch
+]
+
 { #category : 'accessing' }
 StSpotterModel >> activeSearch [
 
@@ -28,14 +40,21 @@ StSpotterModel >> activeSearch [
 
 { #category : 'processing' }
 StSpotterModel >> addNextEntriesOf: aSource thenDo: aBlock [
-	"Continue the search of aSource, unless another search replaced the one the user is looking at."
+
+	self addNextEntriesOfAll: { aSource } thenDo: aBlock
+]
+
+{ #category : 'processing' }
+StSpotterModel >> addNextEntriesOfAll: someSources thenDo: aBlock [
+	"Continue the search of someSources, unless another search replaced the one the user is looking at."
 
 	| search |
 	search := activeSearch ifNil: [ ^ self ].
+	search isFinished ifFalse: [ ^ self ].
 	self schedule: [
 		mutex critical: [
-			(search == activeSearch and: [ search isFinished ]) ifTrue: [
-				aSource addNextEntries.
+			search == activeSearch ifTrue: [
+				someSources do: [ :each | each addNextEntries ].
 				aBlock value ] ] ]
 ]
 
@@ -95,13 +114,12 @@ StSpotterModel >> isSearchFinished [
 ]
 
 { #category : 'processing' }
-StSpotterModel >> processSearch: aSearch [
+StSpotterModel >> processFullSearchNow: aString on: aPresenter [
+	"Search all the results, instead of the first ones."
 
-	self deactivateSearch.
-	aSearch sources: (self sources sorted: #order ascending).
-	activeSearch := aSearch.
-	self connectSearch: aSearch.
-	aSearch process
+	self startSearch: ((StSpotterSearch newSearch: aString on: aPresenter)
+			 findAll;
+			 yourself)
 ]
 
 { #category : 'private - queries' }
@@ -111,13 +129,10 @@ StSpotterModel >> processSearch: aString on: aSpotter [
 	searchDelay afterPauseDo: [ self processSearchNow: aString on: aSpotter ]
 ]
 
-{ #category : 'private - queries' }
-StSpotterModel >> processSearchNow: aString on: aSpotter [
+{ #category : 'processing' }
+StSpotterModel >> processSearchNow: aString on: aPresenter [
 
-	| search |
-	searchDelay cancel.
-	search := StSpotterSearch newSearch: aString on: aSpotter.
-	self schedule: [ mutex critical: [ self processSearch: search ] ]
+	self startSearch: (StSpotterSearch newSearch: aString on: aPresenter)
 ]
 
 { #category : 'accessing' }
@@ -149,11 +164,26 @@ StSpotterModel >> sources: aCollection [
 ]
 
 { #category : 'processing' }
-StSpotterModel >> stopProcessing [
+StSpotterModel >> startSearch: aSearch [
 
 	searchDelay cancel.
-	self deactivateSearch.
+	self activateSearch: aSearch.
+	self schedule: [ mutex critical: [ aSearch == activeSearch ifTrue: [ aSearch process ] ] ]
+]
+
+{ #category : 'processing' }
+StSpotterModel >> stopProcessing [
+
+	self stopSearch.
 	scheduler stop
+]
+
+{ #category : 'processing' }
+StSpotterModel >> stopSearch [
+	"The model can search again afterwards."
+
+	searchDelay cancel.
+	self deactivateSearch
 ]
 
 { #category : 'events' }

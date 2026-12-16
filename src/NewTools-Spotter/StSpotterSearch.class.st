@@ -12,7 +12,9 @@ Class {
 		'searchText',
 		'finished',
 		'spotterPresenter',
-		'sources'
+		'sources',
+		'terminated',
+		'findsAll'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -55,11 +57,20 @@ StSpotterSearch >> candidatesList [
 ]
 
 { #category : 'initialization' }
+StSpotterSearch >> findAll [
+	"Search all the results, not only the first ones of each source."
+
+	findsAll := true
+]
+
+{ #category : 'initialization' }
 StSpotterSearch >> initialize [
 
 	super initialize.
 	self initializeCandidatesList.
-	finished := false.	
+	finished := false.
+	terminated := false.
+	findsAll := false.
 	candidateLinks := Set new
 ]
 
@@ -100,9 +111,13 @@ StSpotterSearch >> process [
 
 	finished := false.
 	context := self newContextFor: candidatesList text: self searchText.
-	(self relevantSourcesFor: context query) do: [ :each | each filterInContext: context ].
+	(self relevantSourcesFor: context query) do: [ :each |
+		terminated ifFalse: [
+			findsAll
+				ifTrue: [ each filterAllInContext: context ]
+				ifFalse: [ each filterInContext: context ] ] ].
 	finished := true.
-	spotterPresenter flushPendingUpdates
+	spotterPresenter searchEnded: self
 ]
 
 { #category : 'private' }
@@ -148,8 +163,9 @@ StSpotterSearch >> spotter: aSpotterPresenter [
  spotterPresenter := aSpotterPresenter
 ]
 
-{ #category : 'accessing' }
+{ #category : 'processing' }
 StSpotterSearch >> terminate [
 
+	terminated := true.
 	self sources do: [ :each | each stop ]
 ]
