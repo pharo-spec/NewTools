@@ -59,14 +59,14 @@ StTallyModel >> data [
 StTallyModel >> detectPathOfMethodSelector: aMethodSelector maxDepth: aMaxDepth [
 
 	aMaxDepth < 0 ifTrue: [ ^ #(  ) ].
-	self methodSelector = aMethodSelector ifTrue: [ ^ Array with: self ].
+	self methodSelector = aMethodSelector ifTrue: [ ^ { self } ].
 
 	self sons do: [ :each |
 		| path |
 		path := each
 			        detectPathOfMethodSelector: aMethodSelector
 			        maxDepth: aMaxDepth - 1.
-		path ifNotEmpty: [ ^ (Array with: self) , path ] ].
+		path ifNotEmpty: [ ^ { self } , path ] ].
 
 	^ #(  )
 ]

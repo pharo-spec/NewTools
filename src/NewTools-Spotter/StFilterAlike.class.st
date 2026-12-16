@@ -25,7 +25,7 @@ StFilterAlike >> applyFilterWithQuery [
 		self allItemsDo: [ :each | 
 			| weight |
 			(weight :=  (self itemFilterNameFor: each) alike: query) > lower ifTrue: [
-				allItems nextPut: (Array with: weight with: each) ] ] ].
+				allItems nextPut: { weight. each } ] ] ].
 	" sort all items using <similarity> "
 	allItemsPrepocessedAndSorted := allItemsPrepocessed asSortedCollection: [ :a :b | a first > b first ].
 	" calculate the upper threshold "

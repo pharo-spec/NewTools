@@ -175,7 +175,7 @@ StPackageRelationGraphTest >> testAddPackage [
 StPackageRelationGraphTest >> testAddPackages [
 	| array |
 	self assertEmpty: aPackageRelationGraph packages.
-	array := Array with: packageCollectionAbstract with: packageCollectionsSequenceable with: packageKernel.
+	array := { packageCollectionAbstract. packageCollectionsSequenceable. packageKernel }.
 	aPackageRelationGraph addPackages: array.
 	self assert: aPackageRelationGraph packages size equals: 3
 ]
