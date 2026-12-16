@@ -3,7 +3,8 @@ Class {
 	#superclass : 'StAbstractProcessorTest',
 	#instVars : [
 		'firstValue',
-		'secondValue'
+		'secondValue',
+		'savedHistory'
 	],
 	#category : 'NewTools-Spotter-Processors-Tests',
 	#package : 'NewTools-Spotter-Processors-Tests'
@@ -19,6 +20,8 @@ StHistoryProcessorTest >> processor [
 StHistoryProcessorTest >> setUp [
 
 	super setUp.
+	savedHistory := StSpotter history asArray.
+	StSpotter resetHistory.
 	firstValue := StClassEntry on: self class.
 	secondValue := StClassEntry on: StWindowsProcessorTest.
 	StSpotter new historize: firstValue.
@@ -29,6 +32,7 @@ StHistoryProcessorTest >> setUp [
 StHistoryProcessorTest >> tearDown [
 
 	StSpotter resetHistory.
+	savedHistory reverseDo: [ :each | StSpotter historize: each ].
 	super tearDown
 ]
 

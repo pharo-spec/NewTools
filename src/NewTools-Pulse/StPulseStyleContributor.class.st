@@ -44,8 +44,6 @@ StPulseStyleContributor >> styleSheetContribution [
 		Geometry { #width: 150 } ],
 	.stPulseToolbar [ 
 		Geometry { #height: 50, #width: 50 } ],
-	.stPulseSpinner [ 
-		Geometry { #height: 40, #width: 150 } ],
 	.stPulsePaginator [ 
 		Geometry { #height: 22 } ],
 	.stPulsePaginatorLayout [ 

@@ -23,6 +23,12 @@ StCompleshionSourceTest >> setUp [
 ]
 
 { #category : 'tests' }
+StCompleshionSourceTest >> testExactNameComesFirst [
+
+	self assert: (self namesFor: 'Collection') first equals: 'Collection'
+]
+
+{ #category : 'tests' }
 StCompleshionSourceTest >> testFindClassFromItsWordsInAnyOrder [
 
 	self assert: ((self namesFor: 'Store Disk') includes: 'DiskStore')
@@ -52,6 +58,15 @@ StCompleshionSourceTest >> testFirstPageDoesNotStartTheFollowingFetchers [
 		 filter: (StCompleshionWordsFilter filterString: 'Bag')).
 	self assert: (fetcher next: 2) size equals: 2.
 	self deny: started
+]
+
+{ #category : 'tests' }
+StCompleshionSourceTest >> testNamesWithTheCaseOfTheTextComeFirst [
+	"ValueHolder also begins with value."
+
+	source filteringText: 'value'.
+
+	self assert: source nextEntries first content selector equals: #value
 ]
 
 { #category : 'tests' }

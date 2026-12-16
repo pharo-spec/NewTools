@@ -1,13 +1,10 @@
 "
-This is the model used in StPulse. 
-
-whenCandidateAddedDo event is to give access to the added candidates to StPulse. See StPulse >> initialize for more info.
+This is the model used in StPulse. It searches the candidates with the processors of a page, and keeps these processors to answer the following candidates.
 "
 Class {
 	#name : 'StPulseModel',
 	#superclass : 'Object',
 	#instVars : [
-		'candidateAddedAction',
 		'processors',
 		'candidateList'
 	],
@@ -21,13 +18,6 @@ StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
 
 	^ self search: text in: aDockSpotterContext using: [ :processor :context | processor filterAllInContext: context ]
-]
-
-{ #category : 'private' }
-StPulseModel >> candidateAdded: ann [
-
-	candidateAddedAction ifNil: [ ^ self ].
-	candidateAddedAction value: ann candidate
 ]
 
 { #category : 'private' }
@@ -71,21 +61,19 @@ StPulseModel >> processorsForContext: aContext [
 
 { #category : 'private' }
 StPulseModel >> search: text in: aDockSpotterContext using: aBlock [
-	"Keep the processors and their list for nextCandidates."
+	"Keep the processors and their list for stopSearch and nextCandidates."
 
-	| list context newProcessors |
-	list := StSpotterCandidatesList new.
-	list announcer when: StSpotterCandidateAdded send: #candidateAdded: to: self.
+	| list newProcessors context |
+	list := candidateList := StSpotterCandidatesList new.
+	newProcessors := processors := (self processorsForContext: aDockSpotterContext) collect: [ :each | each new ].
 	context := self newContextFor: text on: list.
-	newProcessors := (self processorsForContext: aDockSpotterContext) collect: [ :each | each new ].
 	newProcessors do: [ :each | aBlock value: each value: context ].
-	candidateList := list.
-	processors := newProcessors.
 	^ list candidates asArray
 ]
 
-{ #category : 'private' }
-StPulseModel >> whenCandidateAddedDo: aBlock [
+{ #category : 'searching' }
+StPulseModel >> stopSearch [
+	"Fetching all the candidates can take long: let the next search start."
 
-	candidateAddedAction := aBlock
+	processors ifNotNil: [ processors do: [ :each | each stop ] ]
 ]

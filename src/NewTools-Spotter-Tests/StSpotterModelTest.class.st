@@ -25,25 +25,37 @@ StSpotterModelTest >> testAnnounceQueryEndedIsSentOnce [
 ]
 
 { #category : 'tests' }
-StSpotterModelTest >> testSpotterModelShouldWaitToPerformActualSearch [
+StSpotterModelTest >> testOnlyTheLastSearchRemains [
 
-	| model started semaphore |
-	model := StSpotterModel new.
-	started := false.
-	semaphore := Semaphore new.
+	| model spotter |
+	self skipOnPharoCITestingEnvironment.
+	spotter := StSpotter new.
+	model := spotter model.
 
-	[
-		model whenQueryStartedDo: [
-			started := true.
-			semaphore signal ].
+	[ #( 'p' 'pr' 'pri' 'print' ) do: [ :each | model processSearch: each on: spotter ].
+	self waitUntilEnded: model.
 
-		model processSearch: 'Object' on: StSpotter new.
+	self assert: model isSearchFinished.
+	self assert: model activeQuery searchText equals: 'print' ] ensure: [ model stopProcessing ]
+]
 
-		self deny: started.
-		self assert: (semaphore waitTimeoutMilliseconds: 100).
-		self deny: started.
+{ #category : 'tests' }
+StSpotterModelTest >> testStoppedProcessorEndsItsSearch [
 
-		self deny: (semaphore waitTimeoutSeconds: 5).
-		self assert: started ]
-		ensure: [ model stopProcessing ]
+	| processor context |
+	processor := StWindowsProcessor new.
+	context := StSpotterContext new
+		           stream: (StSpotterStream new
+				            onAddedSelector: #addCandidate:in:;
+				            receiver: StSpotterCandidatesList new;
+				            yourself);
+		           text: '';
+		           search: '';
+		           yourself.
+	processor searchInContext: context.
+	processor stop.
+
+	processor executeQuery.
+
+	self assertEmpty: context stream receiver
 ]

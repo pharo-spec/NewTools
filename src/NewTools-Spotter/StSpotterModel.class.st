@@ -10,22 +10,21 @@ Class {
 	#instVars : [
 		'amountChangedAction',
 		'mutex',
-		'queryStartedAction',
 		'queryEndedAction',
 		'scheduler',
-		'queryRequestTime',
 		'processors',
-		'activeQuery'
+		'activeQuery',
+		'searchDelay'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
 	#tag : 'Model'
 }
 
-{ #category : 'instance creation' }
-StSpotterModel class >> delayBeforeQuery [
+{ #category : 'accessing' }
+StSpotterModel >> activeQuery [
 
-	^ 500 milliSeconds 
+	^ activeQuery
 ]
 
 { #category : 'processing' }
@@ -57,19 +56,11 @@ StSpotterModel >> announceQueryEnded: ann [
 	queryEndedAction value
 ]
 
-{ #category : 'private - announcing' }
-StSpotterModel >> announceQueryStarted: ann [
-
-	queryStartedAction ifNil: [ ^ self ].
-	queryStartedAction value
-]
-
 { #category : 'processing' }
 StSpotterModel >> connectQuery: aQuery [
 
 	aQuery announcer
 		when: StSpotterCandidatesAmountChanged send: #announceAmountChanged: to: self;
-		when: StSpotterQueryStarted send: #announceQueryStarted: to: self;
 		when: StSpotterQueryEnded send: #announceQueryEnded: to: self
 ]
 
@@ -90,21 +81,14 @@ StSpotterModel >> defaultProcessors [
 		sort: #order ascending 
 ]
 
-{ #category : 'processing' }
-StSpotterModel >> doProcessSearch: aString on: spotter [
-
-	self pushQuery: (StSpotterQuery newSearch: aString on: spotter)
-]
-
 { #category : 'initialization' }
 StSpotterModel >> initialize [
 
 	super initialize.
-	
 	scheduler := TKTWorkerPool new.
 	scheduler poolMaxSize: 5.
 	scheduler start.
-	
+	searchDelay := StSearchDelay new.
 	mutex := Mutex new
 ]
 
@@ -114,14 +98,36 @@ StSpotterModel >> isFree [
   ^ scheduler isFree
 ]
 
-{ #category : 'private - queries' }
-StSpotterModel >> processSearch: aString on: spotter [
+{ #category : 'testing' }
+StSpotterModel >> isSearchFinished [
 
-	queryRequestTime := Time now.
-	
-	[ self class delayBeforeQuery wait. 
-		((self class delayBeforeQuery + queryRequestTime) <= Time now)
-			ifTrue: [ self doProcessSearch: aString on: spotter ] ] fork.	
+	^ activeQuery isNil or: [ activeQuery isFinished ]
+]
+
+{ #category : 'processing' }
+StSpotterModel >> processQuery: aQuery [
+
+	self deactivateQuery.
+	aQuery processors: (self processors sorted: #order ascending).
+	activeQuery := aQuery.
+	self connectQuery: aQuery.
+	aQuery process
+]
+
+{ #category : 'private - queries' }
+StSpotterModel >> processSearch: aString on: aSpotter [
+	"Each letter typed comes here: search when the typing pauses."
+
+	searchDelay afterPauseDo: [ self processSearchNow: aString on: aSpotter ]
+]
+
+{ #category : 'private - queries' }
+StSpotterModel >> processSearchNow: aString on: aSpotter [
+
+	| query |
+	searchDelay cancel.
+	query := StSpotterQuery newSearch: aString on: aSpotter.
+	self schedule: [ mutex critical: [ self processQuery: query ] ]
 ]
 
 { #category : 'accessing' }
@@ -134,18 +140,6 @@ StSpotterModel >> processors [
 StSpotterModel >> processors: aCollection [
 
 	processors := aCollection
-]
-
-{ #category : 'processing' }
-StSpotterModel >> pushQuery: aQuery [
-
-	self schedule: [
-		mutex critical: [
-			self deactivateQuery.
-			aQuery processors: (self processors sorted: #order ascending).
-			activeQuery := aQuery.
-			self connectQuery: aQuery.
-			aQuery process ] ]
 ]
 
 { #category : 'accessing' }
@@ -164,16 +158,10 @@ StSpotterModel >> scheduler [
 	^ scheduler
 ]
 
-{ #category : 'accessing - query' }
-StSpotterModel >> startProcessingOn: spotter [
-
-	self doProcessSearch: '' on: spotter. 
-
-]
-
 { #category : 'processing' }
 StSpotterModel >> stopProcessing [
 
+	searchDelay cancel.
 	self deactivateQuery.
 	scheduler stop
 ]
@@ -188,10 +176,4 @@ StSpotterModel >> whenAmountChangedDo: aBlock [
 StSpotterModel >> whenQueryEndedDo: aBlock [
 
 	queryEndedAction := aBlock
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenQueryStartedDo: aBlock [
-
-	queryStartedAction := aBlock
 ]

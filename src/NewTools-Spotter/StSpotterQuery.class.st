@@ -110,26 +110,16 @@ StSpotterQuery >> notifyEnded: aContext [
 ]
 
 { #category : 'processing' }
-StSpotterQuery >> notifyStarted: aContext [
-	
-	self announcer announce: StSpotterQueryStarted new
-]
-
-{ #category : 'processing' }
 StSpotterQuery >> process [
 
-	| stream context |
+	| context |
 	spotterPresenter startNewProcess.
 
 	finished := false.
-	stream := self newStreamFor: candidatesList.
-	context := self newContextFor: stream text: self searchText.
-	self notifyStarted: context.
+	context := self newContextFor: (self newStreamFor: candidatesList) text: self searchText.
 	(self relevantProcessorsFor: context query) do: [ :each | each filterInContext: context ].
 	finished := true.
-	self notifyEnded: context.
-
-	self candidatesList isEmpty ifTrue: [ spotterPresenter removeAllResults ]
+	self notifyEnded: context
 ]
 
 { #category : 'accessing' }

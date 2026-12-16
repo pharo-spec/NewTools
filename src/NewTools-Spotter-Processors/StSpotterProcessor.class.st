@@ -186,7 +186,7 @@ StSpotterProcessor >> executeFullQuery [
 	self configureFilter.
 
 	results := OrderedCollection new.
-	[ self isRunning and: [ self filter atEnd ] ] whileFalse: [
+	[ self isRunning and: [ self filter atEnd not ] ] whileTrue: [
 		self filter next ifNotNil: [ :aResult |
 			self addResult: aResult.
 			results add: aResult ] ].
@@ -204,7 +204,7 @@ StSpotterProcessor >> executeQuery [
 	self configureFilter.
 
 	results := OrderedCollection new.
-	[ self isRunning and: [ self filter atEnd or: [ results size = self maxResults ] ] ] whileFalse: [
+	[ self isRunning and: [ self filter atEnd not and: [ results size < self maxResults ] ] ] whileTrue: [
 		self filter next ifNotNil: [ :aResult |
 			self addResult: aResult.
 			results add: aResult ] ].

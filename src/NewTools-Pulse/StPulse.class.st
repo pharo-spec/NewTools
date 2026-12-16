@@ -20,13 +20,11 @@ Implementors processor:
 
 ---
 
-Right now Pulse pulls the first 25 results it gets, getting the first 3 via events so the user doesn't have to wait for the full search to be over to find the first results, which speeds the user experience.
+Pulse shows the first page of results, and adds the next page when the selection reaches the last result.
 
 Any time you open either a class, a method or a package (anything that is in the environment tab) it is stored as a HistoryEntry version of itself, which stores either its contents serialized to a string or in the case of the package it stores the package name and when its pulled it makes the search. This was done to evade hard references, and every HistoryEntry are stored in a memory circular logger that cleans itself from any nil entry or any entry with a nil content.
 
-The UI works with a single lists whose context is defined by the page of the paginator that is opened at the moment: When you either change tabs or write, it sends a search (there is a service running every 50 milliseconds which is the one in charge of behaving differently depending on what part of the search is or even if it is or not searching at the moment, StPulse >> processSearch has all the logic and is the method called by the service's step) and there is an outside of service search done when changing tabs.
-
-
+The UI works with a single list whose context is defined by the page of the paginator that is opened at the moment. When the user writes, the search starts after a short pause (see `StSearchDelay`, shared with `StSpotter`). When the window opens or the page changes, it starts at once (see `StPulse>>searchUsing:`). The list is updated once, when the search ends.
 "
 Class {
 	#name : 'StPulse',
@@ -44,21 +42,13 @@ Class {
 		'previewContainer',
 		'popover',
 		'buttonsToolbar',
-		'spinner',
 		'paginator',
 		'windowsContext',
 		'toolsContext',
 		'environmentContext',
-		'service',
 		'searchWorker',
-		'updateWorker',
-		'mutex',
-		'waitingSearchText',
-		'lastSearchText',
-		'numCandidatesAdded',
-		'candidatesAddedList',
-		'candidatesFullSearchList',
-		'doFullSearchNext'
+		'searchDelay',
+		'currentSearch'
 	],
 	#classVars : [
 		'Activated',
@@ -93,13 +83,6 @@ StPulse class >> activatedOn [
 "It is used to be able to use StSpotter (old spotter) while StPulse is being tested. This whole protocol and all its methods should be removed when it eventually replaces StSpotter, and ToolShortcutsCategory >> openPulseEnvironment should also be refactored. Read more on that method."
 	<script>
 	Activated := true
-]
-
-{ #category : 'world menu' }
-StPulse class >> candidateAdded: ann [
-
-	pulse ifNil: [ ^ self ].
-	pulse candidateAdded: ann
 ]
 
 { #category : 'accessing' }
@@ -167,15 +150,6 @@ StPulse class >> isShowingPreview [
 
 	^ PreviewVisible ifNil: 
 		[ PreviewVisible := true ]
-]
-
-{ #category : 'accessing' }
-StPulse class >> maxCandidatesAdded [
-"Maximum amount of candidates added from events before of full update. This is done so when looking for
-something that has a small amount of results, it gives you the results it finds before looking in the whole system. 
-For eg. StObjectTranscriptPresenter --> 2 results
-Without this, this search doesn't give you those 2 results before it looks in the whole system."
-	^ 3
 ]
 
 { #category : 'instance creation' }
@@ -403,15 +377,15 @@ StPulse >> addKeyboardBehavior: aPresenter [
 
 { #category : 'private' }
 StPulse >> addNextCandidates [
-	"Show the following results below the current ones, unless the text changed in the meantime."
+	"Show the following results below the current ones, unless another search started in the meantime."
 
-	| text |
-	text := lastSearchText.
+	| search |
+	search := currentSearch.
 	self searchWorker schedule: [
 		| candidates |
-		text = lastSearchText ifTrue: [
+		search == currentSearch ifTrue: [
 			candidates := self model nextCandidates.
-			candidates ifNotEmpty: [ self application defer: [ text = lastSearchText ifTrue: [ self appendToResultList: candidates ] ] ] ] ]
+			candidates ifNotEmpty: [ self application defer: [ search == currentSearch ifTrue: [ self appendToResultList: candidates ] ] ] ] ]
 ]
 
 { #category : 'initialization' }
@@ -472,20 +446,11 @@ StPulse >> calculateListCounterPresenter [
 		listPresenter items size asString
 ]
 
-{ #category : 'private - updating' }
-StPulse >> candidateAdded: aCandidate [
-	
-	self mutex critical: [   
-		numCandidatesAdded >= self class maxCandidatesAdded
-			ifTrue: [ ^ self ]. 
-		numCandidatesAdded := numCandidatesAdded + 1.
-		candidatesAddedList add: aCandidate ]
-]
-
 { #category : 'initialization' }
 StPulse >> connectPresenters [
 
 	searchPresenter 
+		whenTextChangedDo: [ :aString | self updateSearch ];
 		whenSubmitDo: [ :aString | self acceptSelection ];
 		addShortcutWith: [ :action | action 
 			shortcutKey: KeyboardKey down asKeyCombination;
@@ -522,10 +487,9 @@ StPulse >> defaultKeyboardFocus [
 
 { #category : 'layout' }
 StPulse >> defaultLayout [
-    | contentsLayout result |
-	"Spinner should always be added after findAllButtonLayout or the invisible presenter findAllButtonLayout uses will cover spinner"
+
+	| contentsLayout result |
 	result := SpOverlayLayout new
-		addOverlay: spinner withConstraints: [ :c | c vAlignEnd; hAlignStart ];
 		addOverlay: buttonsToolbar withConstraints: [ :c | c vAlignEnd ; hAlignEnd ];
 		addOverlay: emptyPresenter withConstraints: [ :c | c vAlignCenter; hAlignCenter ];
 		child: (SpBoxLayout newTopToBottom 
@@ -544,61 +508,9 @@ StPulse >> defaultLayout [
 				expand: false;
 			yourself);
 		yourself.
-		
-	self isShowingPreview ifTrue: [ 
-		self addPreviewPanelTo: contentsLayout ].
-    ^ result
-]
 
-{ #category : 'private - actions' }
-StPulse >> doFullSearch: aString [
-	
-	self owner 
-		ifNil: [ ^ self ].
-	self searchWorker purge.
-	self searchWorker schedule: [ 
-		candidatesFullSearchList := self model 
-			allCandidatesFor: aString 
-			inContext: self selectedContext ]
-]
-
-{ #category : 'private - actions' }
-StPulse >> doSearch: aString [
-	
-	self owner 
-		ifNil: [ ^ self ].
-	numCandidatesAdded := 0.
-	self searchWorker purge.
-	self searchWorker schedule: [ 
-		candidatesFullSearchList := self model 
-			candidatesFor: aString 
-			inContext: self selectedContext ]
-]
-
-{ #category : 'private - actions' }
-StPulse >> doSearchOutsideOfService [
-
-	lastSearchText := searchPresenter text. 
-	waitingSearchText := searchPresenter text.
-	self ensurePulseService.
-	self doSearch: waitingSearchText.
-	self processFullAddedCandidates
-]
-
-{ #category : 'private - service' }
-StPulse >> ensurePulseService [
-		
-	service ifNotNil: [ 
-		service isRunning ifFalse: [ service restart ].
-		^ service ].
-	
-	service := TKTParameterizableService new.
-	service name: 'Pulse service: ', UUID new asString.
-	service stepDelay: 200 milliSeconds.
-	service step: [ self processSearch ].
-	service start.
-	
-	^ service
+	self isShowingPreview ifTrue: [ self addPreviewPanelTo: contentsLayout ].
+	^ result
 ]
 
 { #category : 'private - accessing' }
@@ -611,8 +523,14 @@ StPulse >> environmentContext [
 { #category : 'private - actions' }
 StPulse >> findAllButtonAction [
 
-	doFullSearchNext := true. 
+	self searchAll.
 	self defaultKeyboardFocus takeKeyboardFocus
+]
+
+{ #category : 'private - accessing' }
+StPulse >> findAllLabel [
+
+	^ 'Fetch all'
 ]
 
 { #category : 'private - actions' }
@@ -680,13 +598,6 @@ StPulse >> giveFocusToSearchTextArrowUp [
 ]
 
 { #category : 'private - actions' }
-StPulse >> hideSpinner [
-
-	spinner isVisible ifFalse: [ ^ self ].
-	self application defer: [ spinner hide ]
-]
-
-{ #category : 'private - actions' }
 StPulse >> historize: aStEntry [
 
 	self class historize: aStEntry
@@ -700,14 +611,10 @@ StPulse >> historyEntries [
 
 { #category : 'initialization' }
 StPulse >> initialize [
-	
-	self setModelBeforeInitialization: (StPulseModel new
-		whenCandidateAddedDo: [ :aCandidate | self candidateAdded: aCandidate ];
-		yourself).
-	super initialize.
-	numCandidatesAdded := 0.
-	candidatesAddedList := OrderedCollection new.
-	doFullSearchNext := false
+
+	self setModelBeforeInitialization: StPulseModel new.
+	searchDelay := StSearchDelay new.
+	super initialize
 ]
 
 { #category : 'initialization' }
@@ -716,9 +623,9 @@ StPulse >> initializeButtons [
 	| helpButton settingsButton |
 
 	findAllButton := self newLink
-		label: 'Fetch all';
+		label: self findAllLabel;
 		action: [ self findAllButtonAction ];
-		help: 'Gives you all the results of a search. Normal searchs only give you the first 25';
+		help: 'Gives you all the results of a search. Normal searches give them page by page';
 		yourself.
 
 	helpButton := self newButton
@@ -797,11 +704,6 @@ StPulse >> initializePresenters [
 	self initializeButtons.
 	self initializeListLabel.
 	
-	spinner := (self instantiate: StPulseLoadingPresenter)
-		addStyle: 'stPulseSpinner';
-		yourself.
-	spinner hide.
-	
 	emptyPresenter := self newLabel 
 		label: 'No results yet...';
 		visible: false;
@@ -827,7 +729,9 @@ StPulse >> initializeWindow: aWindowPresenter [
 		windowIcon: self windowIcon;
 		initialExtent: self preferredExtent;
 		"Force focus to be on the defaultKeyboardFocus presenter. This is needed because for some reason, the windows is trying to assign the focus before the DOM is completed, which in turn makes it so the focus is taken after being assigned"
-		whenOpenedDo: [ self defaultKeyboardFocus takeKeyboardFocus ];
+		whenOpenedDo: [
+			self defaultKeyboardFocus takeKeyboardFocus.
+			self searchNow ];
 		whenClosedDo: [ 
 			self windowClosed. 
 			self class windowClosed ];
@@ -846,12 +750,6 @@ StPulse >> isShowingPreview [
 StPulse >> listPresenter [
 
 	^ listPresenter
-]
-
-{ #category : 'private' }
-StPulse >> mutex [ 
-
-	^ mutex ifNil: [ mutex := Mutex new ]
 ]
 
 { #category : 'private - actions' }
@@ -874,53 +772,6 @@ StPulse >> previewContainer [
 	^ previewContainer
 ]
 
-{ #category : 'private - service' }
-StPulse >> processAddedCandidates [
-	"If its empty, the history is put in its place. That's why it is not checked."
-	| candidates |
-	
-	candidatesAddedList ifEmpty: [ ^ self ].
-	searchPresenter text ifEmpty: [ ^ self ].
-	candidates := candidatesAddedList asArray.
-	candidatesAddedList removeAll.
-	self updateResultListWith: candidates
-]
-
-{ #category : 'private - service' }
-StPulse >> processFullAddedCandidates [
-"We candidatesAddedList removeAll to evade it updating the list again after the whole result is added to the list"
-	| candidates |
-	candidatesFullSearchList ifNil: [ ^ self ].
-	candidatesAddedList removeAll.
-	candidates := candidatesFullSearchList.
-	candidatesFullSearchList := nil.
-	self hideSpinner.
-	self updateResultListWith: candidates
-]
-
-{ #category : 'private - service' }
-StPulse >> processSearch [
-
-	waitingSearchText := searchPresenter text.
-	spinner isVisible ifTrue: [ spinner updateStep ].
-	
-	doFullSearchNext
-		ifTrue: [
-			doFullSearchNext := false.
-			self showSpinner.
-			^ self doFullSearch: waitingSearchText ].
-
-	waitingSearchText = lastSearchText 
-		ifTrue: [
-			candidatesFullSearchList
-				ifNil: [ self processAddedCandidates ]
-				ifNotNil: [ self processFullAddedCandidates ] ]
-		ifFalse: [
-			self showSpinner.
-			lastSearchText := waitingSearchText.
-			self doSearch: waitingSearchText ]
-]
-
 { #category : 'private' }
 StPulse >> resultSelectionChanged [
 	"On the last result, ask for the following ones."
@@ -930,10 +781,41 @@ StPulse >> resultSelectionChanged [
 		self addNextCandidates ]
 ]
 
+{ #category : 'private - actions' }
+StPulse >> searchAll [
+
+	self searchUsing: [ :text :context | self model allCandidatesFor: text inContext: context ].
+	findAllButton label: 'Fetching all...'
+]
+
+{ #category : 'private - actions' }
+StPulse >> searchNow [
+
+	self searchUsing: [ :text :context | self model candidatesFor: text inContext: context ]
+]
+
 { #category : 'private - accessing' }
 StPulse >> searchPresenter [
 
 	^ searchPresenter
+]
+
+{ #category : 'private - actions' }
+StPulse >> searchUsing: aBlock [
+	"The list is updated once, at the end, unless another search started in the meantime."
+
+	| search text context |
+	self owner ifNil: [ ^ self ].
+	searchDelay cancel.
+	search := currentSearch := Object new.
+	text := searchPresenter text.
+	context := self selectedContext.
+	self model stopSearch.
+	self searchWorker purge.
+	self searchWorker schedule: [
+		| candidates |
+		candidates := aBlock value: text value: context.
+		self application defer: [ search == currentSearch ifTrue: [ self updateResultListWith: candidates ] ] ]
 ]
 
 { #category : 'private' }
@@ -990,15 +872,6 @@ StPulse >> showPreview: aPresenter [
 			yourself) ] 
 ]
 
-{ #category : 'private - actions' }
-StPulse >> showSpinner [
-
-	spinner isVisible ifTrue: [ ^ self ].
-	self application defer: [  
-		spinner reset.
-		spinner show ]
-]
-
 { #category : 'private - accessing' }
 StPulse >> toolsContext [
 
@@ -1007,11 +880,11 @@ StPulse >> toolsContext [
 ]
 
 { #category : 'private - updating' }
-StPulse >> updateActivePresenter: newValue [		
-		
+StPulse >> updateActivePresenter: newValue [
+
 	self updateListLabel.
 	self updateSearchPlaceHolder.
-	self doSearchOutsideOfService
+	self searchNow
 ]
 
 { #category : 'private - updating' }
@@ -1040,24 +913,24 @@ StPulse >> updatePresenter [
 
 { #category : 'private - updating' }
 StPulse >> updateResultListWith: aCollection [
-	"use defer to ensure UI loop" 
-	self updateWorker schedule: [ 
-		self application defer: [
-				| list |
-				list := (
-					aCollection isEmpty 
-					and: [ searchPresenter text isEmpty 
-					and: self selectedContext = environmentContext ] )
-		 	 	 		ifTrue: [ 	
-								self hideSpinner. 
-								self historyEntries ]
-						ifFalse: [ aCollection ].
-				emptyPresenter visible: list isEmpty.
-				listPresenter disableActivationDuring: [
-					listPresenter items: list.
-					self calculateListCounterPresenter ].
-				list isNotEmpty
-					ifTrue: [ listPresenter selectFirst ] ] ]
+
+	| list |
+	findAllButton label: self findAllLabel.
+	list := (aCollection isEmpty and: [ searchPresenter text isEmpty and: [ self selectedContext = environmentContext ] ])
+		        ifTrue: [ self historyEntries ]
+		        ifFalse: [ aCollection ].
+	emptyPresenter visible: list isEmpty.
+	listPresenter disableActivationDuring: [
+		listPresenter items: list.
+		self calculateListCounterPresenter ].
+	list isNotEmpty ifTrue: [ listPresenter selectFirst ]
+]
+
+{ #category : 'private - actions' }
+StPulse >> updateSearch [
+	"Each letter typed comes here: search when the typing pauses."
+
+	searchDelay afterPauseDo: [ self application defer: [ self searchNow ] ]
 ]
 
 { #category : 'private - updating' }
@@ -1079,16 +952,6 @@ StPulse >> updateSearchFromProcessor: aProcessor [
 StPulse >> updateSearchPlaceHolder [
 
 	searchPresenter placeholder: self selectedContext searchPlaceholder
-]
-
-{ #category : 'private' }
-StPulse >> updateWorker [ 
-		
-	updateWorker ifNil: [ 
-	updateWorker := TKTWorker new  
-		name: 'StPulse update worker: ', UUID new asString ; 
-		start ].
-	^ updateWorker ensureIsWorking
 ]
 
 { #category : 'visiting' }
@@ -1120,11 +983,10 @@ StPulse >> visitWindowEntry: aWindowEntry [
 { #category : 'private - accessing' }
 StPulse >> windowClosed [
 
-	service ifNotNil: [ service stop ].
-	updateWorker ifNotNil: [ updateWorker stop ].
+	searchDelay cancel.
+	currentSearch := nil.
+	self model stopSearch.
 	searchWorker ifNotNil: [ searchWorker stop ].
-	service := nil.
-	updateWorker := nil.
 	searchWorker := nil
 ]
 

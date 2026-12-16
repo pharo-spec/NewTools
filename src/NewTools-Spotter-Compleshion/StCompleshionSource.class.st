@@ -9,7 +9,8 @@ StCompleshionSource instanceOnMistypedCollection
 
 ## Design Rationale
 
-- A `CoBinnedResultSet` finds and orders the names, as in the code editor: I do not match nor sort them. What is missing must be added to the code completion, not here.
+- A `CoBinnedResultSet` finds the names, as in the code editor: I do not match them. What is missing must be added to the code completion, not here.
+- The fetchers answer names in the order of the system, so the exact name may come late: I look it up directly and answer it first. Then I take a page from the result set and sort its names beginning with the text. I do not read all the names to sort them: the order is alphabetical in a page, not across pages.
 - Its bins only accept names starting with the first letter of the text. The names containing the text in the middle come after, from `StCompleshionNamesFetcher`.
 - When the result set gets more entries, its bins insert them among the previous ones. I answer only the new ones, so that nothing already shown moves.
 - A text such as `Point>>#x` names a method: I look it up directly.
@@ -98,9 +99,25 @@ StCompleshionSource >> doReset [
 	middleFetcher := nil.
 	candidates := OrderedCollection new.
 	pending := nil.
-	seen := Set new.
+	seen := Dictionary new.
 	lookupCount := 0.
 	implementorsIndex := nil
+]
+
+{ #category : 'private' }
+StCompleshionSource >> exactEntries [
+	"The names equal to the text, without fetching anything: the fetchers may reach them after many others. The entry of a name that does not exist shows nothing. For collect, collect: is also exact."
+
+	| selectors names |
+	selectors := withImplementors
+		             ifTrue: [ { filteringText. (filteringText copyWith: $:) } collect: [ :each | CoSelectorEntry contents: each node: nil ] ]
+		             ifFalse: [ #(  ) ].
+	names := OrderedCollection new.
+	withClasses ifTrue: [ names add: (CoGlobalEntry contents: filteringText node: nil) ].
+	withPackages ifTrue: [ names add: (StCompleshionPackageEntry contents: filteringText node: nil) ].
+	^ filteringText first isLowercase
+		  ifTrue: [ selectors , names ]
+		  ifFalse: [ names asArray , selectors ]
 ]
 
 { #category : 'accessing' }
@@ -129,6 +146,17 @@ StCompleshionSource >> initialize [
 	filteringText := ''.
 	withClasses := withImplementors := withPackages := true.
 	self doReset
+]
+
+{ #category : 'private' }
+StCompleshionSource >> is: aName before: anotherName [
+	"The names with the case of the text come first, then the alphabetical order: for value, value is before ValueHolder."
+
+	| sameCase |
+	sameCase := aName beginsWith: filteringText.
+	^ sameCase = (anotherName beginsWith: filteringText)
+		  ifTrue: [ aName <= anotherName ]
+		  ifFalse: [ sameCase ]
 ]
 
 { #category : 'testing' }
@@ -190,17 +218,20 @@ StCompleshionSource >> nextCandidate [
 
 { #category : 'private' }
 StCompleshionSource >> nextCandidates [
-	"The result set stops fetching when it has many approximate matches, even if names beginning with the text remain: fetch them all then."
+	"The exact name first, then the pages of the result set. The result set stops fetching when it has many approximate matches, even if names beginning with the text remain: fetch them all then."
 
-	| fresh |
+	| exact fresh |
 	(filteringText isEmpty or: [ self isMethodReference ]) ifTrue: [ ^ #(  ) ].
-	fresh := self notSeen: (self resultSet first: seen size + self class pageSize).
+	exact := resultSet
+		         ifNil: [ self notSeen: self exactEntries ]
+		         ifNotNil: [ #(  ) ].
+	fresh := self notSeen: (self resultSet first: self seenCount + self class pageSize).
 	(fresh isEmpty and: [ self resultSet hasMoreElements ]) ifTrue: [
 		self resultSet fetchAll.
 		fresh := self notSeen: self resultSet results ].
 	[ fresh isEmpty and: [ self middleFetcher atEnd not ] ] whileTrue: [
 		fresh := self notSeen: (self middleFetcher next: self class pageSize) ].
-	^ fresh
+	^ exact , (self sorted: fresh)
 ]
 
 { #category : 'accessing' }
@@ -212,15 +243,16 @@ StCompleshionSource >> nextEntries [
 
 { #category : 'private' }
 StCompleshionSource >> notSeen: entries [
-	"The bins insert the new entries among the previous ones: keep those that are not answered yet, so that nothing already shown moves."
+	"Keep the entries that are not answered yet: several fetchers can find the same name. There is one set of names per kind of entry: a set of class -> name associations would be slow, because an association only hashes its key."
 
 	^ entries select: [ :each |
-		  | key |
-		  key := each class -> each contents asSymbol.
-		  (seen includes: key)
+		  | names name |
+		  names := seen at: each class ifAbsentPut: [ Set new ].
+		  name := each contents asSymbol.
+		  (names includes: name)
 			  ifTrue: [ false ]
 			  ifFalse: [
-				  seen add: key.
+				  names add: name.
 				  true ] ]
 ]
 
@@ -245,6 +277,22 @@ StCompleshionSource >> resultSet [
 		  resultSet := (CoBinnedResultSet fetcher: self newFetcher)
 			               filter: (CoCaseInsensitiveBeginsWithFilter filterString: filteringText);
 			               yourself ]
+]
+
+{ #category : 'private' }
+StCompleshionSource >> seenCount [
+
+	^ seen inject: 0 into: [ :sum :names | sum + names size ]
+]
+
+{ #category : 'private' }
+StCompleshionSource >> sorted: entries [
+	"Sort the entries beginning with the text. The others, abbreviations and typos, follow in the order of their bins."
+
+	| beginning |
+	beginning := entries select: [ :each | each contents asString beginsWith: filteringText caseSensitive: false ].
+	^ (beginning asArray sorted: [ :a :b | self is: a contents asString before: b contents asString ])
+	  , (entries reject: [ :each | beginning includes: each ])
 ]
 
 { #category : 'accessing' }

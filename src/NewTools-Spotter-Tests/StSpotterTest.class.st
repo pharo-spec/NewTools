@@ -44,6 +44,18 @@ StSpotterTest >> testDiveInHeaderSelectsItsCategory [
 ]
 
 { #category : 'tests' }
+StSpotterTest >> testDiveInPackagesHeaderSelectsItsCategory [
+
+	| link |
+	link := (StSpotterCandidateLink value: (StPackageEntry on: Object package)) processorLink: StCompleshionProcessor new asStSpotterProcessorLink.
+	spotter searchText text: 'Kernel'.
+
+	(link value headerCategoryForUnifiedProcessor: link on: spotter) diveIn.
+
+	self assert: spotter searchText text equals: '#Packages Kernel'
+]
+
+{ #category : 'tests' }
 StSpotterTest >> testDiveOutHeaderRemovesItsCategory [
 
 	spotter searchText text: '#Implementors printOn'.
@@ -64,8 +76,8 @@ StSpotterTest >> testOpenSpotterRefreshesPreviewOnce [
 	spotter previewContainer whenChildrenAddedDo: [ :ann | 
 		count := count + 1 ].
 
+	spotter searchText text: 'Obj'.
 	spotter open.
-	spotter updateSearch: 'Obj'.
 	self waitUntilEnded: spotter model.
 	20 timesRepeat: [ self waitUntilUIRedrawed ].
 	spotter window close.

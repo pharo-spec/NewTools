@@ -28,12 +28,10 @@ Class {
 		'previewContainer',
 		'categories',
 		'mutex',
-		'spinner',
 		'tip',
 		'queue',
-		'updating',
 		'lastSelectedEntry',
-		'lastUpdateTime'
+		'amounts'
 	],
 	#classVars : [
 		'History',
@@ -384,21 +382,9 @@ StSpotter >> addTipsPanel [
 ]
 
 { #category : 'private' }
-StSpotter >> allowUIToDraw [
-
-	"5 is a magic number we tested is enough to allow the UI to display the spotter"
-	5 timesRepeat: [ Processor yield ].
-
-]
-
-{ #category : 'private' }
 StSpotter >> configureModel: aModel [
 
-	aModel
-		whenAmountChangedDo: [ :processor :amount |
-			self updateResultProcessor: processor amount: amount ];
-		whenQueryStartedDo: [ self showSpinner ];
-		whenQueryEndedDo: [ self hideSpinner ]
+	aModel whenAmountChangedDo: [ :processor :amount | self updateResultProcessor: processor amount: amount ]
 ]
 
 { #category : 'private - actions' }
@@ -439,18 +425,15 @@ StSpotter >> feedTip [
 { #category : 'private - updating' }
 StSpotter >> flushPendingUpdates [
 
-	self defer: [ 
-		self model schedule: [ 
-			mutex critical: [ 
-				[ 
-				self queuedUpdateResultList.
-				lastUpdateTime := Time millisecondClockValue ]
-					on: Exception
-					fork: [ :e | 
-						"Allow halts and that, but eat errors (since otherwise, ugly things can happen)"
-						(e isKindOf: Error)
-							ifTrue: [ ('Spotter error: ' , e printString) newLineTrace ]
-							ifFalse: [ e pass ] ] ] ] ]
+	self defer: [
+		mutex critical: [
+			[ self queuedUpdateResultList ]
+				on: Exception
+				fork: [ :e |
+					"Allow halts and that, but eat errors (since otherwise, ugly things can happen)"
+					(e isKindOf: Error)
+						ifTrue: [ ('Spotter error: ' , e printString) newLineTrace ]
+						ifFalse: [ e pass ] ] ] ]
 ]
 
 { #category : 'private' }
@@ -463,9 +446,12 @@ StSpotter >> handleKeyEvent: anEvent [
 { #category : 'private - updating' }
 StSpotter >> headerCategoryFor: aLink [
 
-	^ categories 
-		at: aLink processor
-		ifAbsentPut: [ self newSpotterHeaderPresenter: aLink processor ]
+	^ categories
+		  at: aLink processor
+		  ifAbsentPut: [
+			  (self newSpotterHeaderPresenter: aLink processor)
+				  finalAmount: (amounts at: aLink processor ifAbsent: [ nil ]);
+				  yourself ]
 ]
 
 { #category : 'private - updating' }
@@ -480,12 +466,6 @@ StSpotter >> headerCategoryUnifiedFor: aLink [
 ]
 
 { #category : 'private - actions' }
-StSpotter >> hideSpinner [
-
-	self defer: [ spinner hide ]
-]
-
-{ #category : 'private - actions' }
 StSpotter >> historize: aCandidateLink [
 
 	self class historize: aCandidateLink
@@ -496,8 +476,8 @@ StSpotter >> initialize [
 
 	mutex ifNil: [ mutex := Mutex new ].
 	queue := OrderedCollection new.
-	updating := false.
 	categories := Dictionary new.
+	amounts := Dictionary new.
 	super initialize
 ]
 
@@ -509,22 +489,18 @@ StSpotter >> initializeDialogWindow: aDialogWindowPresenter [
 
 { #category : 'initialization' }
 StSpotter >> initializeLayout [
-	| contentsLayout |
 
+	| contentsLayout |
 	self layout: (SpBoxLayout newTopToBottom
-		borderWidth: 10;
-		spacing: 5;
-		add: searchText expand: false;
-		add: (SpOverlayLayout new
-			child: ((contentsLayout := SpBoxLayout newLeftToRight)
-				beHomogeneous;
-				spacing: 5;
-				add: resultList;
-				yourself);
-			addOverlay: (spinner := self newSpinner)
-				withConstraints: [ :c | c vAlignCenter; hAlignCenter ];
-			yourself);
-		yourself).
+			 borderWidth: 10;
+			 spacing: 5;
+			 add: searchText expand: false;
+			 add: ((contentsLayout := SpBoxLayout newLeftToRight)
+					  beHomogeneous;
+					  spacing: 5;
+					  add: resultList;
+					  yourself);
+			 yourself).
 
 	self isShowingPreview ifTrue: [ self addPreviewPanelTo: contentsLayout ].
 	self isShowingTips ifTrue: [ self addTipsPanel ]
@@ -539,7 +515,6 @@ StSpotter >> initializePresenters [
 	self initializeLayout.
 
 	self addStyle: 'stSpotter'.
-	spinner hide.
 
 	resultList
 		addStyle: 'stSpotterList';
@@ -710,51 +685,36 @@ StSpotter >> previewContainer [
 
 { #category : 'private - updating' }
 StSpotter >> queuedUpdateResultList [
-	| categoryPresenter presenters selectedPresenter |
+	"While a newer search runs, keep the list as it is: that search updates it when it ends."
 
-	updating ifTrue: [ ^ self ].
-	updating := true.
+	| presenters selectedPresenter |
+	self model isSearchFinished ifFalse: [ ^ self ].
+	queue isEmpty ifTrue: [
+		(categories isEmpty and: [ resultList presenters isNotEmpty ]) ifTrue: [ resultList presenters: #(  ) ].
+		^ self ].
 
-	[  
-		[ queue isEmpty ] 
-		whileFalse: [ | aCandidateLink |
-			aCandidateLink := queue removeFirst.
-			categoryPresenter := aCandidateLink processor 
-				headerCategoryFor: aCandidateLink
-				on: self.
-			(categoryPresenter includesLink: aCandidateLink) ifFalse: [ 
-				categoryPresenter addCandidate: aCandidateLink inSpotter: self ] ].
-	
-		categories ifEmpty: [ ^ self ].
-		presenters := (categories values 
-			sorted: [ :each | each order ] ascending)
-			flatCollect: [ :each | each withCandidates ]. 
-	
-		selectedPresenter := self 
-			nextSelectablePresenter: resultList selectedItem
-			oldPresenters: resultList presenters
-			newPresenters: presenters.
-		resultList presenters: presenters.
-		selectedPresenter 
-			ifNotNil: [ resultList selectItem: selectedPresenter ].
-	]
-	ensure: [ 
-		updating := false ]
+	[ queue isEmpty ] whileFalse: [
+		| link header |
+		link := queue removeFirst.
+		header := link processor headerCategoryFor: link on: self.
+		(header includesLink: link) ifFalse: [ header addCandidate: link inSpotter: self ] ].
+
+	presenters := (categories values sorted: [ :each | each order ] ascending) flatCollect: [ :each | each withCandidates ].
+	selectedPresenter := self
+		                     nextSelectablePresenter: resultList selectedItem
+		                     oldPresenters: resultList presenters
+		                     newPresenters: presenters.
+	resultList presenters: presenters.
+	selectedPresenter ifNotNil: [ resultList selectItem: selectedPresenter ]
 ]
 
-{ #category : 'private' }
+{ #category : 'private - actions' }
 StSpotter >> removeAll [
 
-	mutex critical: [ queue removeAll ]. 
-	categories removeAll.
-	self allowUIToDraw
-]
-
-{ #category : 'private' }
-StSpotter >> removeAllResults [
-
-	resultList presenters: #().
-	self removeAll
+	mutex critical: [
+		queue removeAll.
+		categories removeAll.
+		amounts removeAll ]
 ]
 
 { #category : 'private - processing' }
@@ -814,14 +774,6 @@ StSpotter >> showQuery: aQuery [
 	searchText cursorPositionIndex: searchText text size + 1
 ]
 
-{ #category : 'private - actions' }
-StSpotter >> showSpinner [
-
-	spinner isVisible ifTrue: [ ^ self ].
-	self model schedule: [
-		self defer: [ spinner show ]]
-]
-
 { #category : 'processing' }
 StSpotter >> startNewProcess [
 
@@ -831,12 +783,9 @@ StSpotter >> startNewProcess [
 
 { #category : 'private' }
 StSpotter >> startProcessing [
-	"Start the process."
+	"Show at once the results of the text given when opening, or the ones of the empty text."
 
-	self model schedule: [ 
-		self allowUIToDraw.
-		self model startProcessingOn: self
-	]
+	self model processSearchNow: searchText text on: self
 ]
 
 { #category : 'private' }
@@ -928,31 +877,22 @@ StSpotter >> updatePresenter [
 
 { #category : 'private - updating' }
 StSpotter >> updateResultList: aCandidateLink [
+	"The list is updated once, at the end of the search."
 
-	mutex critical: [ queue add: aCandidateLink ].
-	lastUpdateTime ifNil: [ lastUpdateTime := Time millisecondClockValue ].
-	(updating or: [ (Time millisecondClockValue - lastUpdateTime) < 50 ]) 
-		ifTrue: [ ^ self ].
-	
-	self flushPendingUpdates
+	mutex critical: [ queue add: aCandidateLink ]
 ]
 
 { #category : 'private - updating' }
 StSpotter >> updateResultProcessor: processor amount: amount [
+	"The header of processor may not exist yet: it is created when the search ends."
 
-	self defer: [ 
-		categories 
-			at: processor 
-			ifPresent: [ :aPresenter | aPresenter finalAmount: amount ] ]
+	mutex critical: [ amounts at: processor put: amount ]
 ]
 
 { #category : 'private - updating' }
 StSpotter >> updateSearch: aString [
-	
-	self model schedule: [
-		self model 
-			processSearch: aString 
-			on: self ]
+
+	self model processSearch: aString on: self
 ]
 
 { #category : 'private - updating' }

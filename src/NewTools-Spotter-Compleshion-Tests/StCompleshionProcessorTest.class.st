@@ -86,6 +86,12 @@ StCompleshionProcessorTest >> testClassIsNotFoundAfterChangingText [
 ]
 
 { #category : 'tests' }
+StCompleshionProcessorTest >> testExactNameComesFirst [
+
+	self assert: (self firstResultFor: 'Collection') equals: Collection
+]
+
+{ #category : 'tests' }
 StCompleshionProcessorTest >> testExactNameInCapitalsComesFirst [
 
 	self assert: (self firstResultFor: 'STON') equals: STON
@@ -150,6 +156,12 @@ StCompleshionProcessorTest >> testIndexFindsTheSameImplementorsAsTheDirectLookup
 	direct := source implementorsOf: #printOn:.
 	StCompleshionSource directLookupLimit timesRepeat: [ source implementorsOf: #printOn: ].
 	self assertCollection: (source implementorsOf: #printOn:) hasSameElements: direct
+]
+
+{ #category : 'tests' }
+StCompleshionProcessorTest >> testLowercaseTokenFavoursSelectors [
+
+	self assert: (self firstResultFor: 'collect') selector equals: #collect:
 ]
 
 { #category : 'tests - categories' }
