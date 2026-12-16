@@ -151,11 +151,11 @@ StCompleshionSourceTest >> testFindPackageInItsCategory [
 { #category : 'tests' }
 StCompleshionSourceTest >> testIndexFindsTheSameImplementorsAsTheDirectLookup [
 
-	| source direct |
-	source := StCompleshionIterator new.
-	direct := source implementorsOf: #printOn:.
-	StCompleshionIterator directLookupLimit timesRepeat: [ source implementorsOf: #printOn: ].
-	self assertCollection: (source implementorsOf: #printOn:) hasSameElements: direct
+	| iterator direct |
+	iterator := StCompleshionIterator new.
+	direct := iterator implementorsOf: #printOn:.
+	StCompleshionIterator directLookupLimit timesRepeat: [ iterator implementorsOf: #printOn: ].
+	self assertCollection: (iterator implementorsOf: #printOn:) hasSameElements: direct
 ]
 
 { #category : 'tests' }
