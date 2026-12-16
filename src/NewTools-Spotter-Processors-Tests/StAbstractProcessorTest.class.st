@@ -73,20 +73,6 @@ StAbstractProcessorTest >> runForText: aText [
 	processor filterInContext: context.
 ]
 
-{ #category : 'running' }
-StAbstractProcessorTest >> setUp [ 
-	
-	super setUp.
-	StDefaultSourceFactory forTest.
-]
-
-{ #category : 'running' }
-StAbstractProcessorTest >> tearDown [ 
-
-	StSourceFactory reset.
-	super tearDown.
-]
-
 { #category : 'tests' }
 StAbstractProcessorTest >> testSearchingInvalidTextDoesNotReturnResult [
 

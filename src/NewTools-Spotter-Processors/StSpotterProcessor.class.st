@@ -4,7 +4,7 @@ I perform the integration with Spotter, but also I handle the lifecycle of the q
 
 The filter is divided in two instance variables. The #filter contains the whole iterator that will be used. As some of the parts of the decorator requires to be notified when the filtering text is changed there is a collection of filters that require this.
 
-My subclasses should implement #newTextFilteringSource to return the filtering iterator to use or newSource if the iterator building is more complex (see StUnifiedProcessor).
+My subclasses should implement #newTextFilteringSource to return the filtering iterator to use or newSource if the iterator building is more complex (see `StCompleshionProcessor`).
 
 My subclasses can override #installKeymappingsOn: to install keybindings in Spotter.
 Also, there is #configureFilter to extend the configuration of the source when there is a change in the query.
@@ -134,7 +134,7 @@ StSpotterProcessor >> actLogic [
 StSpotterProcessor >> allFilteredCandidates [
 
 	| result |
-	self configureFilter  .
+	self configureFilter.
 	result := OrderedCollection new.
 	[ self filter atEnd or: [ result size > StSpotterPragmaBasedProcessor defaultNestedItemsLimit ]] whileFalse: [ result add: self filter next ].
 	^ result

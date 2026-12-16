@@ -17,13 +17,12 @@ StHistoryProcessorTest >> processor [
 
 { #category : 'running' }
 StHistoryProcessorTest >> setUp [
-	super setUp. 
-	
+
+	super setUp.
 	firstValue := StClassEntry on: self class.
-	secondValue := StClassEntry on: StUnifiedProcessorTest.
-	
+	secondValue := StClassEntry on: StWindowsProcessorTest.
 	StSpotter new historize: firstValue.
-	StSpotter new historize: secondValue.
+	StSpotter new historize: secondValue
 ]
 
 { #category : 'running' }
@@ -52,8 +51,7 @@ StHistoryProcessorTest >> testLookingHistoryQueryShowsResults [
 { #category : 'tests' }
 StHistoryProcessorTest >> testLookingSubstringShowsResults [
 
-	self runForText: 'unifi'.
+	self runForText: 'windowspro'.
 	self denyResultsIncludes: self class.
-	self assertResultsIncludes: StUnifiedProcessorTest.
-
+	self assertResultsIncludes: StWindowsProcessorTest
 ]

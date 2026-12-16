@@ -107,6 +107,14 @@ StPulseTest >> testSearchingInexistentCandidate [
 	] ensure: [ window close ]
 ]
 
+{ #category : 'tests' }
+StPulseTest >> testSearchingMistypedClassFindsIt [
+
+	| candidates |
+	candidates := StPulseModel new candidatesFor: 'OrderdCollection' inContext: StPulseSearchContext searchEnvironment.
+	self assert: candidates first content equals: OrderedCollection
+]
+
 { #category : 'running' }
 StPulseTest >> testSmoke [
 

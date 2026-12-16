@@ -37,18 +37,6 @@ StIterator class >> isAbstract [
 	^ self == StIterator
 ]
 
-{ #category : 'sequencing' }
-StIterator >> , aStGeneratorIterator [ 
-	
-	^ StSequenceIterator with: { self. aStGeneratorIterator }
-]
-
-{ #category : 'filtering' }
-StIterator >> asBeginsWithFilter [
-	
-	^ self beginsWithFilter: ''
-]
-
 { #category : 'filtering' }
 StIterator >> asSubstringFilter [
 	
@@ -65,12 +53,6 @@ StIterator >> asWithoutDuplicates [
 StIterator >> atEnd [ 
 
 	^ self subclassResponsibility 
-]
-
-{ #category : 'filtering' }
-StIterator >> beginsWithFilter: aString [ 
-	
-	^ StBeginsWithFilter on: self with: aString
 ]
 
 { #category : 'transforming' }
