@@ -1,6 +1,6 @@
 Extension { #name : 'ToolShortcutsCategory' }
 
-{ #category : '*NewTools-Pulse' }
+{ #category : '*NewTools-Spotter' }
 ToolShortcutsCategory >> openPulseCommands [
 
 	<shortcut>
@@ -13,7 +13,7 @@ ToolShortcutsCategory >> openPulseCommands [
 			ifFalse: [ spot openWithTextOnCommands: '' ] ]
 ]
 
-{ #category : '*NewTools-Pulse' }
+{ #category : '*NewTools-Spotter' }
 ToolShortcutsCategory >> openPulseEnvironment [
 "This code has a bridge to be able to change between using StPulse (new Spotter) or StSpotter (old Spotter), while it is being tested. Will eventually be removed."
 	<shortcut>
@@ -33,7 +33,7 @@ ToolShortcutsCategory >> openPulseEnvironment [
 			  		ifFalse: [ spot open ] ] ]
 ]
 
-{ #category : '*NewTools-Pulse' }
+{ #category : '*NewTools-Spotter' }
 ToolShortcutsCategory >> openPulseWindows [
 
 	<shortcut>

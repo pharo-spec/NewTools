@@ -1,9 +1,9 @@
 Class {
 	#name : 'StPulseSearchToolsContext',
 	#superclass : 'StPulseSearchContext',
-	#category : 'NewTools-Pulse-Model',
-	#package : 'NewTools-Pulse',
-	#tag : 'Model'
+	#category : 'NewTools-Spotter-Pulse',
+	#package : 'NewTools-Spotter',
+	#tag : 'Pulse'
 }
 
 { #category : 'accessing' }

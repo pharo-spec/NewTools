@@ -12,9 +12,9 @@ Class {
 		'maxEntries',
 		'entries'
 	],
-	#category : 'NewTools-Pulse-Model',
-	#package : 'NewTools-Pulse',
-	#tag : 'Model'
+	#category : 'NewTools-Spotter-Pulse',
+	#package : 'NewTools-Spotter',
+	#tag : 'Pulse'
 }
 
 { #category : 'instance creation' }

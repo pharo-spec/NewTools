@@ -4,8 +4,8 @@ A style contributor with welcome browser specifics
 Class {
 	#name : 'StPulseStyleContributor',
 	#superclass : 'StPharoStyleContributor',
-	#category : 'NewTools-Pulse-Style',
-	#package : 'NewTools-Pulse',
+	#category : 'NewTools-Spotter-Style',
+	#package : 'NewTools-Spotter',
 	#tag : 'Style'
 }
 

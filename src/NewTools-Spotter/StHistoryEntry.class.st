@@ -13,8 +13,8 @@ Class {
 	#instVars : [
 		'contentString'
 	],
-	#category : 'NewTools-Pulse-Entries',
-	#package : 'NewTools-Pulse',
+	#category : 'NewTools-Spotter-Entries',
+	#package : 'NewTools-Spotter',
 	#tag : 'Entries'
 }
 

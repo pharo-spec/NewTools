@@ -9,9 +9,9 @@ Class {
 		'namePresenter',
 		'contextPresenter'
 	],
-	#category : 'NewTools-Pulse-View',
-	#package : 'NewTools-Pulse',
-	#tag : 'View'
+	#category : 'NewTools-Spotter-Pulse-UI',
+	#package : 'NewTools-Spotter',
+	#tag : 'Pulse-UI'
 }
 
 { #category : 'layout' }
@@ -28,9 +28,6 @@ StPulseRowPresenter >> defaultLayout [
 
 { #category : 'initialization' }
 StPulseRowPresenter >> initializePresenters [
-
-"	self addStyle: 'stRow'.
-	self addStyle: 'stPulseRow'."
 	
 	iconPresenter := self newImage.
 	namePresenter := self newLabel

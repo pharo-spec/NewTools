@@ -54,9 +54,9 @@ Class {
 	#classInstVars : [
 		'pulse'
 	],
-	#category : 'NewTools-Pulse-View',
-	#package : 'NewTools-Pulse',
-	#tag : 'View'
+	#category : 'NewTools-Spotter-Pulse-UI',
+	#package : 'NewTools-Spotter',
+	#tag : 'Pulse-UI'
 }
 
 { #category : 'private - compatibility' }
@@ -762,8 +762,8 @@ StPulse >> resultSelectionChanged [
 	"On the last result, ask for the following ones."
 
 	self calculateListCounterPresenter.
-	(listPresenter items isNotEmpty and: [ listPresenter selectedIndex = listPresenter items size ]) ifTrue: [
-		self addNextCandidates ]
+	(listPresenter items isNotEmpty and: [ listPresenter selectedIndex = listPresenter items size ]) 
+		ifTrue: [ self addNextCandidates ]
 ]
 
 { #category : 'searching' }
@@ -778,7 +778,9 @@ StPulse >> searchAll [
 { #category : 'searching - api' }
 StPulse >> searchEnded: aSearch [
 
-	self application defer: [ (self isCurrentSearch: aSearch) ifTrue: [ self updateResultListWith: aSearch entries ] ]
+	self application 
+		defer: [ (self isCurrentSearch: aSearch) 
+			ifTrue: [ self updateResultListWith: aSearch entries ] ]
 ]
 
 { #category : 'searching' }
@@ -786,7 +788,9 @@ StPulse >> searchNow [
 
 	self owner ifNil: [ ^ self ].
 	self stopOtherPages.
-	self selectedContext model processSearchNow: searchPresenter text on: self
+	self selectedContext model 
+		processSearchNow: searchPresenter text 
+		on: self
 ]
 
 { #category : 'private - accessing' }

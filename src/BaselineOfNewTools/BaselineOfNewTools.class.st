@@ -50,7 +50,10 @@ BaselineOfNewTools >> baseline: spec [
 				"browser"package: 'NewTools-SystemBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
 				"system reporter"package: 'NewTools-SystemReporter' with: [ spec requires: #( 'NewTools-Core' ) ];
 				"spotter"package: 'NewTools-Spotter-Processors';
-				package: 'NewTools-Spotter' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Spotter-Processors' ) ];
+				package: 'NewTools-Spotter' with: [
+						spec
+							requires: #( 'NewTools-Core' 'NewTools-Spotter-Processors' );
+							includes: #( 'NewTools-Spotter-Compleshion' ) ];
 				package: 'NewTools-Spotter-Extensions' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-SettingsBrowser' ) ];
 				package: 'NewTools-Spotter-Processors-Tests' with: [ spec requires: #( 'NewTools-Spotter-Processors' ) ];
 				package: 'NewTools-Spotter-Tests' with: [ spec requires: #( 'NewTools-Spotter' ) ];
@@ -59,8 +62,7 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-Spotter-Compleshion-Tests'
 				with: [ spec requires: #( 'NewTools-Spotter-Compleshion' 'NewTools-Spotter-Processors-Tests' ) ];
 				package: 'NewTools-Morphic-Spotter' with: [ spec requires: #( 'NewTools-Morphic' ) ];
-				package: 'NewTools-Pulse' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Compleshion' ) ];
-				package: 'NewTools-Pulse-Tests' with: [ spec requires: #( 'NewTools-Pulse' ) ];
+				package: 'NewTools-Pulse-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Compleshion' ) ];
 				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FileBrowser-Morphic' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
 				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' ) ];
@@ -150,7 +152,7 @@ BaselineOfNewTools >> baseline: spec [
 				group: 'Spotter'
 				with: #( 'NewTools-Morphic-Spotter' 'NewTools-Spotter-Processors' 'NewTools-Spotter' 'NewTools-Spotter-Extensions'
 					   'NewTools-Spotter-Compleshion' 'NewTools-Spotter-Compleshion-Tests'
-					   'NewTools-Spotter-Tests' 'NewTools-Spotter-Processors-Tests' 'NewTools-Pulse' 'NewTools-Pulse-Tests' );
+					   'NewTools-Spotter-Tests' 'NewTools-Spotter-Processors-Tests' 'NewTools-Pulse-Tests' );
 				group: 'SystemReporter' with: #( 'Core' 'NewTools-SystemReporter' );
 				group: 'Methods'
 				with: #( 'Core' 'NewTools-SpTextPresenterDecorators' 'NewTools-MethodBrowsers' 'NewTools-MethodBrowsers-Tests' );

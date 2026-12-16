@@ -4,8 +4,8 @@ I wrap a Window, to modify its behavior if required for the spotter
 Class {
 	#name : 'StWindowEntry',
 	#superclass : 'StEntry',
-	#category : 'NewTools-Pulse-Entries',
-	#package : 'NewTools-Pulse',
+	#category : 'NewTools-Spotter-Entries',
+	#package : 'NewTools-Spotter',
 	#tag : 'Entries'
 }
 

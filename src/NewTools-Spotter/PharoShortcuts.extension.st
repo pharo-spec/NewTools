@@ -1,18 +1,18 @@
 Extension { #name : 'PharoShortcuts' }
 
-{ #category : '*NewTools-Pulse' }
+{ #category : '*NewTools-Spotter' }
 PharoShortcuts >> openPulseCommandsShortcut [
 
 	^ Character cr meta shift asShortcut
 ]
 
-{ #category : '*NewTools-Pulse' }
+{ #category : '*NewTools-Spotter' }
 PharoShortcuts >> openPulseEnvironmentShortcut [
 
 	^ Character cr shift
 ]
 
-{ #category : '*NewTools-Pulse' }
+{ #category : '*NewTools-Spotter' }
 PharoShortcuts >> openPulseWindowsShortcut [
 
 	^ Character cr shift alt asShortcut
