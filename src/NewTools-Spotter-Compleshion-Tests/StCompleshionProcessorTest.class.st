@@ -44,28 +44,10 @@ StCompleshionProcessorTest >> tearDown [
 ]
 
 { #category : 'tests' }
-StCompleshionProcessorTest >> testAbbreviationIsFoundWhenDisabledInTheEditor [
+StCompleshionProcessorTest >> testAbbreviationIsFoundWhenEnabledInTheEditor [
 
+	CoSubsequenceBin abbreviationMatchingEnabled: true.
 	self assert: (self firstResultFor: 'OrdCol') equals: OrderedCollection
-]
-
-{ #category : 'tests' }
-StCompleshionProcessorTest >> testAcronymComesBeforeTheNamesBeginningWithIt [
-
-	| found |
-	self runForText: 'SPB'.
-	found := candidates results collect: [ :each | each content ].
-	self assertCollection: found includesAll: {
-		SpPresenterBuilder.
-		SpBaseTest }.
-	self assert: (found indexOf: SpPresenterBuilder) < (found indexOf: SpBaseTest)
-]
-
-{ #category : 'tests' }
-StCompleshionProcessorTest >> testAcronymIsFoundDespiteManyNamesBeginningWithIt [
-
-	self runForText: 'OC'.
-	self assertResultsIncludes: OrderedCollection
 ]
 
 { #category : 'tests - categories' }
@@ -112,14 +94,6 @@ StCompleshionProcessorTest >> testFindClassAfterAddingText [
 	self runForText: 'stco'.
 	self rerunWithText: 'stcompleshionprocess'.
 	self assertResultsIncludes: StCompleshionProcessor
-]
-
-{ #category : 'tests' }
-StCompleshionProcessorTest >> testFindClassFromItsWords [
-
-	#( 'Disk Store' 'Store Disk' 'store disk' 'StoreDisk' ) do: [ :each |
-		self runForText: each.
-		self assertResultsIncludes: DiskStore ]
 ]
 
 { #category : 'tests' }
@@ -191,7 +165,7 @@ StCompleshionProcessorTest >> testPackageIsNotFoundInAnotherCategory [
 { #category : 'tests' }
 StCompleshionProcessorTest >> testPopularTextGivesTheMaximumNumberOfResults [
 
-	#( 'test' 'Test' '-Test' ) do: [ :each |
+	#( 'test' 'Test' ) do: [ :each |
 		self runForText: each.
 		self assertQuantityOfResults: processor maxResults ]
 ]
@@ -209,23 +183,10 @@ StCompleshionProcessorTest >> testResultsAreUnique [
 StCompleshionProcessorTest >> testSameQueryTwiceGivesTheSameResults [
 
 	| firstResults |
-	self runForText: 'Disk Store'.
+	self runForText: 'OrderedColl'.
 	firstResults := candidates results collect: [ :each | each content ].
-	self rerunWithText: 'Disk Store'.
+	self rerunWithText: 'OrderedColl'.
 	self assertCollection: (candidates results collect: [ :each | each content ]) equals: firstResults
-]
-
-{ #category : 'tests' }
-StCompleshionProcessorTest >> testSubstringIsStillFound [
-
-	self runForText: 'CompleshionProcessorTe'.
-	self assertResultsIncludes: StCompleshionProcessorTest
-]
-
-{ #category : 'tests' }
-StCompleshionProcessorTest >> testTypoComesBeforeAbbreviationForLongToken [
-
-	self assert: (self firstResultFor: 'SpPresenty') equals: SpPresenter
 ]
 
 { #category : 'tests' }
@@ -239,4 +200,10 @@ StCompleshionProcessorTest >> testTypoIsFoundInTheSelectedCategoryOnly [
 
 	self runForText: '#Packages OrderdCollection'.
 	self denyResultsIncludes: OrderedCollection
+]
+
+{ #category : 'tests' }
+StCompleshionProcessorTest >> testUppercaseTokenFavoursClasses [
+
+	self assert: (self firstResultFor: 'Collect') isClassOrTrait
 ]

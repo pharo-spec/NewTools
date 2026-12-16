@@ -9,19 +9,20 @@ StCompleshionSource instanceOnMistypedCollection
 
 ## Design Rationale
 
-- I rank all the candidates before answering the first one: results already shown in Spotter cannot be reordered.
-- Classes, packages and selectors share one `StCompleshionResultSet`, so an exact package name comes before a misspelled class.
-- A text such as `Point>>#x` names a method: I look it up directly instead of ranking names.
+- I use the standard `CoBinnedResultSet`: what matches, and the case and abbreviation settings, are the ones of the code editor.
+- The order comes from my fetchers: names in alphabetical order, classes first when the text begins with a capital, selectors first otherwise.
+- A text such as `Point>>#x` names a method: I look it up directly.
 
 ## Usage
 
-1. `StCompleshionProcessor>>newSource` creates me with the selected categories.
+1. `StCompleshionProcessor>>newTextFilteringSource` creates me with the selected categories.
 2. The processor gives me the text with `filteringText:`, which restarts me, then reads me.
 
 I am mutable and belong to one processor.
 
 ## Implementation Notes
 
+- I still fetch everything before answering the first entry: the lazy use of the fetchers is to be done.
 - Candidates become Spotter entries (`spotterEntriesIn:`) only when they are read, because looking for the implementors of a selector scans all the classes.
 "
 Class {
@@ -57,6 +58,12 @@ StCompleshionSource class >> instanceOnMistypedCollection [
 		  yourself
 ]
 
+{ #category : 'private' }
+StCompleshionSource >> addImplementorsTo: aFetcher [
+
+	withImplementors ifTrue: [ aFetcher add: (CoCollectionFetcher onCollection: self selectorCandidates) ]
+]
+
 { #category : 'testing' }
 StCompleshionSource >> atEnd [
 
@@ -79,7 +86,7 @@ StCompleshionSource >> behaviorNamed: aString [
 { #category : 'private' }
 StCompleshionSource >> classCandidates [
 
-	^ self class environment keys collect: [ :each | CoGlobalEntry contents: each node: nil ]
+	^ (self sortedNamesIn: self class environment keys) collect: [ :each | CoGlobalEntry contents: each node: nil ]
 ]
 
 { #category : 'protected' }
@@ -141,13 +148,14 @@ StCompleshionSource >> isMethodReference [
 
 { #category : 'private' }
 StCompleshionSource >> newFetcher [
-	"All the names, since the text may be in the middle of them: the bins of the result set choose among them."
+	"The order of the fetchers is the one of the results: a capital asks for classes first, a lowercase letter for selectors."
 
 	| fetcher |
 	fetcher := CoFetcherSequence new.
+	filteringText first isLowercase ifTrue: [ self addImplementorsTo: fetcher ].
 	withClasses ifTrue: [ fetcher add: (CoCollectionFetcher onCollection: self classCandidates) ].
 	withPackages ifTrue: [ fetcher add: (CoCollectionFetcher onCollection: self packageCandidates) ].
-	withImplementors ifTrue: [ fetcher add: (CoCollectionFetcher onCollection: self selectorCandidates) ].
+	filteringText first isLowercase ifFalse: [ self addImplementorsTo: fetcher ].
 	^ fetcher
 ]
 
@@ -171,7 +179,8 @@ StCompleshionSource >> next [
 { #category : 'private' }
 StCompleshionSource >> packageCandidates [
 
-	^ self class packageOrganizer packageNames collect: [ :each | StCompleshionPackageEntry contents: each node: nil ]
+	^ (self sortedNamesIn: self class packageOrganizer packageNames) collect: [ :each |
+		  StCompleshionPackageEntry contents: each node: nil ]
 ]
 
 { #category : 'private' }
@@ -180,7 +189,7 @@ StCompleshionSource >> rankedCandidates [
 
 	| resultSet |
 	filteringText ifEmpty: [ ^ OrderedCollection new ].
-	resultSet := StCompleshionResultSet fetcher: self newFetcher.
+	resultSet := CoBinnedResultSet fetcher: self newFetcher.
 	resultSet filter: (CoCaseInsensitiveBeginsWithFilter filterString: filteringText).
 	resultSet fetchAll.
 	^ resultSet results asOrderedCollection
@@ -203,10 +212,16 @@ StCompleshionSource >> referencedMethodEntries [
 { #category : 'private' }
 StCompleshionSource >> selectorCandidates [
 
-	^ OrderedCollection streamContents: [ :stream |
-		  SystemNavigation default
-			  allSelectorsStartingWith: ''
-			  do: [ :each | stream nextPut: (CoSelectorEntry contents: each node: nil) ] ]
+	^ (self sortedNamesIn: Symbol selectorTable) collect: [ :each | CoSelectorEntry contents: each node: nil ]
+]
+
+{ #category : 'private' }
+StCompleshionSource >> sortedNamesIn: aCollection [
+	"The names beginning with the first letter of the text, the only ones the bins accept, in alphabetical order: an exact name comes before the longer ones."
+
+	| firstLetter |
+	firstLetter := filteringText first: 1.
+	^ (aCollection select: [ :each | each beginsWith: firstLetter caseSensitive: false ]) asArray sort: [ :a :b | a <= b ]
 ]
 
 { #category : 'accessing' }

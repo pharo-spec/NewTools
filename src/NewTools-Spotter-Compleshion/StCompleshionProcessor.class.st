@@ -1,5 +1,5 @@
 "
-I am the main Spotter processor: I search classes, packages and implementors with the code completion engine, which also finds acronyms, abbreviations and typos. The query can select some of these categories (`#Classes`, `#Packages`, `#Implementors`).
+I am the main Spotter processor: I search classes, packages and implementors with the code completion engine, which also finds typos, and abbreviations when they are enabled in the Code Completion settings. The query can select some of these categories (`#Classes`, `#Packages`, `#Implementors`).
 
 ## Examples
 
@@ -51,7 +51,7 @@ StCompleshionProcessor class >> order [
 { #category : 'accessing' }
 StCompleshionProcessor class >> settingsDescription [
 
-	^ 'The main processor: it shows classes, packages and implementors, and also finds acronyms (SPB for SpPresenterBuilder) and typos (OrderdCollection).'
+	^ 'The main processor: it shows classes, packages and implementors, and also finds typos (OrderdCollection).'
 ]
 
 { #category : 'accessing' }
