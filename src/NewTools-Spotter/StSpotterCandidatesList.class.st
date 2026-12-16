@@ -150,23 +150,11 @@ StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aProc
 	^ aCandidateLink
 ]
 
-{ #category : 'notifying' }
-StSpotterCandidatesList >> processorEnded: aProcessor [
-
-	self announcer announce: (StSpotterProcessorEnded newProcessor: self)
-]
-
 { #category : 'accessing' }
 StSpotterCandidatesList >> processorLinksMap [
 
 	^ processorLinksMap ifNil: [ processorLinksMap := Dictionary new ]
 	
-]
-
-{ #category : 'notifying' }
-StSpotterCandidatesList >> processorStarted: aProcessor [
-
-	self announcer announce: (StSpotterProcessorStarted newProcessor: self)
 ]
 
 { #category : 'accessing' }

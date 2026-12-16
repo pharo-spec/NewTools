@@ -8,8 +8,6 @@ My subclasses should implement #newTextFilteringSource to return the filtering i
 
 My subclasses can override #installKeymappingsOn: to install keybindings in Spotter.
 Also, there is #configureFilter to extend the configuration of the source when there is a change in the query.
-
-I also handled the notifications when the query finish, so Spotter UI can show it correctly.
 "
 Class {
 	#name : 'StSpotterProcessor',
@@ -223,19 +221,19 @@ StSpotterProcessor >> filter [
 { #category : 'spotter-api' }
 StSpotterProcessor >> filterAllInContext: aSpotterContext [
 
-	self notifyStarted: aSpotterContext.
+	running := true.
 	self searchInContext: aSpotterContext.
 	self executeFullQuery.
-	self notifyEnded: aSpotterContext
+	running := false
 ]
 
 { #category : 'spotter-api' }
 StSpotterProcessor >> filterInContext: aSpotterContext [
 
-	self notifyStarted: aSpotterContext.
+	running := true.
 	self searchInContext: aSpotterContext.
 	self executeQuery.
-	self notifyEnded: aSpotterContext
+	running := false
 ]
 
 { #category : 'filtering' }
@@ -310,26 +308,6 @@ StSpotterProcessor >> newSource [
 StSpotterProcessor >> newTextFilteringSource [
 
 	self subclassResponsibility 
-]
-
-{ #category : 'events' }
-StSpotterProcessor >> notifyEnded: aSpotterContext [
-
-	running := false.
-	aSpotterContext stream 
-		performSymbol: #processorEnded: 
-		withArguments: { self }.
-
-]
-
-{ #category : 'events' }
-StSpotterProcessor >> notifyStarted: aSpotterContext [
-
-	running := true.
-	aSpotterContext stream 
-		performSymbol: #processorStarted: 
-		withArguments: { self }.
-
 ]
 
 { #category : 'accessing' }

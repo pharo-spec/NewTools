@@ -49,18 +49,6 @@ StMockCandidatesList >> onAmountChanged: aQuantity in: processor [
 	totalResults := aQuantity
 ]
 
-{ #category : 'events' }
-StMockCandidatesList >> processorEnded: aSptClassProcessor [ 
-
-	
-]
-
-{ #category : 'events' }
-StMockCandidatesList >> processorStarted: aSptClassProcessor [ 
-	
-	
-]
-
 { #category : 'accessing' }
 StMockCandidatesList >> reset [
 	
