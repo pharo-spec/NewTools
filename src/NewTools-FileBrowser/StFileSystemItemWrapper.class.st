@@ -86,7 +86,7 @@ StFileSystemItemWrapper class >> roots [
 				  FileSystem root directories
 					  select: [ :each | each exists and: [ each isReadable ] ]
 					  thenCollect: [ :each | StRootDriveWrapper on: each ] ]
-		  ifFalse: [ Array with: (StRootDirectoryWrapper on: FileSystem root) ]
+		  ifFalse: [ { (StRootDirectoryWrapper on: FileSystem root) } ]
 ]
 
 { #category : 'script' }

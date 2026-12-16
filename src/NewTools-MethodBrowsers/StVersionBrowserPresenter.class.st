@@ -109,7 +109,7 @@ StVersionBrowserPresenter >> changeList [
 StVersionBrowserPresenter >> compareTo: anOtherVersion withLabel: aLabel [
 	| versions texts |
 
-	versions := Array with: anOtherVersion with: self selectedMethod.
+	versions := { anOtherVersion. self selectedMethod }.
 	texts := (DiffVersionChangeRecordConverter 
 		methodReference: anOtherVersion 
 		referencesList: versions) 
