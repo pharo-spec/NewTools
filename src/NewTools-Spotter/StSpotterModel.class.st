@@ -12,9 +12,9 @@ Class {
 		'mutex',
 		'queryEndedAction',
 		'scheduler',
-		'processors',
 		'activeQuery',
-		'searchDelay'
+		'searchDelay',
+		'sources'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -28,15 +28,15 @@ StSpotterModel >> activeQuery [
 ]
 
 { #category : 'processing' }
-StSpotterModel >> addNextEntriesOf: aProcessor thenDo: aBlock [
-	"Continue the search of aProcessor, unless another query replaced the one the user is looking at."
+StSpotterModel >> addNextEntriesOf: aSource thenDo: aBlock [
+	"Continue the search of aSource, unless another query replaced the one the user is looking at."
 
 	| query |
 	query := activeQuery ifNil: [ ^ self ].
 	self schedule: [
 		mutex critical: [
 			(query == activeQuery and: [ query isFinished ]) ifTrue: [
-				aProcessor addNextEntries.
+				aSource addNextEntries.
 				aBlock value ] ] ]
 ]
 
@@ -74,9 +74,9 @@ StSpotterModel >> deactivateQuery [
 ]
 
 { #category : 'private' }
-StSpotterModel >> defaultProcessors [
+StSpotterModel >> defaultSources [
 
-	^ (StSpotterProcessor allEnabledSubclasses 
+	^ (StSpotterSource allEnabledSubclasses 
 		collect: [ :each | each new ])
 		sort: #order ascending 
 ]
@@ -108,7 +108,7 @@ StSpotterModel >> isSearchFinished [
 StSpotterModel >> processQuery: aQuery [
 
 	self deactivateQuery.
-	aQuery processors: (self processors sorted: #order ascending).
+	aQuery sources: (self sources sorted: #order ascending).
 	activeQuery := aQuery.
 	self connectQuery: aQuery.
 	aQuery process
@@ -131,18 +131,6 @@ StSpotterModel >> processSearchNow: aString on: aSpotter [
 ]
 
 { #category : 'accessing' }
-StSpotterModel >> processors [
-
-	^ processors ifNil: [ processors := self defaultProcessors ]
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> processors: aCollection [
-
-	processors := aCollection
-]
-
-{ #category : 'accessing' }
 StSpotterModel >> schedule: aBlock [
 
 	scheduler purge.
@@ -156,6 +144,18 @@ StSpotterModel >> schedule: aBlock [
 StSpotterModel >> scheduler [
 
 	^ scheduler
+]
+
+{ #category : 'accessing' }
+StSpotterModel >> sources [
+
+	^ sources ifNil: [ sources := self defaultSources ]
+]
+
+{ #category : 'accessing' }
+StSpotterModel >> sources: aCollection [
+
+	sources := aCollection
 ]
 
 { #category : 'processing' }

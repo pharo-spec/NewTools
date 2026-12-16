@@ -46,7 +46,7 @@ StMethodEntry >> doEvaluate [
 ]
 
 { #category : 'spotter-extensions' }
-StMethodEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
+StMethodEntry >> headerCategoryForUnifiedSource: aLink on: aSpotterPresenter [
 
 	^ aSpotterPresenter headerCategoryUnifiedFor: aLink
 ]

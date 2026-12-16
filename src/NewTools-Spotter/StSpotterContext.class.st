@@ -65,7 +65,7 @@ StSpotterContext >> notEmpty [
 
 { #category : 'accessing' }
 StSpotterContext >> query [
-	"What the user typed, shared by all the processors."
+	"What the user typed, shared by all the sources."
 
 	^ query ifNil: [ query := StQuery from: (search ifNil: [ '' ]) ]
 ]

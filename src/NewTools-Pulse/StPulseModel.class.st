@@ -1,12 +1,12 @@
 "
-This is the model used in StPulse. It searches the candidates with the processors of a page, and keeps these processors to answer the following candidates.
+This is the model used in StPulse. It searches the candidates with the sources of a page, and keeps these sources to answer the following candidates.
 "
 Class {
 	#name : 'StPulseModel',
 	#superclass : 'Object',
 	#instVars : [
-		'processors',
-		'candidateList'
+		'candidateList',
+		'sources'
 	],
 	#category : 'NewTools-Pulse-Model',
 	#package : 'NewTools-Pulse',
@@ -17,14 +17,14 @@ Class {
 StPulseModel >> allCandidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
 
-	^ self search: text in: aDockSpotterContext using: [ :processor :context | processor filterAllInContext: context ]
+	^ self search: text in: aDockSpotterContext using: [ :source :context | source filterAllInContext: context ]
 ]
 
 { #category : 'private' }
 StPulseModel >> candidatesFor: text inContext: aDockSpotterContext [
 	"contextSymbol can be #environment, #editors, #tools"
 
-	^ self search: text in: aDockSpotterContext using: [ :processor :context | processor filterInContext: context ]
+	^ self search: text in: aDockSpotterContext using: [ :source :context | source filterInContext: context ]
 ]
 
 { #category : 'private' }
@@ -47,33 +47,33 @@ StPulseModel >> nextCandidates [
 	"Answer the candidates following the ones of the last search, empty at the end. Send it from the process that searches."
 
 	| count |
-	processors ifNil: [ ^ #(  ) ].
+	sources ifNil: [ ^ #(  ) ].
 	count := candidateList candidates size.
-	processors do: [ :each | each addNextEntries ].
+	sources do: [ :each | each addNextEntries ].
 	^ candidateList candidates asArray allButFirst: count
 ]
 
 { #category : 'private' }
-StPulseModel >> processorsForContext: aContext [
+StPulseModel >> search: text in: aDockSpotterContext using: aBlock [
+	"Keep the sources and their list for stopSearch and nextCandidates."
 
-	^ aContext associatedProcessors
+	| list newSources context |
+	list := candidateList := StSpotterCandidatesList new.
+	newSources := sources := (self sourcesForContext: aDockSpotterContext) collect: [ :each | each new ].
+	context := self newContextFor: text on: list.
+	newSources do: [ :each | aBlock value: each value: context ].
+	^ list candidates asArray
 ]
 
 { #category : 'private' }
-StPulseModel >> search: text in: aDockSpotterContext using: aBlock [
-	"Keep the processors and their list for stopSearch and nextCandidates."
+StPulseModel >> sourcesForContext: aContext [
 
-	| list newProcessors context |
-	list := candidateList := StSpotterCandidatesList new.
-	newProcessors := processors := (self processorsForContext: aDockSpotterContext) collect: [ :each | each new ].
-	context := self newContextFor: text on: list.
-	newProcessors do: [ :each | aBlock value: each value: context ].
-	^ list candidates asArray
+	^ aContext associatedSources
 ]
 
 { #category : 'searching' }
 StPulseModel >> stopSearch [
 	"Fetching all the candidates can take long: let the next search start."
 
-	processors ifNotNil: [ processors do: [ :each | each stop ] ]
+	sources ifNotNil: [ sources do: [ :each | each stop ] ]
 ]

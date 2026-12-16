@@ -1,6 +1,6 @@
 Class {
-	#name : 'StHistoryProcessorTest',
-	#superclass : 'StAbstractProcessorTest',
+	#name : 'StHistorySourceTest',
+	#superclass : 'StAbstractSourceTest',
 	#instVars : [
 		'firstValue',
 		'secondValue',
@@ -10,26 +10,26 @@ Class {
 	#package : 'NewTools-Spotter-Processors-Tests'
 }
 
-{ #category : 'tests' }
-StHistoryProcessorTest >> processor [
-
-	^ StHistoryProcessor new
-]
-
 { #category : 'running' }
-StHistoryProcessorTest >> setUp [
+StHistorySourceTest >> setUp [
 
 	super setUp.
 	savedHistory := StSpotter history asArray.
 	StSpotter resetHistory.
 	firstValue := StClassEntry on: self class.
-	secondValue := StClassEntry on: StWindowsProcessorTest.
+	secondValue := StClassEntry on: StWindowsSourceTest.
 	StSpotter new historize: firstValue.
 	StSpotter new historize: secondValue
 ]
 
+{ #category : 'tests' }
+StHistorySourceTest >> source [
+
+	^ StHistorySource new
+]
+
 { #category : 'running' }
-StHistoryProcessorTest >> tearDown [
+StHistorySourceTest >> tearDown [
 
 	StSpotter resetHistory.
 	savedHistory reverseDo: [ :each | StSpotter historize: each ].
@@ -37,7 +37,7 @@ StHistoryProcessorTest >> tearDown [
 ]
 
 { #category : 'tests' }
-StHistoryProcessorTest >> testEmptyQueryShowsResults [
+StHistorySourceTest >> testEmptyQueryShowsResults [
 
 	self runForText: ''.
 	self assertResultsIncludes: self class.
@@ -45,7 +45,7 @@ StHistoryProcessorTest >> testEmptyQueryShowsResults [
 ]
 
 { #category : 'tests' }
-StHistoryProcessorTest >> testLookingHistoryQueryShowsResults [
+StHistorySourceTest >> testLookingHistoryQueryShowsResults [
 
 	self runForText: 'sthistory'.
 	self assertResultsIncludes: self class.
@@ -53,9 +53,9 @@ StHistoryProcessorTest >> testLookingHistoryQueryShowsResults [
 ]
 
 { #category : 'tests' }
-StHistoryProcessorTest >> testLookingSubstringShowsResults [
+StHistorySourceTest >> testLookingSubstringShowsResults [
 
-	self runForText: 'windowspro'.
+	self runForText: 'windowssou'.
 	self denyResultsIncludes: self class.
-	self assertResultsIncludes: StWindowsProcessorTest
+	self assertResultsIncludes: StWindowsSourceTest
 ]

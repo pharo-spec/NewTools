@@ -3,52 +3,52 @@ I implement the lookup of #Senders and the Meta + n binding.
 
 "
 Class {
-	#name : 'StSendersProcessor',
-	#superclass : 'StSpotterProcessor',
+	#name : 'StSendersSource',
+	#superclass : 'StSpotterSource',
 	#category : 'NewTools-Spotter-Processors-Processors',
 	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Processors'
 }
 
 { #category : 'default-settings' }
-StSendersProcessor class >> defaultEnabled [
+StSendersSource class >> defaultEnabled [
 
 	^ true
 ]
 
 { #category : 'accessing' }
-StSendersProcessor class >> order [
+StSendersSource class >> order [
 	
 	^ 130
 ]
 
 { #category : 'accessing' }
-StSendersProcessor class >> title [
+StSendersSource class >> title [
 	
 	^ 'Senders'
 ]
 
 { #category : 'testing' }
-StSendersProcessor >> askingForSenders [
+StSendersSource >> askingForSenders [
 
 	^ query hasCategoryMatching: #s
 ]
 
 { #category : 'testing' }
-StSendersProcessor >> categoriesIncludes: aCategory [
+StSendersSource >> categoriesIncludes: aCategory [
 
 	^ aCategory asLowercase beginsWith: #s
 ]
 
 { #category : 'filtering' }
-StSendersProcessor >> executeQuery [
+StSendersSource >> executeQuery [
 
 	self askingForSenders ifFalse: [ ^ self ].
 	^ super executeQuery 
 ]
 
 { #category : 'key-bindings' }
-StSendersProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
+StSendersSource >> installKeymappingsOn: aPresenter onExecution: aBlock [
 
 	aPresenter addShortcutWith: [ :action |
 		action
@@ -59,25 +59,25 @@ StSendersProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
 ]
 
 { #category : 'spotter-api' }
-StSendersProcessor >> isRelevantForQuery: aQuery [
+StSendersSource >> isRelevantForQuery: aQuery [
 
 	^ true
 ]
 
 { #category : 'key-bindings' }
-StSendersProcessor >> keyBinding [
+StSendersSource >> keyBinding [
 
 	^ $n meta
 ]
 
 { #category : 'filtering' }
-StSendersProcessor >> newTextFilteringSource [
+StSendersSource >> newTextFilteringIterator [
 
 	^ StSendersIterator new 
 ]
 
 { #category : 'key-bindings' }
-StSendersProcessor >> sendersTag [
+StSendersSource >> sendersTag [
 		
 	^ #Senders
 ]

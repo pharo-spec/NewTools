@@ -34,7 +34,7 @@ StPulseSearchContext >> accept: aVisitor [
 ]
 
 { #category : 'accessing' }
-StPulseSearchContext >> associatedProcessors [
+StPulseSearchContext >> associatedSources [
 
 	^ self subclassResponsibility
 ]

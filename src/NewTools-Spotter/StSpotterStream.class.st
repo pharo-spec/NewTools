@@ -15,7 +15,7 @@ Class {
 }
 
 { #category : 'adding/removing' }
-StSpotterStream >> addObject: firstObject inProcessor: secondObject [
+StSpotterStream >> addObject: firstObject inSource: secondObject [
 
 	self 
 		performSymbol: self onAddedSelector 

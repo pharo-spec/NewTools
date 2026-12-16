@@ -51,7 +51,7 @@ StPulseTest >> testNextCandidatesFollowTheFirstOnes [
 	model := StPulseModel new.
 	first := model candidatesFor: 'printOn' inContext: pulse environmentContext.
 	next := model nextCandidates.
-	self assert: next size equals: StCompleshionSource pageSize.
+	self assert: next size equals: StCompleshionIterator pageSize.
 	self denyCollection: next includesAny: first
 ]
 
@@ -102,7 +102,7 @@ StPulseTest >> testSearchingCandidates [
 	| candidates |
 	candidates := StPulseModel new candidatesFor: 'Test' inContext: pulse environmentContext.
 
-	self assert: candidates size equals: StCompleshionSource pageSize
+	self assert: candidates size equals: StCompleshionIterator pageSize
 ]
 
 { #category : 'running' }

@@ -1,46 +1,46 @@
 "
-I am a processor that shows all the entries in the spotter history.
+I am a source that shows all the entries in the spotter history.
 "
 Class {
-	#name : 'StHistoryProcessor',
-	#superclass : 'StCollectionBasedProcessor',
+	#name : 'StHistorySource',
+	#superclass : 'StCollectionBasedSource',
 	#category : 'NewTools-Spotter-Processors-Processors',
 	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Processors'
 }
 
 { #category : 'default-settings' }
-StHistoryProcessor class >> defaultEnabled [
+StHistorySource class >> defaultEnabled [
 
 	^ true
 ]
 
 { #category : 'accessing' }
-StHistoryProcessor class >> order [
+StHistorySource class >> order [
 
 	^ 50
 ]
 
 { #category : 'accessing' }
-StHistoryProcessor class >> title [
+StHistorySource class >> title [
 
 	^ 'History'
 ]
 
 { #category : 'filtering' }
-StHistoryProcessor >> collection [
+StHistorySource >> collection [
 
 	^ StSpotter history reject: [ :each | each isNil ]
 ]
 
 { #category : 'filtering' }
-StHistoryProcessor >> newEntryOn: anElement [
+StHistorySource >> newEntryOn: anElement [
 
 	^ anElement
 ]
 
 { #category : 'configuration' }
-StHistoryProcessor >> showForEmptyQuery [
+StHistorySource >> showForEmptyQuery [
 
 	^ true
 ]

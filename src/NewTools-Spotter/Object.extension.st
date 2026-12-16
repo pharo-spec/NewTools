@@ -7,9 +7,9 @@ Object >> asStSpotterCandidateLink [
 ]
 
 { #category : '*NewTools-Spotter' }
-Object >> asStSpotterProcessorLink [
+Object >> asStSpotterSourceLink [
 
-	^ StSpotterProcessorLink value: self
+	^ StSpotterSourceLink value: self
 ]
 
 { #category : '*NewTools-Spotter' }

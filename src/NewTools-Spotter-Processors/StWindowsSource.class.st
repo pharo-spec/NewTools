@@ -1,47 +1,47 @@
 "
-I am a processor to get all the windows open in the world. It filters out the top most window
+I am a source to get all the windows open in the world. It filters out the top most window
 "
 Class {
-	#name : 'StWindowsProcessor',
-	#superclass : 'StCollectionBasedProcessor',
+	#name : 'StWindowsSource',
+	#superclass : 'StCollectionBasedSource',
 	#category : 'NewTools-Spotter-Processors-Processors',
 	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Processors'
 }
 
 { #category : 'default-settings' }
-StWindowsProcessor class >> defaultEnabled [
+StWindowsSource class >> defaultEnabled [
 
 	^ true
 ]
 
 { #category : 'accessing' }
-StWindowsProcessor class >> order [
+StWindowsSource class >> order [
 	
 	^ 140
 ]
 
 { #category : 'accessing' }
-StWindowsProcessor class >> title [
+StWindowsSource class >> title [
 
 	^ 'Windows'
 ]
 
 { #category : 'filtering' }
-StWindowsProcessor >> collection [
+StWindowsSource >> collection [
 
 	^ (self currentWorld submorphs select: [ :window | window isKindOf: SystemWindow ]) 
 		ifNotEmpty: [ :aCollection | aCollection allButFirst ]
 ]
 
 { #category : 'filtering' }
-StWindowsProcessor >> newEntryOn: anElement [
+StWindowsSource >> newEntryOn: anElement [
 
 	^ StWindowEntry on: anElement
 ]
 
 { #category : 'configuration' }
-StWindowsProcessor >> showForEmptyQuery [
+StWindowsSource >> showForEmptyQuery [
 
 	^ true
 ]

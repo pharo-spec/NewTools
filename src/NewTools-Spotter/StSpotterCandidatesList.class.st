@@ -8,8 +8,8 @@ Class {
 		'categories',
 		'candidates',
 		'announcer',
-		'processorLinksMap',
-		'count'
+		'count',
+		'sourceLinksMap'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -17,37 +17,34 @@ Class {
 }
 
 { #category : 'adding/removing' }
-StSpotterCandidatesList >> addCandidate: anObjectOrLink in: aProcessor [
+StSpotterCandidatesList >> addCandidate: anObjectOrLink in: aSource [
 	"before adding candidates we need to define all categories, because their order is important"
-	| processorLink candidateLink |
+	| sourceLink candidateLink |
 	
-	"processorLink is DoubleLink"
-	processorLink := self getProcessorLink: aProcessor.
-	candidateLink := anObjectOrLink asStSpotterCandidateLink processorLink: processorLink.
+	sourceLink := self getSourceLink: aSource.
+	candidateLink := anObjectOrLink asStSpotterCandidateLink sourceLink: sourceLink.
 	
 	"if head is nil, it means there are no candidates yet"
-	candidateLink := processorLink isEmpty
-		ifTrue: [ self privateAddCandidate: candidateLink inEmpty: processorLink ]
-		ifFalse: [ self privateAddCandidate: candidateLink inNotEmpty: processorLink ].
+	candidateLink := sourceLink isEmpty
+		ifTrue: [ self privateAddCandidate: candidateLink inEmpty: sourceLink ]
+		ifFalse: [ self privateAddCandidate: candidateLink inNotEmpty: sourceLink ].
 		
 	count := count + 1.
 	candidateLink weight: count.
 		
-	self notifyCandidateAdded: candidateLink in: aProcessor.
+	self notifyCandidateAdded: candidateLink in: aSource.
 	
 	^ candidateLink
 ]
 
 { #category : 'adding/removing' }
-StSpotterCandidatesList >> addProcessor: aProcessor [
-	| processorLink |
-	
-	processorLink := aProcessor asStSpotterProcessorLink.
-	"linking processor with it's link"
-	self processorLinksMap add: (aProcessor -> processorLink).
-	self processors addLast: processorLink.
-	
-	^ processorLink
+StSpotterCandidatesList >> addSource: aSource [
+
+	| sourceLink |
+	sourceLink := aSource asStSpotterSourceLink.
+	self sourceLinksMap add: aSource -> sourceLink.
+	self sources addLast: sourceLink.
+	^ sourceLink
 ]
 
 { #category : 'accessing' }
@@ -61,10 +58,10 @@ StSpotterCandidatesList >> candidates [
 	^ candidates ifNil: [ candidates := DoubleLinkedList new ]
 ]
 
-{ #category : 'processors' }
-StSpotterCandidatesList >> getProcessorLink: aProcessor [
+{ #category : 'accessing' }
+StSpotterCandidatesList >> getSourceLink: aSource [
 
-	^ self processorLinksMap at: aProcessor ifAbsentPut: [ self addProcessor: aProcessor ]
+	^ self sourceLinksMap at: aSource ifAbsentPut: [ self addSource: aSource ]
 ]
 
 { #category : 'candidates' }
@@ -94,30 +91,30 @@ StSpotterCandidatesList >> isNotEmpty [
 ]
 
 { #category : 'notifying' }
-StSpotterCandidatesList >> notifyCandidateAdded: aCandidateLink in: aProcessor [
+StSpotterCandidatesList >> notifyCandidateAdded: aCandidateLink in: aSource [
 
 	self announcer announce: (StSpotterCandidateAdded new 
 		candidateLink: aCandidateLink; 
-		category: aProcessor; 
+		category: aSource; 
 		yourself).
 ]
 
 { #category : 'stream handling' }
-StSpotterCandidatesList >> onAmountChanged: anInteger in: aProcessor [
+StSpotterCandidatesList >> onAmountChanged: anInteger in: aSource [
 	"Amount must be non-negative"
 	"If amount is not positive there is no need to do anything"
 	
 	anInteger <= 0 ifTrue: [ ^ self ].
 	self announcer announce: (StSpotterCandidatesAmountChanged new 
 		amount: anInteger; 
-		category: aProcessor; 
+		category: aSource; 
 		yourself)
 ]
 
 { #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inEmpty: aProcessorLink [
+StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inEmpty: aSourceLink [
 	| head current |
-	current := aProcessorLink.	"not nil"
+	current := aSourceLink.	"not nil"
 	head := nil.	"nil"
 	[ head isNil and: [ current isNotNil ] ]
 		whileTrue: [ current := current nextLink.	"next category"
@@ -128,54 +125,38 @@ StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inEmpty: aProcess
 	current
 		ifNil: [ self candidates addLast: aCandidateLink ]
 		ifNotNil: [ self candidates add: aCandidateLink beforeLink: head ].
-	aProcessorLink
+	aSourceLink
 		headLink: aCandidateLink;
 		tailLink: aCandidateLink.
 
-	aProcessorLink incrementSize.
+	aSourceLink incrementSize.
 
 	^ aCandidateLink
 ]
 
 { #category : 'private' }
-StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aProcessorLink [
-	
-	"aCandidateLink weight
-		ifNotNil: [ ^ self privateAddCandidate: aCandidateLink weightedIn: aProcessorLink ]."
-	
-	self candidates add: aCandidateLink afterLink: (aProcessorLink tailLink).
-	aProcessorLink incrementSize.
+StSpotterCandidatesList >> privateAddCandidate: aCandidateLink inNotEmpty: aSourceLink [
+
+	self candidates add: aCandidateLink afterLink: aSourceLink tailLink.
+	aSourceLink incrementSize.
 	"updating category tail"
-	aProcessorLink tailLink: aCandidateLink.
+	aSourceLink tailLink: aCandidateLink.
 	^ aCandidateLink
 ]
 
-{ #category : 'accessing' }
-StSpotterCandidatesList >> processorLinksMap [
-
-	^ processorLinksMap ifNil: [ processorLinksMap := Dictionary new ]
-	
-]
-
-{ #category : 'accessing' }
-StSpotterCandidatesList >> processors [
-
-	^ categories ifNil: [ categories := DoubleLinkedList new ].
-]
-
 { #category : 'adding/removing' }
-StSpotterCandidatesList >> removeAllCandidatesOf: aProcessor [
-	| processorLink head tail current |
+StSpotterCandidatesList >> removeAllCandidatesOf: aSource [
+	| sourceLink head tail current |
 	
-	processorLink := self getProcessorLink: aProcessor.
-	processorLink isEmpty ifTrue: [ ^ self ].
+	sourceLink := self getSourceLink: aSource.
+	sourceLink isEmpty ifTrue: [ ^ self ].
 	
-	head := processorLink headLink.
-	tail := processorLink tailLink.
+	head := sourceLink headLink.
+	tail := sourceLink tailLink.
 		
 	(head = tail) ifTrue: [
 		self candidates stRemoveCycledLink: head.
-		processorLink clear. ].
+		sourceLink clear. ].
 	
 	current := head.
 	[ current = tail ] whileFalse: [ | nextCurrent |
@@ -185,11 +166,24 @@ StSpotterCandidatesList >> removeAllCandidatesOf: aProcessor [
 	
 	self candidates stRemoveCycledLink: current.
 	
-	processorLink clear.
+	sourceLink clear.
 	
 	
 	
 	
 	
 	
+]
+
+{ #category : 'accessing' }
+StSpotterCandidatesList >> sourceLinksMap [
+
+	^ sourceLinksMap ifNil: [ sourceLinksMap := Dictionary new ]
+	
+]
+
+{ #category : 'accessing' }
+StSpotterCandidatesList >> sources [
+
+	^ categories ifNil: [ categories := DoubleLinkedList new ].
 ]

@@ -6,9 +6,9 @@ Class {
 	#name : 'StSpotterCandidateLink',
 	#superclass : 'DoubleLink',
 	#instVars : [
-		'processorLink',
 		'weight',
-		'renderingProcessorLink'
+		'sourceLink',
+		'renderingSourceLink'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -43,8 +43,8 @@ StSpotterCandidateLink >> copy [
 	| link |
 	
 	link := self class value: self value.
-	link privateProcessorLink: processorLink.
-	link privateRenderingProcessorLink: renderingProcessorLink.
+	link privateSourceLink: sourceLink.
+	link privateRenderingSourceLink: renderingSourceLink.
 	link weight: weight.
 	
 	^ link
@@ -76,45 +76,44 @@ StSpotterCandidateLink >> previous [
 ]
 
 { #category : 'private' }
-StSpotterCandidateLink >> privateProcessorLink: aLink [
+StSpotterCandidateLink >> privateRenderingSourceLink: aLink [
 
-	processorLink := aLink
+	renderingSourceLink := aLink
 ]
 
 { #category : 'private' }
-StSpotterCandidateLink >> privateRenderingProcessorLink: aLink [
+StSpotterCandidateLink >> privateSourceLink: aLink [
 
-	renderingProcessorLink := aLink
+	sourceLink := aLink
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> processor [
+StSpotterCandidateLink >> renderingSource: aSourceLink [
 
-	^ self processorLink value
+	renderingSourceLink ifNil: [ 
+		renderingSourceLink := aSourceLink source asStSpotterSourceLink ].
+	sourceLink ifNil: [ sourceLink := aSourceLink ]
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> processorLink [
-	^ processorLink
+StSpotterCandidateLink >> source [
+
+	^ self sourceLink value
 ]
 
 { #category : 'accessing' }
-StSpotterCandidateLink >> processorLink: anObject [
+StSpotterCandidateLink >> sourceLink [
+	^ sourceLink
+]
 
-	"we set rendering processor only if one is not set. it allows to have a collection of items,
-	that have different rendering processors"
+{ #category : 'accessing' }
+StSpotterCandidateLink >> sourceLink: anObject [
+
+	"we set rendering source only if one is not set. it allows to have a collection of items,
+	that have different rendering sources"
 	
-	processorLink ifNil: [ self renderingProcessor: anObject ].
-	processorLink := anObject.
-	
-]
-
-{ #category : 'accessing' }
-StSpotterCandidateLink >> renderingProcessor: aProcessorLink [
-
-	renderingProcessorLink ifNil: [ 
-		renderingProcessorLink := aProcessorLink processor asStSpotterProcessorLink ].
-	processorLink ifNil: [ processorLink := aProcessorLink ]
+	sourceLink ifNil: [ self renderingSource: anObject ].
+	sourceLink := anObject.
 ]
 
 { #category : 'accessing' }

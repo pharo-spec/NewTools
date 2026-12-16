@@ -1,6 +1,6 @@
 Class {
-	#name : 'StWindowsProcessorTest',
-	#superclass : 'StAbstractProcessorTest',
+	#name : 'StWindowsSourceTest',
+	#superclass : 'StAbstractSourceTest',
 	#instVars : [
 		'backWindow1',
 		'backWindow2',
@@ -10,14 +10,8 @@ Class {
 	#package : 'NewTools-Spotter-Processors-Tests'
 }
 
-{ #category : 'tests' }
-StWindowsProcessorTest >> processor [
-
-	^ StWindowsProcessor new
-]
-
 { #category : 'running' }
-StWindowsProcessorTest >> setUp [
+StWindowsSourceTest >> setUp [
 
 	super setUp.
 	backWindow1 := StandardWindow new title: 'backWindow1'; openInWorld; yourself.
@@ -26,8 +20,14 @@ StWindowsProcessorTest >> setUp [
 	
 ]
 
+{ #category : 'tests' }
+StWindowsSourceTest >> source [
+
+	^ StWindowsSource new
+]
+
 { #category : 'running' }
-StWindowsProcessorTest >> tearDown [
+StWindowsSourceTest >> tearDown [
 
 	{backWindow1. backWindow2. topMostWindow} 
 		do:[:e | e ifNotNil: [ e close ]].
@@ -36,7 +36,7 @@ StWindowsProcessorTest >> tearDown [
 ]
 
 { #category : 'tests' }
-StWindowsProcessorTest >> testBackWindowsAreFind [
+StWindowsSourceTest >> testBackWindowsAreFind [
 
 	self runForText: 'back'.
 	self assertResultsIncludes: backWindow1.
@@ -44,7 +44,7 @@ StWindowsProcessorTest >> testBackWindowsAreFind [
 ]
 
 { #category : 'tests' }
-StWindowsProcessorTest >> testBackWindowsAreFindWhenUsingSubstring [
+StWindowsSourceTest >> testBackWindowsAreFindWhenUsingSubstring [
 
 	self runForText: 'wind'.
 	self assertResultsIncludes: backWindow1.
@@ -52,7 +52,7 @@ StWindowsProcessorTest >> testBackWindowsAreFindWhenUsingSubstring [
 ]
 
 { #category : 'tests' }
-StWindowsProcessorTest >> testBackWindowsAreShown [
+StWindowsSourceTest >> testBackWindowsAreShown [
 
 	self runForText: ''.
 	self assertResultsIncludes: backWindow1.
@@ -60,14 +60,14 @@ StWindowsProcessorTest >> testBackWindowsAreShown [
 ]
 
 { #category : 'tests' }
-StWindowsProcessorTest >> testEmptyQueryShowsResults [
+StWindowsSourceTest >> testEmptyQueryShowsResults [
 
 	self runForText: ''.
 	self assertResultsIncludes: backWindow1
 ]
 
 { #category : 'tests' }
-StWindowsProcessorTest >> testTopMostWindowIsNotShown [
+StWindowsSourceTest >> testTopMostWindowIsNotShown [
 
 	self runForText: ''.
 	self denyResultsIncludes: topMostWindow

@@ -10,14 +10,14 @@ Class {
 }
 
 { #category : 'adding' }
-StMockCandidatesList >> addAllCandidates: aCollection in: aProcessor [
+StMockCandidatesList >> addAllCandidates: aCollection in: aSource [
 
 	results removeAll.
 	results addAll: aCollection
 ]
 
 { #category : 'adding' }
-StMockCandidatesList >> addCandidate: anEntry in: aProcessor [
+StMockCandidatesList >> addCandidate: anEntry in: aSource [
 
 	results add: anEntry 
 	
@@ -25,13 +25,13 @@ StMockCandidatesList >> addCandidate: anEntry in: aProcessor [
 ]
 
 { #category : 'adding' }
-StMockCandidatesList >> addObject: anObject inProcessor: aProcessor [
+StMockCandidatesList >> addObject: anObject inSource: aSource [
 
 	results add: anObject
 ]
 
 { #category : 'adding' }
-StMockCandidatesList >> addObjects: aCollection inProcessor: aProcessor [
+StMockCandidatesList >> addObjects: aCollection inSource: aSource [
 
 	results addAll: aCollection
 ]
@@ -44,7 +44,7 @@ StMockCandidatesList >> initialize [
 ]
 
 { #category : 'adding' }
-StMockCandidatesList >> onAmountChanged: aQuantity in: processor [
+StMockCandidatesList >> onAmountChanged: aQuantity in: source [
 
 	totalResults := aQuantity
 ]

@@ -9,13 +9,13 @@ StQuery instanceOnKernelPackages
 
 ## Design Rationale
 
-- The text is parsed only here, so that the windows and the processors agree on what is a category.
-- I only describe the search. The processors run it and give the results to the window.
+- The text is parsed only here, so that the windows and the sources agree on what is a category.
+- I only describe the search. The sources run it and give the results to the window.
 
 ## Usage
 
 1. `StSpotterContext>>query` creates me from the typed text, once for each search.
-2. All the processors of the search share me. `StSpotterQuery` asks them whether I concern them (`isRelevantForQuery:`).
+2. All the sources of the search share me. `StSpotterQuery` asks them whether I concern them (`isRelevantForQuery:`).
 3. A category shortcut asks me for another query (`toggling:`), whose `textInSearchBar` becomes the typed text.
 
 I never change: another text is another query.

@@ -1,6 +1,6 @@
 "
 A query (a search) for Spotter.
-A query iterates all defined `relevantProcessors` to retrieve the `results`.
+A query iterates all defined `relevantSources` to retrieve the `results`.
 To produce a result, it takes the `searchText` and `process` it.
 "
 Class {
@@ -8,11 +8,11 @@ Class {
 	#superclass : 'Object',
 	#instVars : [
 		'candidatesList',
-		'processors',
 		'candidateLinks',
 		'searchText',
 		'finished',
-		'spotterPresenter'
+		'spotterPresenter',
+		'sources'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -117,21 +117,9 @@ StSpotterQuery >> process [
 
 	finished := false.
 	context := self newContextFor: (self newStreamFor: candidatesList) text: self searchText.
-	(self relevantProcessorsFor: context query) do: [ :each | each filterInContext: context ].
+	(self relevantSourcesFor: context query) do: [ :each | each filterInContext: context ].
 	finished := true.
 	self notifyEnded: context
-]
-
-{ #category : 'accessing' }
-StSpotterQuery >> processors [
-
-	^ processors
-]
-
-{ #category : 'accessing' }
-StSpotterQuery >> processors: aCollection [
-
-	processors := aCollection
 ]
 
 { #category : 'events' }
@@ -141,10 +129,10 @@ StSpotterQuery >> queryEnded: aStSpotterQueryEnded [
 ]
 
 { #category : 'private' }
-StSpotterQuery >> relevantProcessorsFor: aQuery [
+StSpotterQuery >> relevantSourcesFor: aQuery [
 
-	aQuery hasAnyCategory ifFalse: [ ^ self processors ].
-	^ self processors select: [ :each | each isRelevantForQuery: aQuery ]
+	aQuery hasAnyCategory ifFalse: [ ^ self sources ].
+	^ self sources select: [ :each | each isRelevantForQuery: aQuery ]
 ]
 
 { #category : 'accessing' }
@@ -166,6 +154,18 @@ StSpotterQuery >> searchText: aString [
 ]
 
 { #category : 'accessing' }
+StSpotterQuery >> sources [
+
+	^ sources
+]
+
+{ #category : 'accessing' }
+StSpotterQuery >> sources: aCollection [
+
+	sources := aCollection
+]
+
+{ #category : 'accessing' }
 StSpotterQuery >> spotter: aSpotterPresenter [
 
  spotterPresenter := aSpotterPresenter
@@ -174,5 +174,5 @@ StSpotterQuery >> spotter: aSpotterPresenter [
 { #category : 'accessing' }
 StSpotterQuery >> terminate [
 
-	self processors do: [ :each | each stop ]
+	self sources do: [ :each | each stop ]
 ]

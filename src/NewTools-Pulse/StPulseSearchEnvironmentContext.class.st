@@ -7,9 +7,9 @@ Class {
 }
 
 { #category : 'accessing' }
-StPulseSearchEnvironmentContext >> associatedProcessors [
+StPulseSearchEnvironmentContext >> associatedSources [
 
-	^ { StCompleshionProcessor }
+	^ { StCompleshionSource }
 ]
 
 { #category : 'accessing' }

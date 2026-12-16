@@ -1,16 +1,16 @@
 "
-I am a extensible spotter processor. 
+I am a extensible spotter source. 
 I perform the integration with Spotter, but also I handle the lifecycle of the query, creating it from the spotter context; storing the results and the filter. 
 
 The filter is divided in two instance variables. The #filter contains the whole iterator that will be used. As some of the parts of the decorator requires to be notified when the filtering text is changed there is a collection of filters that require this.
 
-My subclasses should implement #newTextFilteringSource to return the filtering iterator to use or newSource if the iterator building is more complex (see `StCompleshionProcessor`).
+My subclasses should implement #newTextFilteringIterator to return the filtering iterator to use or newIterator if the iterator building is more complex (see `StCompleshionSource`).
 
 My subclasses can override #installKeymappingsOn: to install keybindings in Spotter.
 Also, there is #configureFilter to extend the configuration of the source when there is a change in the query.
 "
 Class {
-	#name : 'StSpotterProcessor',
+	#name : 'StSpotterSource',
 	#superclass : 'Object',
 	#instVars : [
 		'order',
@@ -33,61 +33,61 @@ Class {
 }
 
 { #category : 'accessing' }
-StSpotterProcessor class >> allConcreteSubclasses [
+StSpotterSource class >> allConcreteSubclasses [
 	
 	^ self allSubclasses reject: [ :e | e isAbstract ]
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor class >> allEnabledSubclasses [
+StSpotterSource class >> allEnabledSubclasses [
 	
 	^ self allConcreteSubclasses select: [ :e | e isEnabled ]
 ]
 
 { #category : 'default-settings' }
-StSpotterProcessor class >> defaultEnabled [
+StSpotterSource class >> defaultEnabled [
 
 	^ self subclassResponsibility 
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterProcessor class >> defaultItemsLimit [
+StSpotterSource class >> defaultItemsLimit [
 
 	^ DefaultItemsLimit ifNil: [ DefaultItemsLimit := 25 ]
 ]
 
 { #category : 'accessing - defaults' }
-StSpotterProcessor class >> defaultItemsLimit: aValue [
+StSpotterSource class >> defaultItemsLimit: aValue [
 
 	DefaultItemsLimit := aValue
 ]
 
 { #category : 'settings' }
-StSpotterProcessor class >> enabled [ 
+StSpotterSource class >> enabled [ 
 
 	^ enabled ifNil: [ self defaultEnabled ]
 ]
 
 { #category : 'settings' }
-StSpotterProcessor class >> enabled: aValue [
+StSpotterSource class >> enabled: aValue [
 
 	enabled := aValue
 ]
 
 { #category : 'settings' }
-StSpotterProcessor class >> hideInSettings [
+StSpotterSource class >> hideInSettings [
 
 	^ false
 ]
 
 { #category : 'testing' }
-StSpotterProcessor class >> isAbstract [ 
+StSpotterSource class >> isAbstract [ 
 
-	^ self == StSpotterProcessor 
+	^ self == StSpotterSource 
 ]
 
 { #category : 'testing' }
-StSpotterProcessor class >> isEnabled [
+StSpotterSource class >> isEnabled [
 
 	self isAbstract
 		ifTrue: [ ^ false ].
@@ -95,19 +95,19 @@ StSpotterProcessor class >> isEnabled [
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor class >> order [
+StSpotterSource class >> order [
 	
 	^ self subclassResponsibility 
 ]
 
 { #category : 'settings' }
-StSpotterProcessor class >> settingsDescription [
+StSpotterSource class >> settingsDescription [
 
 	^ self title
 ]
 
 { #category : 'settings' }
-StSpotterProcessor class >> settingsOn: aBuilder [
+StSpotterSource class >> settingsOn: aBuilder [
 
 	<systemsettings>
 	(aBuilder setting: #defaultItemsLimit)
@@ -118,43 +118,43 @@ StSpotterProcessor class >> settingsOn: aBuilder [
 		order: 100;
 		description: 'Number of results per category to show in Spotter'.
 
-	(aBuilder group: #spotterProcessors)
+	(aBuilder group: #spotterSources)
 		parentName: #spotter;
 		label: 'Sources';
 		description: 'It configures the sources that are queried when using spotter'.
 
-	self allConcreteSubclasses reject: [ :each | each hideInSettings ] thenDo: [ :aProcessorClass |
-			(aBuilder setting: aProcessorClass name , '_enabled')
-				parentName: #spotterProcessors;
-				defaultValue: aProcessorClass defaultEnabled;
+	self allConcreteSubclasses reject: [ :each | each hideInSettings ] thenDo: [ :aSourceClass |
+			(aBuilder setting: aSourceClass name , '_enabled')
+				parentName: #spotterSources;
+				defaultValue: aSourceClass defaultEnabled;
 				getSelector: #enabled;
 				setSelector: #enabled:;
-				target: aProcessorClass;
-				description: aProcessorClass settingsDescription;
-				label: aProcessorClass settingsTitle ]
+				target: aSourceClass;
+				description: aSourceClass settingsDescription;
+				label: aSourceClass settingsTitle ]
 ]
 
 { #category : 'settings' }
-StSpotterProcessor class >> settingsTitle [
+StSpotterSource class >> settingsTitle [
 
 	^ self title
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor class >> title [
+StSpotterSource class >> title [
 	
 	^ self subclassResponsibility 
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> addNextEntries [
+StSpotterSource >> addNextEntries [
 	"Add the results following the ones already shown. By default there are none: only the first ones are searched."
 
 	
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> addResult: anEntry [
+StSpotterSource >> addResult: anEntry [
 
 	context stream performSymbol: #addCandidate:in: withArguments: {
 		anEntry.
@@ -162,7 +162,7 @@ StSpotterProcessor >> addResult: anEntry [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> configureFilter [
+StSpotterSource >> configureFilter [
 
 	self ensureFilter.
 	textFilteringIterators do: [ :each | 
@@ -170,14 +170,14 @@ StSpotterProcessor >> configureFilter [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> ensureFilter [
+StSpotterSource >> ensureFilter [
 
 	^ filter ifNil: [
-		filter := self newSource ]
+		filter := self newIterator ]
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> executeFullQuery [
+StSpotterSource >> executeFullQuery [
 
 	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ self ].
 
@@ -195,7 +195,7 @@ StSpotterProcessor >> executeFullQuery [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> executeQuery [
+StSpotterSource >> executeQuery [
 
 	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ self ].
 
@@ -213,13 +213,13 @@ StSpotterProcessor >> executeQuery [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> filter [ 
+StSpotterSource >> filter [ 
 	
 	^ filter ifNil: [ self ensureFilter ]
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> filterAllInContext: aSpotterContext [
+StSpotterSource >> filterAllInContext: aSpotterContext [
 
 	running := true.
 	self searchInContext: aSpotterContext.
@@ -228,7 +228,7 @@ StSpotterProcessor >> filterAllInContext: aSpotterContext [
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> filterInContext: aSpotterContext [
+StSpotterSource >> filterInContext: aSpotterContext [
 
 	running := true.
 	self searchInContext: aSpotterContext.
@@ -237,7 +237,7 @@ StSpotterProcessor >> filterInContext: aSpotterContext [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> informAllResultAmount: anInteger [
+StSpotterSource >> informAllResultAmount: anInteger [
 
 	context stream performSymbol: #onAmountChanged:in: withArguments: {
 		anInteger.
@@ -245,57 +245,57 @@ StSpotterProcessor >> informAllResultAmount: anInteger [
 ]
 
 { #category : 'initialization' }
-StSpotterProcessor >> initialize [
+StSpotterSource >> initialize [
 
 	super initialize.
 	running := false.
 ]
 
 { #category : 'key-bindings' }
-StSpotterProcessor >> installKeymappingsOn: aPresenter [ 
+StSpotterSource >> installKeymappingsOn: aPresenter [ 
 	"Nothing to do"
 ]
 
 { #category : 'key-bindings' }
-StSpotterProcessor >> installKeymappingsOn: aPresenter onExecution: aBlock [
+StSpotterSource >> installKeymappingsOn: aPresenter onExecution: aBlock [
 
 	self installKeymappingsOn: aPresenter
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> isRelevantForQuery: aQuery [
+StSpotterSource >> isRelevantForQuery: aQuery [
 
 	^ aQuery selectsCategory: (self title copyWithout: Character space)
 ]
 
 { #category : 'spotter-api' }
-StSpotterProcessor >> isRunning [ 
+StSpotterSource >> isRunning [ 
 
 	^ running
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> itemName [
+StSpotterSource >> itemName [
 
 	^ [ :anItem | anItem asString ]
 ]
 
 { #category : 'key-bindings' }
-StSpotterProcessor >> keyBinding [ 
+StSpotterSource >> keyBinding [ 
 	^ nil
 ]
 
 { #category : 'configuration' }
-StSpotterProcessor >> maxResults [
+StSpotterSource >> maxResults [
 
 	^ self class defaultItemsLimit
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> newSource [
+StSpotterSource >> newIterator [
 
 	| source |
-	source := self newTextFilteringSource.
+	source := self newTextFilteringIterator.
 
 	textFilteringIterators := OrderedCollection new.
 	textFilteringIterators add: source.
@@ -305,68 +305,68 @@ StSpotterProcessor >> newSource [
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> newTextFilteringSource [
+StSpotterSource >> newTextFilteringIterator [
 
 	self subclassResponsibility 
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> order [
+StSpotterSource >> order [
 
 	^ order ifNil: [ self class order ]
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> order: aNumber [
+StSpotterSource >> order: aNumber [
 
 	^ order
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> query [
+StSpotterSource >> query [
 
 	^ query ifNil: [ query := StQuery new ]
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> query: aQuery [
+StSpotterSource >> query: aQuery [
 
 	query := aQuery
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> render: anEntry [
+StSpotterSource >> render: anEntry [
 		
 	^ anEntry render
 ]
 
 { #category : 'private' }
-StSpotterProcessor >> searchInContext: aSpotterContext [
+StSpotterSource >> searchInContext: aSpotterContext [
 
 	context := aSpotterContext.
 	query := aSpotterContext query
 ]
 
 { #category : 'configuration' }
-StSpotterProcessor >> showForEmptyQuery [
+StSpotterSource >> showForEmptyQuery [
 
 	^ false
 ]
 
 { #category : 'filtering' }
-StSpotterProcessor >> stop [
+StSpotterSource >> stop [
 
 	running := false
 ]
 
 { #category : 'accessing' }
-StSpotterProcessor >> title [
+StSpotterSource >> title [
 
 	^ self class title
 ]
 
 { #category : 'private' }
-StSpotterProcessor >> toggleCategory: aTag [
+StSpotterSource >> toggleCategory: aTag [
 	"The query does not change: take another one."
 
 	self query: (self query toggling: aTag)

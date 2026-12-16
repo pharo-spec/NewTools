@@ -1,25 +1,25 @@
-Extension { #name : 'StSpotterProcessor' }
+Extension { #name : 'StSpotterSource' }
 
 { #category : '*NewTools-Spotter' }
-StSpotterProcessor >> headerCategoryFor: aLink on: aSpotterPresenter [
+StSpotterSource >> headerCategoryFor: aLink on: aSpotterPresenter [
 
 	^ aSpotterPresenter headerCategoryFor: aLink
 ]
 
 { #category : '*NewTools-Spotter' }
-StSpotterProcessor >> labelForClasses [
+StSpotterSource >> labelForClasses [
 
 	^ '#Classes'
 ]
 
 { #category : '*NewTools-Spotter' }
-StSpotterProcessor >> labelForImplementors [
+StSpotterSource >> labelForImplementors [
 
 	^ '#Implementors'
 ]
 
 { #category : '*NewTools-Spotter' }
-StSpotterProcessor >> labelForPackages [
+StSpotterSource >> labelForPackages [
 
 	^ '#Packages'
 ]

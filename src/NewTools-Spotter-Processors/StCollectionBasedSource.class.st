@@ -1,34 +1,34 @@
 "
-I am an abstract processor that is used when the results collection already exists or this is really cheap to calculate.
+I am an abstract source that is used when the results collection already exists or this is really cheap to calculate.
 "
 Class {
-	#name : 'StCollectionBasedProcessor',
-	#superclass : 'StSpotterProcessor',
+	#name : 'StCollectionBasedSource',
+	#superclass : 'StSpotterSource',
 	#category : 'NewTools-Spotter-Processors-Processors',
 	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Processors'
 }
 
 { #category : 'testing' }
-StCollectionBasedProcessor class >> isAbstract [ 
+StCollectionBasedSource class >> isAbstract [ 
 
-	^ self = StCollectionBasedProcessor 
+	^ self = StCollectionBasedSource 
 ]
 
 { #category : 'filtering' }
-StCollectionBasedProcessor >> collection [
+StCollectionBasedSource >> collection [
 
 	^ self subclassResponsibility 
 ]
 
 { #category : 'filtering' }
-StCollectionBasedProcessor >> newEntryOn: anElement [
+StCollectionBasedSource >> newEntryOn: anElement [
 
 	^ self subclassResponsibility 
 ]
 
 { #category : 'filtering' }
-StCollectionBasedProcessor >> newTextFilteringSource [
+StCollectionBasedSource >> newTextFilteringIterator [
 
 	^ ((StCollectionIterator on: self collection) 
 			collect: [ :each | self newEntryOn: each ]) 

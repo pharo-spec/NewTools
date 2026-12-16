@@ -11,7 +11,7 @@ Class {
 { #category : 'helpers' }
 StSpotterTest >> implementorsHeader [
 
-	^ (spotter newSpotterHeaderPresenter: StCompleshionProcessor new)
+	^ (spotter newSpotterHeaderPresenter: StCompleshionSource new)
 		  type: StMethodEntry;
 		  yourself
 ]
@@ -47,10 +47,10 @@ StSpotterTest >> testDiveInHeaderSelectsItsCategory [
 StSpotterTest >> testDiveInPackagesHeaderSelectsItsCategory [
 
 	| link |
-	link := (StSpotterCandidateLink value: (StPackageEntry on: Object package)) processorLink: StCompleshionProcessor new asStSpotterProcessorLink.
+	link := (StSpotterCandidateLink value: (StPackageEntry on: Object package)) sourceLink: StCompleshionSource new asStSpotterSourceLink.
 	spotter searchText text: 'Kernel'.
 
-	(link value headerCategoryForUnifiedProcessor: link on: spotter) diveIn.
+	(link value headerCategoryForUnifiedSource: link on: spotter) diveIn.
 
 	self assert: spotter searchText text equals: '#Packages Kernel'
 ]

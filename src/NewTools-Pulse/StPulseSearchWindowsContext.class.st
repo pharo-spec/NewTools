@@ -7,9 +7,9 @@ Class {
 }
 
 { #category : 'accessing' }
-StPulseSearchWindowsContext >> associatedProcessors [
+StPulseSearchWindowsContext >> associatedSources [
 
-	^ { StWindowsProcessor }
+	^ { StWindowsSource }
 ]
 
 { #category : 'accessing' }

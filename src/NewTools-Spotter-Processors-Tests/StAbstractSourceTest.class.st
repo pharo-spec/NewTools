@@ -1,59 +1,53 @@
 Class {
-	#name : 'StAbstractProcessorTest',
+	#name : 'StAbstractSourceTest',
 	#superclass : 'TestCase',
 	#instVars : [
 		'text',
 		'candidates',
 		'context',
-		'processor',
-		'stream'
+		'stream',
+		'source'
 	],
 	#category : 'NewTools-Spotter-Processors-Tests',
 	#package : 'NewTools-Spotter-Processors-Tests'
 }
 
 { #category : 'testing' }
-StAbstractProcessorTest class >> isAbstract [ 
+StAbstractSourceTest class >> isAbstract [ 
 
-	^ self == StAbstractProcessorTest
+	^ self == StAbstractSourceTest
 ]
 
 { #category : 'asserting' }
-StAbstractProcessorTest >> assertQuantityOfResults: anInteger [ 
+StAbstractSourceTest >> assertQuantityOfResults: anInteger [ 
 	
 	self assert: candidates results size equals: anInteger
 ]
 
 { #category : 'asserting' }
-StAbstractProcessorTest >> assertResultsIncludes: anElement [ 
+StAbstractSourceTest >> assertResultsIncludes: anElement [ 
 	
 	self assert: ((candidates results collect: [:each | each content]) includes: anElement)
 ]
 
 { #category : 'asserting' }
-StAbstractProcessorTest >> denyResultsIncludes: anElement [ 
+StAbstractSourceTest >> denyResultsIncludes: anElement [ 
 
 	self deny: ((candidates results collect: [:each | each content]) includes: anElement )
 ]
 
-{ #category : 'tests' }
-StAbstractProcessorTest >> processor [
-
-	^ self subclassResponsibility 
-]
-
 { #category : 'testing' }
-StAbstractProcessorTest >> rerunWithText: aText [ 
+StAbstractSourceTest >> rerunWithText: aText [ 
 	
 	text := aText.
 	context search: aText.
 	context text: aText.
 	candidates reset.
-	processor filterInContext: context
+	source filterInContext: context
 ]
 
 { #category : 'tests' }
-StAbstractProcessorTest >> runForText: aText [
+StAbstractSourceTest >> runForText: aText [
 
 	candidates := StMockCandidatesList new.
 	text := aText.
@@ -67,13 +61,19 @@ StAbstractProcessorTest >> runForText: aText [
 		search: text;
 		yourself.
 
-	processor := self processor.
+	source := self source.
 			
-	processor filterInContext: context.
+	source filterInContext: context.
 ]
 
 { #category : 'tests' }
-StAbstractProcessorTest >> testSearchingInvalidTextDoesNotReturnResult [
+StAbstractSourceTest >> source [
+
+	^ self subclassResponsibility 
+]
+
+{ #category : 'tests' }
+StAbstractSourceTest >> testSearchingInvalidTextDoesNotReturnResult [
 
 	self runForText: 'assdsadasdsada'.
 	self assert: candidates results isEmpty

@@ -1,6 +1,6 @@
 "
-I wrap the return elements from the spotter processor. 
-As the processor returns different elements I add the behaviour required to show the element. 
+I wrap the return elements from the spotter source. 
+As the source returns different elements I add the behaviour required to show the element. 
 
 Also, I redirect the messages that should be answer by my content
 "
@@ -96,7 +96,7 @@ StEntry >> hash [
 ]
 
 { #category : 'spotter-extensions' }
-StEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
+StEntry >> headerCategoryForUnifiedSource: aLink on: aSpotterPresenter [
 
 	^ aSpotterPresenter headerCategoryFor: aLink
 ]

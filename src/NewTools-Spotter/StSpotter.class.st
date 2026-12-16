@@ -2,19 +2,19 @@
 When exploring the system, is useful to have a single entry point that will allow users to search for different component of the system. 
 Spotter provides such entry point and is usually available by pressing <meta+enter>.
 
-Spotter is just a front-end to show the result of different processors (see *StSpotterProcessor*) that provide results. Those processors can be configured in different ways and will provide different access options. 
+Spotter is just a front-end to show the result of different sources (see *StSpotterSource*) that provide results. Those sources can be configured in different ways and will provide different access options. 
 
-Some known processors and options are: 
+Some known sources and options are: 
 
-## Classes processor: 
+## Classes source: 
 - Type #classes in the search bar
 - Press <meta+b>
 
-## Implementors processor: 
+## Implementors source: 
 - Type #implementors in the search bar
 - Press <meta+m>
 
-## Senders processor: 
+## Senders source: 
 - Type #senders in the search bar
 - Press <meta+n>
 "
@@ -325,7 +325,7 @@ StSpotter >> addNextEntriesAt: index [
 	presenters := resultList presenters.
 	(presenters at: index) isHeader ifTrue: [ ^ self ].
 	(index = presenters size or: [ (presenters at: index + 1) isHeader ]) ifFalse: [ ^ self ].
-	self model addNextEntriesOf: (presenters at: index) model processor thenDo: [ self flushPendingUpdates ]
+	self model addNextEntriesOf: (presenters at: index) model source thenDo: [ self flushPendingUpdates ]
 ]
 
 { #category : 'initialization' }
@@ -384,7 +384,7 @@ StSpotter >> addTipsPanel [
 { #category : 'private' }
 StSpotter >> configureModel: aModel [
 
-	aModel whenAmountChangedDo: [ :processor :amount | self updateResultProcessor: processor amount: amount ]
+	aModel whenAmountChangedDo: [ :source :amount | self updateResultSource: source amount: amount ]
 ]
 
 { #category : 'private - actions' }
@@ -447,10 +447,10 @@ StSpotter >> handleKeyEvent: anEvent [
 StSpotter >> headerCategoryFor: aLink [
 
 	^ categories
-		  at: aLink processor
+		  at: aLink source
 		  ifAbsentPut: [
-			  (self newSpotterHeaderPresenter: aLink processor)
-				  finalAmount: (amounts at: aLink processor ifAbsent: [ nil ]);
+			  (self newSpotterHeaderPresenter: aLink source)
+				  finalAmount: (amounts at: aLink source ifAbsent: [ nil ]);
 				  yourself ]
 ]
 
@@ -460,7 +460,7 @@ StSpotter >> headerCategoryUnifiedFor: aLink [
 	^ categories 
 		at: aLink value class
 		ifAbsentPut: [ 
-			(self newSpotterHeaderPresenter: aLink processor)
+			(self newSpotterHeaderPresenter: aLink source)
 				type: aLink value class;
 				yourself ]
 ]
@@ -564,10 +564,10 @@ StSpotter >> initializeWindow: aWindowPresenter [
 			self class windowClosed ];
 		centered.
 
-	self model processors do: [ :each |
+	self model sources do: [ :each |
 		each
 			installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aProcessor | self updateSearchFromProcessor: aProcessor ] ]
+			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ]
 ]
 
 { #category : 'testing' }
@@ -634,9 +634,9 @@ StSpotter >> newSpotterCandidateLinkPresenter: aLink [
 ]
 
 { #category : 'private - factory' }
-StSpotter >> newSpotterHeaderPresenter: aProcessor [
+StSpotter >> newSpotterHeaderPresenter: aSource [
 
-	^ (self instantiate: StSpotterHeaderPresenter on: aProcessor)
+	^ (self instantiate: StSpotterHeaderPresenter on: aSource)
 		  nested: self currentQuery hasAnyCategory;
 		  whenDiveInDo: [ :header | self diveIn: header ];
 		  whenDiveOutDo: [ self diveOut ];
@@ -696,7 +696,7 @@ StSpotter >> queuedUpdateResultList [
 	[ queue isEmpty ] whileFalse: [
 		| link header |
 		link := queue removeFirst.
-		header := link processor headerCategoryFor: link on: self.
+		header := link source headerCategoryFor: link on: self.
 		(header includesLink: link) ifFalse: [ header addCandidate: link inSpotter: self ] ].
 
 	presenters := (categories values sorted: [ :each | each order ] ascending) flatCollect: [ :each | each withCandidates ].
@@ -883,10 +883,10 @@ StSpotter >> updateResultList: aCandidateLink [
 ]
 
 { #category : 'private - updating' }
-StSpotter >> updateResultProcessor: processor amount: amount [
-	"The header of processor may not exist yet: it is created when the search ends."
+StSpotter >> updateResultSource: source amount: amount [
+	"The header of source may not exist yet: it is created when the search ends."
 
-	mutex critical: [ amounts at: processor put: amount ]
+	mutex critical: [ amounts at: source put: amount ]
 ]
 
 { #category : 'private - updating' }
@@ -896,7 +896,7 @@ StSpotter >> updateSearch: aString [
 ]
 
 { #category : 'private - updating' }
-StSpotter >> updateSearchFromProcessor: aProcessor [
+StSpotter >> updateSearchFromSource: aSource [
 
-	self showQuery: aProcessor query
+	self showQuery: aSource query
 ]

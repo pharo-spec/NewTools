@@ -1,54 +1,54 @@
 "
-I am a simple processor that returns all the world menu entries. 
+I am a simple source that returns all the world menu entries. 
 "
 Class {
-	#name : 'StWorldMenuProcessor',
-	#superclass : 'StSpotterProcessor',
+	#name : 'StWorldMenuSource',
+	#superclass : 'StSpotterSource',
 	#category : 'NewTools-Spotter-Processors-Processors',
 	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Processors'
 }
 
 { #category : 'default-settings' }
-StWorldMenuProcessor class >> defaultEnabled [
+StWorldMenuSource class >> defaultEnabled [
 
 	^ true
 ]
 
 { #category : 'accessing' }
-StWorldMenuProcessor class >> order [
+StWorldMenuSource class >> order [
 	
 	^ 150
 ]
 
 { #category : 'accessing' }
-StWorldMenuProcessor class >> title [
+StWorldMenuSource class >> title [
 
 	^ 'Menu'
 ]
 
 { #category : 'filtering' }
-StWorldMenuProcessor >> askingForMenu [
+StWorldMenuSource >> askingForMenu [
 	"A selected category other than #menu excludes the menu entries."
 
 	^ self query hasAnyCategory not or: [ self query hasCategoryMatching: #menu ]
 ]
 
 { #category : 'filtering' }
-StWorldMenuProcessor >> executeQuery [
+StWorldMenuSource >> executeQuery [
 
 	self askingForMenu ifFalse: [ ^ self ].
 	^ super executeQuery
 ]
 
 { #category : 'spotter-api' }
-StWorldMenuProcessor >> isRelevantForQuery: aQuery [
+StWorldMenuSource >> isRelevantForQuery: aQuery [
 
 	^ true
 ]
 
 { #category : 'filtering' }
-StWorldMenuProcessor >> newTextFilteringSource [
+StWorldMenuSource >> newTextFilteringIterator [
 
 	^ ((StGeneratorBlockIterator
 		on: [ :aValuable | self currentWorld worldMenu withAllLeafItemsDo: aValuable ])
@@ -56,7 +56,7 @@ StWorldMenuProcessor >> newTextFilteringSource [
 ]
 
 { #category : 'configuration' }
-StWorldMenuProcessor >> showForEmptyQuery [
+StWorldMenuSource >> showForEmptyQuery [
 
 	^ true
 ]

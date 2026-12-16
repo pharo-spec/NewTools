@@ -1,9 +1,9 @@
 "
-a link with a `StSpotterProcessorLink>>#processor`.
+a link with a `StSpotterSourceLink>>#source`.
 it is intended to work as element of a linked list.
 "
 Class {
-	#name : 'StSpotterProcessorLink',
+	#name : 'StSpotterSourceLink',
 	#superclass : 'DoubleLink',
 	#instVars : [
 		'headLink',
@@ -16,19 +16,19 @@ Class {
 }
 
 { #category : 'accessing' }
-StSpotterProcessorLink class >> from: aDoubleLink [
+StSpotterSourceLink class >> from: aDoubleLink [
 
 	
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> asStSpotterProcessorLink [
+StSpotterSourceLink >> asStSpotterSourceLink [
 
 	^ self
 ]
 
 { #category : 'actions' }
-StSpotterProcessorLink >> clear [
+StSpotterSourceLink >> clear [
 
 	self
 		headLink: nil;
@@ -38,52 +38,52 @@ StSpotterProcessorLink >> clear [
 ]
 
 { #category : 'displaying' }
-StSpotterProcessorLink >> displayStringOn: stream [
+StSpotterSourceLink >> displayStringOn: stream [
 	stream 
-		nextPutAll: 'Processor link: ';
-		nextPutAll: self processor title asString
+		nextPutAll: 'Source link: ';
+		nextPutAll: self source title asString
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> headLink [
+StSpotterSourceLink >> headLink [
 	^ headLink
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> headLink: anObject [
+StSpotterSourceLink >> headLink: anObject [
 	headLink := anObject
 ]
 
 { #category : 'actions' }
-StSpotterProcessorLink >> incrementSize [
+StSpotterSourceLink >> incrementSize [
 
 	size := self size + 1
 ]
 
 { #category : 'testing' }
-StSpotterProcessorLink >> isEmpty [
+StSpotterSourceLink >> isEmpty [
 
 	^ self headLink isNil
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> processor [
-
-	^ self value
-]
-
-{ #category : 'accessing' }
-StSpotterProcessorLink >> size [
+StSpotterSourceLink >> size [
 
 	^ size ifNil: [ size := 0 ]
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> tailLink [
+StSpotterSourceLink >> source [
+
+	^ self value
+]
+
+{ #category : 'accessing' }
+StSpotterSourceLink >> tailLink [
 	^ tailLink
 ]
 
 { #category : 'accessing' }
-StSpotterProcessorLink >> tailLink: anObject [
+StSpotterSourceLink >> tailLink: anObject [
 	tailLink := anObject
 ]

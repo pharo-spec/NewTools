@@ -14,7 +14,7 @@ StCompleshionNamesFetcher instanceOnCollectionNames
 
 ## Usage
 
-1. `StCompleshionSource` creates me (`packagesWith:`, `globalsWith:`, `selectorsWith:`) and puts me in a `CoFetcherSequence`.
+1. `StCompleshionIterator` creates me (`packagesWith:`, `globalsWith:`, `selectorsWith:`) and puts me in a `CoFetcherSequence`.
 2. The sequence reads me when the previous fetchers are exhausted.
 
 ## Implementation Notes

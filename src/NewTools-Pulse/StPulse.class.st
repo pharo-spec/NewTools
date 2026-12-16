@@ -2,19 +2,19 @@
 When exploring the system, is useful to have a single entry point that will allow users to search for different component of the system.
 Spotter provides such entry point and is usually available by pressing <meta+enter>.
 
-Pulse is a remake of Spotter, a front-end to show the result of different processors that provide results. Those processors can be configured in different ways and will provide different access options.
+Pulse is a remake of Spotter, a front-end to show the result of different sources that provide results. Those sources can be configured in different ways and will provide different access options.
 
 The idea is to divide the old Spotter in 3 tabs:
 •  Environment for classes, methods, packages
 •  Windows for every open window in the image
 •  Tools for menu items
 
-Some known processors and options are (You can see most of the information needed in the help icon when you open the tool):
+Some known sources and options are (You can see most of the information needed in the help icon when you open the tool):
 
-Classes processor:
+Classes source:
 •	Type #classes in the search bar
 •	Press <meta+b>
-Implementors processor:
+Implementors source:
 •	Type #implementors in the search bar
 •	Press <meta+m>
 
@@ -398,22 +398,22 @@ StPulse >> addPreviewPanelTo: contentsLayout [
 ]
 
 { #category : 'initialization' }
-StPulse >> addProcessors: aWindowPresenter [
+StPulse >> addSources: aWindowPresenter [
 
-	(self model processorsForContext: self environmentContext) do: [ :each | 
+	(self model sourcesForContext: self environmentContext) do: [ :each | 
 		each new
 		installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aProcessor | self updateSearchFromProcessor: aProcessor ] ].
+			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ].
 	
-	(self model processorsForContext: self windowsContext) do: [ :each | 
+	(self model sourcesForContext: self windowsContext) do: [ :each | 
 		each new
 		installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aProcessor | self updateSearchFromProcessor: aProcessor ] ].
+			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ].
 		
-	(self model processorsForContext: self toolsContext) do: [ :each | 
+	(self model sourcesForContext: self toolsContext) do: [ :each | 
 		each new
 		installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aProcessor | self updateSearchFromProcessor: aProcessor ] ]
+			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ]
 ]
 
 { #category : 'private - accessing' }
@@ -737,7 +737,7 @@ StPulse >> initializeWindow: aWindowPresenter [
 			self class windowClosed ];
 		whenResizingDo: [ :ann | self preferredExtent: ann newSize ];
 		centered.
-	self addProcessors: aWindowPresenter
+	self addSources: aWindowPresenter
 ]
 
 { #category : 'testing' }
@@ -934,11 +934,11 @@ StPulse >> updateSearch [
 ]
 
 { #category : 'private - updating' }
-StPulse >> updateSearchFromProcessor: aProcessor [
+StPulse >> updateSearchFromSource: aSource [
 	| searchText |
 	
 	searchText := (String streamContents:  [ :stream |
-		stream << aProcessor query textInSearchBar. 
+		stream << aSource query textInSearchBar. 
 		searchPresenter text trimBoth ifNotEmpty: [ :aString | 
 			stream space.
 			stream << (' ' join: (aString substrings reject: [ :each | each trimLeft first = $# ])) ] ]).

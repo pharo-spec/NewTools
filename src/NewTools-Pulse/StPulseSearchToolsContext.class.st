@@ -7,9 +7,9 @@ Class {
 }
 
 { #category : 'accessing' }
-StPulseSearchToolsContext >> associatedProcessors [
+StPulseSearchToolsContext >> associatedSources [
 
-	^ { StWorldMenuProcessor }
+	^ { StWorldMenuSource }
 ]
 
 { #category : 'accessing' }

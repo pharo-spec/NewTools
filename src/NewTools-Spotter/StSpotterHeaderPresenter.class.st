@@ -1,6 +1,6 @@
 "
 A presenter to display a group of results.
-Each processor define a group. 
+Each source define a group. 
 Each group has a list of children (instances of *StSpotterCandidateListPresenter). 
 
 "
@@ -179,9 +179,9 @@ StSpotterHeaderPresenter >> prepareAsPackages [
 ]
 
 { #category : 'accessing - model' }
-StSpotterHeaderPresenter >> setModelBeforeInitialization: aProcessor [
+StSpotterHeaderPresenter >> setModelBeforeInitialization: aSource [
 
-	model := aProcessor
+	model := aSource
 ]
 
 { #category : 'accessing' }

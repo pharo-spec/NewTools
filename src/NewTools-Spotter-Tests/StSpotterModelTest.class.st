@@ -40,10 +40,10 @@ StSpotterModelTest >> testOnlyTheLastSearchRemains [
 ]
 
 { #category : 'tests' }
-StSpotterModelTest >> testStoppedProcessorEndsItsSearch [
+StSpotterModelTest >> testStoppedSourceEndsItsSearch [
 
-	| processor context |
-	processor := StWindowsProcessor new.
+	| source context |
+	source := StWindowsSource new.
 	context := StSpotterContext new
 		           stream: (StSpotterStream new
 				            onAddedSelector: #addCandidate:in:;
@@ -52,10 +52,10 @@ StSpotterModelTest >> testStoppedProcessorEndsItsSearch [
 		           text: '';
 		           search: '';
 		           yourself.
-	processor searchInContext: context.
-	processor stop.
+	source searchInContext: context.
+	source stop.
 
-	processor executeQuery.
+	source executeQuery.
 
 	self assertEmpty: context stream receiver
 ]
