@@ -481,7 +481,7 @@ StProcessBrowser >> selectedContext [
 { #category : 'private - accessing' }
 StProcessBrowser >> selectedProcess [
 
-	^ processListPresenter ifNotNil: #selectedItem
+	^ processListPresenter ifNotNil: [ :aPresenter | aPresenter selectedItem ]
 ]
 
 { #category : 'actions' }

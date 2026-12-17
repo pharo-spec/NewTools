@@ -37,7 +37,7 @@ EpLogBrowserOperationVisitor >> behaviorNamed: aSymbol ifPresent: presentBlock [
 
 	^ (environment classOrTraitNamed: aSymbol)
 		  ifNil: [ InformativeNotification signal: 'Cannot find ' , aSymbol ]
-		  ifNotNil: presentBlock
+		  ifNotNil: [ :aBehavior | presentBlock cull: aBehavior ]
 ]
 
 { #category : 'private' }

@@ -561,7 +561,7 @@ CavroisWindowManager >> allCurrentWindows [
 	5 timesRepeat: [ Smalltalk garbageCollect ].
 	^ self currentWorld windowsSatisfying: [ :w |
 			  (w hasProperty: #isClosed) not and:
-				  (w isCollapsed not and: (w isKindOf: SpDialogWindowMorph) not) ]
+				  [ w isCollapsed not and: [ (w isKindOf: SpDialogWindowMorph) not ] ] ]
 ]
 
 { #category : 'accessing' }
@@ -667,7 +667,7 @@ CavroisWindowManager >> handleCellWindowDrop: aWindow at: aPoint [
 
 	| closestPlaceHolder closestDistance |
 	((aWindow isKindOf: SystemWindow) or:
-		 (aWindow isKindOf: SpWindowMorph)) ifFalse: [ ^ self ].
+		 [ aWindow isKindOf: SpWindowMorph ]) ifFalse: [ ^ self ].
 	closestPlaceHolder := nil.
 	closestDistance := Float infinity.
 
@@ -731,7 +731,7 @@ CavroisWindowManager >> initializeBlocks [
 			UIManager default defer: [ self applyWorldResize ] ].
 
 	WorldMorph dragActionBlock: [ :aClient |
-			((aClient isKindOf: SystemWindow) or: (aClient isKindOf: SpWindowMorph)) ifTrue: [
+			((aClient isKindOf: SystemWindow) or: [ aClient isKindOf: SpWindowMorph ]) ifTrue: [
 					self cellSize ifNotNil: [
 							| dragProcess |
 							self cellDisplay.
@@ -851,7 +851,7 @@ CavroisWindowManager >> removeVisualPlaceholders [
 		thenDo: [ :morph | morph delete ].
 	World submorphs
 		select: [ :morph |
-			morph visible = false and: (morph hasProperty: #isClosed) not ]
+			morph visible = false and: [ (morph hasProperty: #isClosed) not ] ]
 		thenDo: [ :morph | morph visible: true ]
 ]
 

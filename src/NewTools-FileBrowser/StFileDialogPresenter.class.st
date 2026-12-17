@@ -75,7 +75,7 @@ StFileDialogPresenter class >> chooseModalIfNone: aBlock [
 
 	"Return selected item immediately (blocking/modal). Returns nil if no valid item selected"
 
-	^ self chooseModal ifNil: aBlock
+	^ self chooseModal ifNil: [ aBlock value ]
 ]
 
 { #category : 'examples' }
