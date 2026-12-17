@@ -18,7 +18,7 @@ StPackageEntry class >> prepareUnifiedHeaderDescriptionFor: aHeaderPresenter [
 { #category : 'converting' }
 StPackageEntry >> asHistoryEntry [
 
-	^ StHistoryPackageEntry new: self
+	^ StHistoryPackageEntry on: content
 ]
 
 { #category : 'accessing' }
@@ -37,6 +37,12 @@ StPackageEntry >> displayStringOn: aStream [
 StPackageEntry >> doEvaluate [
 
 	content browse
+]
+
+{ #category : 'spotter-extensions' }
+StPackageEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
+
+	^ aSpotterPresenter headerCategoryUnifiedFor: aCandidate
 ]
 
 { #category : 'accessing' }

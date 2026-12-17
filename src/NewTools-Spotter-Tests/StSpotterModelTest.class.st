@@ -6,44 +6,45 @@ Class {
 }
 
 { #category : 'tests' }
-StSpotterModelTest >> testAnnounceQueryEndedIsSentOnce [
-	| model count |
+StSpotterModelTest >> testEntriesStayGroupedBySource [
 
-	self skipOnPharoCITestingEnvironment.
+	| search history windows |
+	search := StSpotterSearch newSearch: '' on: StSpotter new.
+	history := StHistorySource new.
+	windows := StWindowsSource new.
+	search
+		addCandidate: 1 in: history;
+		addCandidate: 2 in: windows;
+		addCandidate: 3 in: history.
 
-	count := 0.
-	(model := StSpotterModel new)
-		whenQueryEndedDo: [ count := count + 1 ].
-
-	[ 
-		model processSearch: 'Object' on: StSpotter new.
-	] fork.
-	
-	self waitUntilEnded: model.
-	
-	self assert: count equals: 1.
+	self assertCollection: search entries equals: #( 1 3 2 )
 ]
 
 { #category : 'tests' }
-StSpotterModelTest >> testSpotterModelShouldWaitToPerformActualSearch [
+StSpotterModelTest >> testOnlyTheLastSearchRemains [
 
-	| model started semaphore |
-	model := StSpotterModel new.
-	started := false.
-	semaphore := Semaphore new.
+	| model spotter |
+	self skipOnPharoCITestingEnvironment.
+	spotter := StSpotter new.
+	model := spotter model.
 
-	[
-		model whenQueryStartedDo: [
-			started := true.
-			semaphore signal ].
+	[ #( 'p' 'pr' 'pri' 'print' ) do: [ :each | model processSearch: each on: spotter ].
+	self waitUntilEnded: model.
 
-		model processSearch: 'Object' on: StSpotter new.
+	self assert: model isSearchFinished.
+	self assert: model activeSearch searchText equals: 'print' ] ensure: [ model stopProcessing ]
+]
 
-		self deny: started.
-		self assert: (semaphore waitTimeoutMilliseconds: 100).
-		self deny: started.
+{ #category : 'tests' }
+StSpotterModelTest >> testStoppedSourceEndsItsSearch [
 
-		self deny: (semaphore waitTimeoutSeconds: 5).
-		self assert: started ]
-		ensure: [ model stopProcessing ]
+	| source search |
+	source := StWindowsSource new.
+	search := StSpotterSearch newSearch: '' on: StSpotter new.
+	source searchInContext: search newContext.
+	source stop.
+
+	source executeSearch.
+
+	self assertEmpty: search entries
 ]

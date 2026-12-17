@@ -24,7 +24,7 @@ StMethodEntry >> accept: aSpotter [
 { #category : 'converting' }
 StMethodEntry >> asHistoryEntry [
 
-	^ StHistoryMethodEntry new: self
+	^ StHistoryMethodEntry on: content
 ]
 
 { #category : 'accessing' }
@@ -46,9 +46,9 @@ StMethodEntry >> doEvaluate [
 ]
 
 { #category : 'spotter-extensions' }
-StMethodEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
+StMethodEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
 
-	^ aSpotterPresenter headerCategoryUnifiedFor: aLink
+	^ aSpotterPresenter headerCategoryUnifiedFor: aCandidate
 ]
 
 { #category : 'accessing' }

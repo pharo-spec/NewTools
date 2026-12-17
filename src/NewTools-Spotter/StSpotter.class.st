@@ -2,19 +2,19 @@
 When exploring the system, is useful to have a single entry point that will allow users to search for different component of the system. 
 Spotter provides such entry point and is usually available by pressing <meta+enter>.
 
-Spotter is just a front-end to show the result of different processors (see *StSpotterProcessor*) that provide results. Those processors can be configured in different ways and will provide different access options. 
+Spotter is just a front-end to show the result of different sources (see *StSpotterSource*) that provide results. Those sources can be configured in different ways and will provide different access options. 
 
-Some known processors and options are: 
+Some known sources and options are: 
 
-## Classes processor: 
+## Classes source: 
 - Type #classes in the search bar
 - Press <meta+b>
 
-## Implementors processor: 
+## Implementors source: 
 - Type #implementors in the search bar
 - Press <meta+m>
 
-## Senders processor: 
+## Senders source: 
 - Type #senders in the search bar
 - Press <meta+n>
 "
@@ -28,12 +28,10 @@ Class {
 		'previewContainer',
 		'categories',
 		'mutex',
-		'spinner',
 		'tip',
 		'queue',
-		'updating',
 		'lastSelectedEntry',
-		'lastUpdateTime'
+		'amounts'
 	],
 	#classVars : [
 		'History',
@@ -100,11 +98,11 @@ StSpotter class >> hideTips [
 ]
 
 { #category : 'private' }
-StSpotter class >> historize: aCandidateLink [
+StSpotter class >> historize: anEntry [
 
-	self basicHistory 
-		removeAllSuchThat: [ :each | each value = aCandidateLink value ];
-		addFirst: aCandidateLink
+	self basicHistory
+		removeAllSuchThat: [ :each | each = anEntry ];
+		addFirst: anEntry
 ]
 
 { #category : 'accessing' }
@@ -180,12 +178,6 @@ StSpotter class >> openOn: aModel [
 	self reset.
 	spotter := self on: aModel.
 	^ spotter openModal
-]
-
-{ #category : 'instance creation' }
-StSpotter class >> openOnOrigin: anObject [
-
-	^ self openOn: (StSpotterModel newOrigin: anObject)
 ]
 
 { #category : 'instance creation' }
@@ -318,11 +310,22 @@ StSpotter >> activate: aPresenter [
 ]
 
 { #category : 'private - actions' }
-StSpotter >> activateLink: aCandidateLink [
+StSpotter >> activateCandidate: aCandidate [
 
 	self window close.
-	self historize: aCandidateLink.
-	aCandidateLink value evaluateFor: self
+	self historize: aCandidate entry.
+	aCandidate entry evaluateFor: self
+]
+
+{ #category : 'private' }
+StSpotter >> addNextEntriesAt: index [
+	"On the last result of a section, ask for the following ones: they are there when the user moves down again."
+
+	| presenters |
+	presenters := resultList presenters.
+	(presenters at: index) isHeader ifTrue: [ ^ self ].
+	(index = presenters size or: [ (presenters at: index + 1) isHeader ]) ifFalse: [ ^ self ].
+	self model addNextEntriesOf: (presenters at: index) model source thenDo: [ self flushPendingUpdates ]
 ]
 
 { #category : 'initialization' }
@@ -378,56 +381,30 @@ StSpotter >> addTipsPanel [
 			 yourself)
 ]
 
-{ #category : 'private' }
-StSpotter >> allowUIToDraw [
+{ #category : 'private - actions' }
+StSpotter >> currentQuery [
 
-	"5 is a magic number we tested is enough to allow the UI to display the spotter"
-	5 timesRepeat: [ Processor yield ].
-
-]
-
-{ #category : 'private' }
-StSpotter >> configureModel: aModel [ 
-
-	aModel 
-		whenNoResultsDo: [ self removeAllResults ];
-		"whenSearchUpdatedDo: [ :aCandidateLink | 
-			self updateResultList: aCandidateLink ];"
-		whenAmountChangedDo: [ :processor :amount | 
-			self updateResultProcessor: processor amount: amount ];
-		whenQueryStartedDo: [ self showSpinner ];
-		whenQueryEndedDo: [ self hideSpinner ]
+	^ StQuery from: searchText text
 ]
 
 { #category : 'private' }
 StSpotter >> defaultModel [
 
 	^ self newModel
-		in: [ :this | self configureModel: this ];
-		yourself
 ]
 
 { #category : 'private - actions' }
-StSpotter >> diveInProcessor: aProcessor [
+StSpotter >> diveIn: aHeader [
+	"Show only the section of aHeader: its category replaces the ones in the search text."
 
-	self model schedule: [
-		self showSpinner.
-		self resetLastSelectedEntry.
-		self removeAllResults.
-		self model pushStepForProcessor: aProcessor.
-		resultList verticalAlignment desiredVisibleRow: 1.
-		searchText text: '' ]
+	self searchCategories: { aHeader category }
 ]
 
 { #category : 'private - actions' }
 StSpotter >> diveOut [
+	"Show all the sections again."
 
-	self resetLastSelectedEntry.
-	self removeAllResults.
-	self model popStep.
-	self model lastSearchText ifNotNil: [ :aString | 
-		searchText text: aString.
-		searchText cursorPositionIndex: aString size + 1 ]
+	self searchCategories: #(  )
 ]
 
 { #category : 'actions' }
@@ -440,18 +417,15 @@ StSpotter >> feedTip [
 { #category : 'private - updating' }
 StSpotter >> flushPendingUpdates [
 
-	self defer: [ 
-		self model schedule: [ 
-			mutex critical: [ 
-				[ 
-				self queuedUpdateResultList.
-				lastUpdateTime := Time millisecondClockValue ]
-					on: Exception
-					fork: [ :e | 
-						"Allow halts and that, but eat errors (since otherwise, ugly things can happen)"
-						(e isKindOf: Error)
-							ifTrue: [ ('Spotter error: ' , e printString) newLineTrace ]
-							ifFalse: [ e pass ] ] ] ] ]
+	self defer: [
+		mutex critical: [
+			[ self queuedUpdateResultList ]
+				on: Exception
+				fork: [ :e |
+					"Allow halts and that, but eat errors (since otherwise, ugly things can happen)"
+					(e isKindOf: Error)
+						ifTrue: [ ('Spotter error: ' , e printString) newLineTrace ]
+						ifFalse: [ e pass ] ] ] ]
 ]
 
 { #category : 'private' }
@@ -462,34 +436,31 @@ StSpotter >> handleKeyEvent: anEvent [
 ]
 
 { #category : 'private - updating' }
-StSpotter >> headerCategoryFor: aLink [
+StSpotter >> headerCategoryFor: aCandidate [
 
-	^ categories 
-		at: aLink processor
-		ifAbsentPut: [ self newSpotterHeaderPresenter: aLink processor ]
+	^ categories
+		  at: aCandidate source
+		  ifAbsentPut: [
+			  (self newSpotterHeaderPresenter: aCandidate source)
+				  finalAmount: (amounts at: aCandidate source ifAbsent: [ nil ]);
+				  yourself ]
 ]
 
 { #category : 'private - updating' }
-StSpotter >> headerCategoryUnifiedFor: aLink [
+StSpotter >> headerCategoryUnifiedFor: aCandidate [
 
-	^ categories 
-		at: aLink value class
-		ifAbsentPut: [ 
-			(self newSpotterHeaderPresenter: aLink processor)
-				type: aLink value class;
-				yourself ]
+	^ categories
+		  at: aCandidate entry class
+		  ifAbsentPut: [
+			  (self newSpotterHeaderPresenter: aCandidate source)
+				  type: aCandidate entry class;
+				  yourself ]
 ]
 
 { #category : 'private - actions' }
-StSpotter >> hideSpinner [
+StSpotter >> historize: anEntry [
 
-	self defer: [ spinner hide ]
-]
-
-{ #category : 'private - actions' }
-StSpotter >> historize: aCandidateLink [
-
-	self class historize: aCandidateLink
+	self class historize: anEntry
 ]
 
 { #category : 'initialization' }
@@ -497,8 +468,8 @@ StSpotter >> initialize [
 
 	mutex ifNil: [ mutex := Mutex new ].
 	queue := OrderedCollection new.
-	updating := false.
 	categories := Dictionary new.
+	amounts := Dictionary new.
 	super initialize
 ]
 
@@ -510,22 +481,18 @@ StSpotter >> initializeDialogWindow: aDialogWindowPresenter [
 
 { #category : 'initialization' }
 StSpotter >> initializeLayout [
-	| contentsLayout |
 
+	| contentsLayout |
 	self layout: (SpBoxLayout newTopToBottom
-		borderWidth: 10;
-		spacing: 5;
-		add: searchText expand: false;
-		add: (SpOverlayLayout new
-			child: ((contentsLayout := SpBoxLayout newLeftToRight)
-				beHomogeneous;
-				spacing: 5;
-				add: resultList;
-				yourself);
-			addOverlay: (spinner := self newSpinner)
-				withConstraints: [ :c | c vAlignCenter; hAlignCenter ];
-			yourself);
-		yourself).
+			 borderWidth: 10;
+			 spacing: 5;
+			 add: searchText expand: false;
+			 add: ((contentsLayout := SpBoxLayout newLeftToRight)
+					  beHomogeneous;
+					  spacing: 5;
+					  add: resultList;
+					  yourself);
+			 yourself).
 
 	self isShowingPreview ifTrue: [ self addPreviewPanelTo: contentsLayout ].
 	self isShowingTips ifTrue: [ self addTipsPanel ]
@@ -540,7 +507,6 @@ StSpotter >> initializePresenters [
 	self initializeLayout.
 
 	self addStyle: 'stSpotter'.
-	spinner hide.
 
 	resultList
 		addStyle: 'stSpotterList';
@@ -580,22 +546,20 @@ StSpotter >> initializePresenters [
 StSpotter >> initializeWindow: aWindowPresenter [
 
 	super initializeWindow: aWindowPresenter.
-	aWindowPresenter 
+	aWindowPresenter
 		title: 'Spotter';
 		withoutDecorations;
 		initialExtent: self preferredExtent;
 		whenOpenedDo: [ self startProcessing ];
-		whenClosedDo: [ 
+		whenClosedDo: [
 			self stopProcessing.
 			self class windowClosed ];
 		centered.
 
-	self flag: #TODO. "This is more or less hacky, since I am using the processors that are
-	relevant to the first level of spotter as the only ones, but for now it is working"
-	self model activeProcessors do: [ :each | 
-		each 
+	self model sources do: [ :each |
+		each
 			installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aProcessor | self updateSearchFromProcessor: aProcessor ] ]
+			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ]
 ]
 
 { #category : 'testing' }
@@ -618,16 +582,15 @@ StSpotter >> isShowingTips [
 
 { #category : 'private - processing' }
 StSpotter >> keepLastSelectedEntry [
-	"When starting a process (a new query), it may happen that I have already a selection on the 
-	 result list. Since my new query may be a refination (or expansion) of an existing search. 
+	"When starting a process (a new search), it may happen that I have already a selection on the 
+	 result list. Since my new search may be a refination (or expansion) of an existing search. 
 	 As an explication, if you search for the string 'Obje', what in fact happens in spotter is that 
 	 several search starts and resuls are produced before having time of cancelling it. 
 	 So, you may be browsing the result of the search 'Obj' to select 'Object', 
 	 then the results of the search 'Obje' start to arrive... we need to keep the entry selected to 
 	 ensure the selection of 'Object' will stay there when the new results arrive."
 
-	lastSelectedEntry := resultList selectedItem 
-		ifNotNil: [ :aPresenter | aPresenter model value ]
+	lastSelectedEntry := resultList selectedItem ifNotNil: [ :aPresenter | aPresenter entry ]
 ]
 
 { #category : 'private - actions' }
@@ -656,45 +619,45 @@ StSpotter >> newModel [
 ]
 
 { #category : 'private - factory' }
-StSpotter >> newSpotterCandidateLinkPresenter: aLink [
+StSpotter >> newSpotterCandidatePresenter: aCandidate [
 
-	^ self instantiate: StSpotterCandidateLinkPresenter on: aLink
+	^ self instantiate: StSpotterCandidatePresenter on: aCandidate
 ]
 
 { #category : 'private - factory' }
-StSpotter >> newSpotterHeaderPresenter: aProcessor [
+StSpotter >> newSpotterHeaderPresenter: aSource [
 
-	^ (self instantiate: StSpotterHeaderPresenter on: aProcessor)
-		nested: self model isNested;
-		whenDiveInDo: [ :processor | self diveInProcessor: processor ];
-		whenDiveOutDo: [ self diveOut ];
-		yourself
+	^ (self instantiate: StSpotterHeaderPresenter on: aSource)
+		  nested: self currentQuery hasAnyCategory;
+		  whenDiveInDo: [ :header | self diveIn: header ];
+		  whenDiveOutDo: [ self diveOut ];
+		  yourself
 ]
 
 { #category : 'private - updating' }
 StSpotter >> nextSelectablePresenter: selectedPresenter oldPresenters: oldPresenters newPresenters: newPresenters [
 
-	"look for current selected presenter"	
+	"look for current selected presenter"
 	| text |
-	(selectedPresenter isNotNil and: [ selectedPresenter model isNotNil ]) ifTrue: [ 	
-		newPresenters 
-			detect: [ :each | each model value = selectedPresenter model value ]
+	selectedPresenter ifNotNil: [
+		newPresenters
+			detect: [ :each | each entry = selectedPresenter entry ]
 			ifFound: [ :aPresenter | ^ aPresenter ] ].
 	"not found, look for last selected"
-	lastSelectedEntry ifNotNil: [ 
-		newPresenters 
-			detect: [ :each | each model value = lastSelectedEntry ]
+	lastSelectedEntry ifNotNil: [
+		newPresenters
+			detect: [ :each | each entry = lastSelectedEntry ]
 			ifFound: [ :aPresenter | ^ aPresenter ] ].
 	"select first in list that matches"
 	text := self searchingString.
 	newPresenters
 		detect: [ :each | each matchesText: text ]
-		ifFound: [ :aPresenter | ^ aPresenter ]. 
+		ifFound: [ :aPresenter | ^ aPresenter ].
 	"select first in list that is not a header"
 	newPresenters
 		detect: [ :each | each isHeader not ]
-		ifFound: [ :aPresenter | ^ aPresenter ]. 
-	
+		ifFound: [ :aPresenter | ^ aPresenter ].
+
 	^ nil
 ]
 
@@ -713,57 +676,55 @@ StSpotter >> previewContainer [
 
 { #category : 'private - updating' }
 StSpotter >> queuedUpdateResultList [
-	| categoryPresenter presenters selectedPresenter |
+	"While a newer search runs, keep the list as it is: that search updates it when it ends."
 
-	updating ifTrue: [ ^ self ].
-	updating := true.
+	| presenters selectedPresenter |
+	self model isSearchFinished ifFalse: [ ^ self ].
+	queue isEmpty ifTrue: [
+		(categories isEmpty and: [ resultList presenters isNotEmpty ]) ifTrue: [ resultList presenters: #(  ) ].
+		^ self ].
 
-	[  
-		[ queue isEmpty ] 
-		whileFalse: [ | aCandidateLink |
-			aCandidateLink := queue removeFirst.
-			categoryPresenter := aCandidateLink processor 
-				headerCategoryFor: aCandidateLink
-				on: self.
-			(categoryPresenter includesLink: aCandidateLink) ifFalse: [ 
-				categoryPresenter addCandidate: aCandidateLink inSpotter: self ] ].
-	
-		categories ifEmpty: [ ^ self ].
-		presenters := (categories values 
-			sorted: [ :each | each order ] ascending)
-			flatCollect: [ :each | each withCandidates ]. 
-	
-		selectedPresenter := self 
-			nextSelectablePresenter: resultList selectedItem
-			oldPresenters: resultList presenters
-			newPresenters: presenters.
-		resultList presenters: presenters.
-		selectedPresenter 
-			ifNotNil: [ resultList selectItem: selectedPresenter ].
-	]
-	ensure: [ 
-		updating := false ]
+	[ queue isEmpty ] whileFalse: [
+		| candidate header |
+		candidate := queue removeFirst.
+		header := candidate source headerCategoryFor: candidate on: self.
+		(header includesEntry: candidate entry) ifFalse: [ header addCandidate: candidate inSpotter: self ] ].
+
+	presenters := (categories values sorted: [ :each | each order ] ascending) flatCollect: [ :each | each withCandidates ].
+	selectedPresenter := self
+		                     nextSelectablePresenter: resultList selectedItem
+		                     oldPresenters: resultList presenters
+		                     newPresenters: presenters.
+	resultList presenters: presenters.
+	selectedPresenter ifNotNil: [ resultList selectItem: selectedPresenter ]
 ]
 
-{ #category : 'private' }
+{ #category : 'private - actions' }
 StSpotter >> removeAll [
 
-	mutex critical: [ queue removeAll ]. 
-	categories removeAll.
-	self allowUIToDraw
-]
-
-{ #category : 'private' }
-StSpotter >> removeAllResults [
-
-	resultList presenters: #().
-	self removeAll
+	mutex critical: [
+		queue removeAll.
+		categories removeAll.
+		amounts removeAll ]
 ]
 
 { #category : 'private - processing' }
 StSpotter >> resetLastSelectedEntry [
 	
 	lastSelectedEntry := nil
+]
+
+{ #category : 'private - actions' }
+StSpotter >> searchCategories: aCollection [
+
+	self resetLastSelectedEntry.
+	self showQuery: (StQuery text: self currentQuery searchingText categories: aCollection)
+]
+
+{ #category : 'private' }
+StSpotter >> searchEnded: aSearch [
+
+	self flushPendingUpdates
 ]
 
 { #category : 'private' }
@@ -786,8 +747,7 @@ StSpotter >> searchingString [
 { #category : 'accessing - model' }
 StSpotter >> setModelBeforeInitialization: aSpotterModel [
 
-	model := aSpotterModel.
-	self configureModel: model
+	model := aSpotterModel
 ]
 
 { #category : 'private - actions' }
@@ -796,19 +756,18 @@ StSpotter >> showPreview: aPresenter [
 	previewContainer removeAll.
 	(aPresenter isNil or: [ aPresenter isHeader ]) ifTrue: [ ^ self ].
 
-	aPresenter model value ifNotNil: [ :value |
-		value spotterPreview ifNotNil: [ :previewPresenter |
+	aPresenter entry ifNotNil: [ :entry |
+		entry spotterPreview ifNotNil: [ :previewPresenter |
 			previewContainer add: (previewPresenter
 					 owner: self;
 					 yourself) ] ]
 ]
 
 { #category : 'private - actions' }
-StSpotter >> showSpinner [
+StSpotter >> showQuery: aQuery [
 
-	spinner isVisible ifTrue: [ ^ self ].
-	self model schedule: [
-		self defer: [ spinner show ]]
+	searchText text: aQuery textInSearchBar.
+	searchText cursorPositionIndex: searchText text size + 1
 ]
 
 { #category : 'processing' }
@@ -820,12 +779,9 @@ StSpotter >> startNewProcess [
 
 { #category : 'private' }
 StSpotter >> startProcessing [
-	"Start the process."
+	"Show at once the results of the text given when opening, or the ones of the empty text."
 
-	self model schedule: [ 
-		self allowUIToDraw.
-		self model startProcessingOn: self
-	]
+	self model processSearchNow: searchText text on: self
 ]
 
 { #category : 'private' }
@@ -863,14 +819,16 @@ StSpotter >> transferFocusToResultListAtLast [
 
 { #category : 'private' }
 StSpotter >> transferFocusToSearchTextArrowDown [
-	| index |
 
+	| index |
 	resultList items ifEmpty: [ ^ self ].
 
 	index := resultList selection selectedIndex.
 	index = resultList items size
 		ifTrue: [ searchText takeKeyboardFocus ]
-		ifFalse: [ resultList selectIndex: index + 1 scrollToSelection: true ]
+		ifFalse: [
+			resultList selectIndex: index + 1 scrollToSelection: true.
+			self addNextEntriesAt: index + 1 ]
 ]
 
 { #category : 'private' }
@@ -887,9 +845,9 @@ StSpotter >> transferFocusToSearchTextArrowUp [
 
 { #category : 'private - actions' }
 StSpotter >> tryDiveIn [
+
 	| item |
-	
-	self model isNested ifTrue: [ ^ self ].
+	self currentQuery hasAnyCategory ifTrue: [ ^ self ].
 	item := resultList selectedItem.
 	item ifNil: [ ^ self ].
 	item isHeader ifFalse: [ ^ self ].
@@ -898,9 +856,9 @@ StSpotter >> tryDiveIn [
 
 { #category : 'private - actions' }
 StSpotter >> tryDiveOut [
+
 	| item |
-	
-	self model isNested ifFalse: [ ^ self ].
+	self currentQuery hasAnyCategory ifFalse: [ ^ self ].
 	item := resultList selectedItem.
 	item ifNil: [ ^ self ].
 	item isHeader ifFalse: [ ^ self ].
@@ -914,37 +872,27 @@ StSpotter >> updatePresenter [
 ]
 
 { #category : 'private - updating' }
-StSpotter >> updateResultList: aCandidateLink [
+StSpotter >> updateResultList: aCandidate [
+	"The list is updated once, at the end of the search."
 
-	mutex critical: [ queue add: aCandidateLink ].
-	lastUpdateTime ifNil: [ lastUpdateTime := Time millisecondClockValue ].
-	(updating or: [ (Time millisecondClockValue - lastUpdateTime) < 50 ]) 
-		ifTrue: [ ^ self ].
-	
-	self flushPendingUpdates
+	mutex critical: [ queue add: aCandidate ]
 ]
 
 { #category : 'private - updating' }
-StSpotter >> updateResultProcessor: processor amount: amount [
+StSpotter >> updateResultSource: source amount: amount [
+	"The header of source may not exist yet: it is created when the search ends."
 
-	self defer: [ 
-		categories 
-			at: processor 
-			ifPresent: [ :aPresenter | aPresenter finalAmount: amount ] ]
+	mutex critical: [ amounts at: source put: amount ]
 ]
 
 { #category : 'private - updating' }
 StSpotter >> updateSearch: aString [
-	
-	self model schedule: [
-		self model 
-			processSearch: aString 
-			on: self ]
+
+	self model processSearch: aString on: self
 ]
 
 { #category : 'private - updating' }
-StSpotter >> updateSearchFromProcessor: aProcessor [
+StSpotter >> updateSearchFromSource: aSource [
 
-	searchText text: aProcessor query textInSearchBar.
-	searchText cursorPositionIndex: searchText text size + 1.
+	self showQuery: aSource query
 ]

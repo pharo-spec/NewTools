@@ -22,9 +22,9 @@ StClassEntry >> accept: aSpotter [
 ]
 
 { #category : 'converting' }
-StClassEntry >> asHistoryEntry [ 
+StClassEntry >> asHistoryEntry [
 
-	^ StHistoryClassEntry new: self
+	^ StHistoryClassEntry on: content
 ]
 
 { #category : 'accessing' }
@@ -46,9 +46,9 @@ StClassEntry >> doEvaluate [
 ]
 
 { #category : 'spotter-extensions' }
-StClassEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
+StClassEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
 
-	^ aSpotterPresenter headerCategoryUnifiedFor: aLink
+	^ aSpotterPresenter headerCategoryUnifiedFor: aCandidate
 ]
 
 { #category : 'accessing' }
