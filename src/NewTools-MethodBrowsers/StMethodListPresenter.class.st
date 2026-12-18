@@ -366,6 +366,10 @@ StMethodListPresenter >> methodListActions [
 				   register: (StClassReferencesCommand forSpecContext: self);
 				   register: (StMethodVersionsCommand forSpecContext: self);
 				   yourself);
+		  register: ((CmCommandGroup forSpecNamed: 'Debugging')
+				   beDisplayedAsGroup;
+				   register: (StAddBreakpointOnMethodCommand forSpecContext: self);
+				   yourself);
 		  register: ((CmCommandGroup forSpecNamed: 'CRITICAL')
 				   beDisplayedAsGroup;
 				   register: (StRemoveMethodsCommand forSpecContext: self);
