@@ -13,6 +13,27 @@ StOpenFilePresenterTest >> dialogClass [
 ]
 
 { #category : 'tests' }
+StOpenFilePresenterTest >> testActivateADirectoryOpensIt [
+
+	window := dialog openDialog.
+	dialog fileReferenceTable doActivateAtIndex: (dialog fileReferenceTable items indexOf: root / 'dir').
+	self assert: dialog currentDirectory equals: root / 'dir'.
+	self deny: window isOk
+]
+
+{ #category : 'tests' }
+StOpenFilePresenterTest >> testActivateAFileConfirmsTheDialog [
+
+	| chosenFile |
+	dialog okAction: [ :file | chosenFile := file ].
+	window := dialog openDialog.
+	dialog selectFile: root / 'sth.ext'.
+	dialog fileReferenceTable doActivateAtIndex: (dialog fileReferenceTable items indexOf: root / 'sth.ext').
+	self assert: chosenFile equals: root / 'sth.ext'.
+	self assert: window isOk
+]
+
+{ #category : 'tests' }
 StOpenFilePresenterTest >> testExtensions [
 
 	dialog extensions: #( ext ) named: 'Ext files'.

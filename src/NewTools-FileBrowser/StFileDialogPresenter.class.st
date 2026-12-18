@@ -181,6 +181,13 @@ StFileDialogPresenter >> confirmed [
 	^ okAction cull: self selectedEntry
 ]
 
+{ #category : 'initialization' }
+StFileDialogPresenter >> connectPresenters [
+
+	super connectPresenters.
+	self fileNavigationSystem whenFileActivatedDo: [ self confirm ]
+]
+
 { #category : 'api - customization' }
 StFileDialogPresenter >> defaultFolder: aPath [
 	self fileNavigationSystem defaultFolder: aPath
