@@ -19,7 +19,7 @@ EpApplyPreviewer >> behaviorNamed: aSymbol ifPresent: presentBlock [
 
 	^ (self environment classOrTraitNamed: aSymbol)
 		ifNil: [ self ]
-		ifNotNil: presentBlock
+		ifNotNil: [ :aBehavior | presentBlock cull: aBehavior ]
 ]
 
 { #category : 'accessing' }

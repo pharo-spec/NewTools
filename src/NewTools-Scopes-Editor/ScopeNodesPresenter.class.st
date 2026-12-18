@@ -74,7 +74,7 @@ ScopeNodesPresenter >> addSelectedItemClassHierarchy [
 	
 	suprclass := class superclass.
 	supers := class allSuperclasses.
-	supers := supers select: [ :each | each value ~= Object and: each value ~= ProtoObject ].
+	supers := supers select: [ :each | each value ~= Object and: [ each value ~= ProtoObject ] ].
 
 	self allScopeNodeTreeRoots do: [ :root |
 		root children do: [ :child |
@@ -292,11 +292,11 @@ ScopeNodesPresenter >> newScopeFrom: items [
 ScopeNodesPresenter >> node: aNode matches: aString [
 
 	^ (aNode name asLowercase beginsWith: aString asLowercase) or:
-		  ((aNode package name asLowercase beginsWith: aString asLowercase)
+		  [ (aNode package name asLowercase beginsWith: aString asLowercase)
 			   or: [
 				   aNode definedClasses anySatisfy: [ :class |
 					   class name asLowercase beginsWith:
-						   nodeNameText text asLowercase ] ])
+						   nodeNameText text asLowercase ] ] ]
 ]
 
 { #category : 'private - presenters' }

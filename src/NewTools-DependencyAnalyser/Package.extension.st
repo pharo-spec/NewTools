@@ -5,5 +5,5 @@ Package >> manuallyResolvedDependencies [
 
 	^ self packageManifestOrNil
 		ifNil: [ #() ]
-		ifNotNil: #manuallyResolvedDependencies
+		ifNotNil: [ :aManifest | aManifest manuallyResolvedDependencies ]
 ]

@@ -371,5 +371,5 @@ StFontChooserPresenter >> useFontLayout [
 { #category : 'initialization' }
 StFontChooserPresenter >> windowTitle [ 
 
-	^ self model ifNotNil: #title
+	^ self model ifNotNil: [ :aModel | aModel title ]
 ]

@@ -248,7 +248,7 @@ StPackageCycleDetectorTest >> testfindCycles [
 	(packageE) add: (StPackageDependency from: (packageE) to: (packageA)).
 	aPDPackageRelation := StPackageRelationGraph onPackages: anArray.
 	aPackageCycleDetection findCycles: aPDPackageRelation.
-	self assert: (aPackageCycleDetection  cycles anySatisfy: [ :cycle | ((cycle size = 2) or: (cycle size= 4)) or: (cycle size = 3) ])
+	self assert: (aPackageCycleDetection  cycles anySatisfy: [ :cycle | ((cycle size = 2) or: [ cycle size= 4 ]) or: [ cycle size = 3 ] ])
 ]
 
 { #category : 'utilities' }
