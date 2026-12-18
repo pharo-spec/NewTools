@@ -9,6 +9,18 @@ Class {
 	#tag : 'Commands'
 }
 
+{ #category : 'defaults' }
+StInspectMethodCommand class >> defaultDescription [ 
+
+	^ 'Inspect my method object'
+]
+
+{ #category : 'accessing' }
+StInspectMethodCommand class >> defaultIconName [
+
+	^ #inspect
+]
+
 { #category : 'accessing' }
 StInspectMethodCommand class >> defaultName [
 

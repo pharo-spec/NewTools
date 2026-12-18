@@ -9,6 +9,18 @@ Class {
 	#tag : 'Commands'
 }
 
+{ #category : 'defaults' }
+StMethodVersionsCommand class >> defaultDescription [
+
+	^ 'Show all versions of the selected method'
+]
+
+{ #category : 'accessing' }
+StMethodVersionsCommand class >> defaultIconName [
+
+	^ #history
+]
+
 { #category : 'accessing' }
 StMethodVersionsCommand class >> defaultName [
 
