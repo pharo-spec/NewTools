@@ -34,6 +34,36 @@ EpFileOutModificationsTest >> chunkImporter: anObject [
 	chunkImporter := anObject
 ]
 
+{ #category : 'running' }
+EpFileOutModificationsTest >> run [
+
+	| result |
+	self runInUIProcess: [ result := super run ].
+	^ result
+]
+
+{ #category : 'running' }
+EpFileOutModificationsTest >> run: aResult [
+
+	| result |
+	self runInUIProcess: [ result := super run: aResult ].
+	^ result
+]
+
+{ #category : 'private' }
+EpFileOutModificationsTest >> runInUIProcess: aBlock [
+	"Match SpBaseTest>>#runInUIProcess: because EpFileOutModificationsTest inherits from EpEnabledIntegrationTest
+	and opens Spec modal dialogs during file-out."
+
+	| uiProcess finished |
+	uiProcess := MorphicUIManager uiProcess.
+	(uiProcess isNil or: [ uiProcess isTerminated or: [ uiProcess == Processor activeProcess ] ]) ifTrue: [ ^ aBlock value ].
+
+	finished := Semaphore new.
+	self currentWorld defer: [ aBlock ensure: [ finished signal ] ].
+	finished wait
+]
+
 { #category : 'tests' }
 EpFileOutModificationsTest >> saveFileButNotOpenOSDialogDuring: aBlock [
 
