@@ -29,7 +29,7 @@ HCCentralPlace class >> menuCommandOn: aBuilder [
 		parent: #'New Tools';
 		order: 20;
 		action: [ self open ];
-		iconName: #smallHelpIcon;
+		iconName: #smallHelp;
 		help: 'Explore a list of help topics to learn to use Pharo tools.';
 		withSeparatorAfter 
 ]

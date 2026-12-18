@@ -370,26 +370,6 @@ ScopesPresenter >> performOperation: aSymbol with: anItem [
 	self refresh
 ]
 
-{ #category : 'menu commands' }
-ScopesPresenter >> referencesToSelectedClass [
-
-	| scope browser query class |
-	class := scopesTree selectedItem value.
-	scope := ClySystemEnvironmentScope
-		         of: ClySystemEnvironment currentImage
-		         in: ClyNavigationEnvironment currentImage.
-
-	browser := (ClyFullBrowserMorph on:
-		            ClyNavigationEnvironment currentImage)
-		           ensureInitialState.
-
-	query := (ClyClassReferencesQuery of: class)
-		         scope: scope;
-		         yourself.
-
-	browser spawnQueryBrowserOn: query
-]
-
 { #category : 'refresh' }
 ScopesPresenter >> refresh [
 	scopesTree roots ifEmpty: [ ^ self ].

@@ -12,7 +12,7 @@ Class {
 { #category : 'running' }
 TStDebuggerExtensionTest >> setUp [
 	super setUp.
-	traitUser := TStDebuggerExtensionTestClass new
+	traitUser := StDebuggerExtensionTestClass new
 ]
 
 { #category : 'running' }
@@ -20,7 +20,7 @@ TStDebuggerExtensionTest >> tearDown [
 
 	traitUser class displayOrder: 1.
 	traitUser := nil.
-	TStDebuggerExtensionTestClass showInDebugger: false.
+	StDebuggerExtensionTestClass showInDebugger: false.
 	super tearDown
 ]
 

@@ -29,6 +29,13 @@ StPackageAnalyzerPresenter class >> isAbstract [
 ]
 
 { #category : 'instance creation' }
+StPackageAnalyzerPresenter class >> onDependantsOfPackagesNamed: aCollection [
+	"Answer a window showing the packages of the image that depend on the packages named in aCollection."
+
+	^ self on: (StReverseTreePresenter on: (StDependantsAnalysis onPackagesNamed: aCollection))
+]
+
+{ #category : 'instance creation' }
 StPackageAnalyzerPresenter class >> onPackagesNamed: aCollection [
 	^ self on: (StDependencyTreePresenter onPackagesNamed: aCollection)
 ]
@@ -82,4 +89,10 @@ StPackageAnalyzerPresenter >> initializePresenters [
 
 	browserWrapper := self newMorph
 		morph: self browserWindow
+]
+
+{ #category : 'accessing' }
+StPackageAnalyzerPresenter >> windowTitle [
+
+	^ self model windowTitle
 ]

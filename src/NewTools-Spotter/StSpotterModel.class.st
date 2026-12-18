@@ -1,146 +1,84 @@
 "
-A model to process queries (to be used with StSpotter).
-The main method is `StSpotterModel>>processSearch:on:` (is the entry point to any query).
+I run the searches of a window, or of a page of it, with my `sources`: all the enabled ones by default (Spotter), or given ones (`sources:`, a page of Pulse).
 
-To process searches the spotter model will use a worker pool to schedule a `StSpotterQuery`, which is the actual responsible of processing it.
+`processSearch:on:` is the entry point: it waits for a pause in the typing, then `processSearchNow:on:` runs a `StSpotterSearch` in a worker. `processFullSearchNow:on:` searches all the results instead of the first ones. Only one search is active: starting another one interrupts it.
+
+The window must understand `startNewProcess`, `updateResultList:` (one result was found), `updateResultSource:amount:` (the total of a source is known) and `searchEnded:`.
+`stopProcessing` must be sent when the window closes.
 "
 Class {
 	#name : 'StSpotterModel',
 	#superclass : 'Object',
 	#instVars : [
-		'steps',
-		'searchUpdatedAction',
-		'amountChangedAction',
 		'mutex',
-		'queryStartedAction',
-		'queryEndedAction',
-		'noResultsAction',
 		'scheduler',
-		'pendingQuery',
-		'queryRequestTime',
-		'processors'
+		'searchDelay',
+		'sources',
+		'activeSearch'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
 	#tag : 'Model'
 }
 
-{ #category : 'instance creation' }
-StSpotterModel class >> delayBeforeQuery [
+{ #category : 'processing' }
+StSpotterModel >> activateSearch: aSearch [
+	"Interrupt the current search. From now on, aSearch is the one the user waits for."
 
-	^ 500 milliSeconds 
-]
-
-{ #category : 'instance creation' }
-StSpotterModel class >> newOrigin: anObject [ 
-
-	^ self basicNew 
-		initializeOrigin: anObject;
-		yourself
+	self deactivateSearch.
+	aSearch sources: (self sources sorted: #order ascending).
+	activeSearch := aSearch
 ]
 
 { #category : 'accessing' }
-StSpotterModel >> activeProcessors [
+StSpotterModel >> activeSearch [
 
-	^ self activeStep processors
+	^ activeSearch
 ]
 
-{ #category : 'accessing' }
-StSpotterModel >> activeStep [
+{ #category : 'processing' }
+StSpotterModel >> addNextEntriesOf: aSource thenDo: aBlock [
 
-	^ self steps last
+	self addNextEntriesOfAll: { aSource } thenDo: aBlock
 ]
 
-{ #category : 'private' }
-StSpotterModel >> addStep: aStep [
+{ #category : 'processing' }
+StSpotterModel >> addNextEntriesOfAll: someSources thenDo: aBlock [
+	"Continue the search of someSources, unless another search replaced the one the user is looking at."
 
-	steps ifNil: [ steps := OrderedCollection new ].
-	steps addLast: aStep
+	| search |
+	search := activeSearch ifNil: [ ^ self ].
+	search isFinished ifFalse: [ ^ self ].
+	self schedule: [
+		mutex critical: [
+			search == activeSearch ifTrue: [
+				someSources do: [ :each | each addNextEntries ].
+				aBlock value ] ] ]
 ]
 
-{ #category : 'private - announcing' }
-StSpotterModel >> announceAllCandidatesAdded: ann [
+{ #category : 'processing' }
+StSpotterModel >> deactivateSearch [
 
-	searchUpdatedAction ifNil: [ ^ self ].
-
-	ann candidateLinks 
-		do: [ :each | searchUpdatedAction value: each ]
-]
-
-{ #category : 'private - announcing' }
-StSpotterModel >> announceAmountChanged: ann [
-
-	amountChangedAction ifNil: [ ^ self ].
-	amountChangedAction 
-		value: ann category 
-		value: ann amount
-]
-
-{ #category : 'private - announcing' }
-StSpotterModel >> announceCandidateAdded: ann [
-
-	searchUpdatedAction ifNil: [ ^ self ].
-	searchUpdatedAction value: ann candidateLink
-]
-
-{ #category : 'private - announcing' }
-StSpotterModel >> announceNoResults [
-
-	noResultsAction ifNil: [ ^ self ].
-	noResultsAction value
-]
-
-{ #category : 'private - announcing' }
-StSpotterModel >> announceQueryEnded: ann [
-
-	queryEndedAction ifNil: [ ^ self ].
-	queryEndedAction value
-]
-
-{ #category : 'private - announcing' }
-StSpotterModel >> announceQueryStarted: ann [
-
-	queryStartedAction ifNil: [ ^ self ].
-	queryStartedAction value
+	activeSearch ifNotNil: [ activeSearch terminate ]
 ]
 
 { #category : 'private' }
-StSpotterModel >> defaultProcessors [
+StSpotterModel >> defaultSources [
 
-	^ (StSpotterProcessor allEnabledSubclasses 
+	^ (StSpotterSource allEnabledSubclasses 
 		collect: [ :each | each new ])
 		sort: #order ascending 
-]
-
-{ #category : 'private - queries' }
-StSpotterModel >> doProcessSearch: aString on: spotter [
-
-	pendingQuery := StSpotterQuery 
-		newSearch: aString 
-		on: spotter.
-	
-	self pushQuery: pendingQuery
 ]
 
 { #category : 'initialization' }
 StSpotterModel >> initialize [
 
 	super initialize.
-	
 	scheduler := TKTWorkerPool new.
 	scheduler poolMaxSize: 5.
 	scheduler start.
-	
+	searchDelay := StSearchDelay new.
 	mutex := Mutex new
-]
-
-{ #category : 'initialization' }
-StSpotterModel >> initializeOrigin: anObject [
-	
-	self initialize.
-	self addStep: (self newStep
-		origin: anObject;
-		yourself)
 ]
 
 { #category : 'testing' }
@@ -150,98 +88,31 @@ StSpotterModel >> isFree [
 ]
 
 { #category : 'testing' }
-StSpotterModel >> isNested [
+StSpotterModel >> isSearchFinished [
 
-	^ self steps size > 1
+	^ activeSearch isNil or: [ activeSearch isFinished ]
 ]
 
-{ #category : 'accessing' }
-StSpotterModel >> lastSearchText [
+{ #category : 'processing' }
+StSpotterModel >> processFullSearchNow: aString on: aPresenter [
+	"Search all the results, instead of the first ones."
 
-	^ self activeStep lastSearchText
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> links [
-
-	^ self activeStep links
-]
-
-{ #category : 'private - factory' }
-StSpotterModel >> newDefaultStep [
-
-	^ self newStep
-		origin: self;
-		yourself
-]
-
-{ #category : 'private - factory' }
-StSpotterModel >> newStep [
-
-	^ StSpotterStep on: self
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> popStep [
-	| lastQuery |
-
-	"Do not pop first"
-	self steps size > 1 ifFalse: [ ^ self ]. 
-
-	lastQuery := self activeStep activeQuery.
-	self activeStep deactivate.
-	self steps removeLast.
-	self activeStep activate
+	self startSearch: ((StSpotterSearch newSearch: aString on: aPresenter)
+			 findAll;
+			 yourself)
 ]
 
 { #category : 'private - queries' }
-StSpotterModel >> processSearch: aString on: spotter [
+StSpotterModel >> processSearch: aString on: aSpotter [
+	"Each letter typed comes here: search when the typing pauses."
 
-	queryRequestTime := Time now.
-	
-	[ self class delayBeforeQuery wait. 
-		((self class delayBeforeQuery + queryRequestTime) <= Time now)
-			ifTrue: [ self doProcessSearch: aString on: spotter ] ] fork.	
+	searchDelay afterPauseDo: [ self processSearchNow: aString on: aSpotter ]
 ]
 
-{ #category : 'accessing' }
-StSpotterModel >> processors [
+{ #category : 'processing' }
+StSpotterModel >> processSearchNow: aString on: aPresenter [
 
-	^ processors ifNil: [ self defaultProcessors ]
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> processors: aCollection [
-
-	processors := aCollection
-]
-
-{ #category : 'accessing - query' }
-StSpotterModel >> pushQuery: aQuery [
-
-	self schedule: [ 
-		mutex critical: [ 
-			self activeStep pushQuery: aQuery ] ]
-]
-
-{ #category : 'private - queries' }
-StSpotterModel >> pushStepForProcessor: aProcessor [
-	| step allCandidates processorLink |
-
-	self activeStep deactivate.
-
-	step := self newStep.
-	processorLink := aProcessor asStSpotterProcessorLink.
-	allCandidates := aProcessor allFilteredCandidates collect: [ :each | 
-		each asStSpotterCandidateLink renderingProcessor: processorLink ].
-	step origin: allCandidates.
-	self addStep: step
-]
-
-{ #category : 'accessing' }
-StSpotterModel >> results [
-
-	^ self activeStep results
+	self startSearch: (StSpotterSearch newSearch: aString on: aPresenter)
 ]
 
 { #category : 'accessing' }
@@ -261,61 +132,36 @@ StSpotterModel >> scheduler [
 ]
 
 { #category : 'accessing' }
-StSpotterModel >> stSpotterProcessorsFor: aStep [
+StSpotterModel >> sources [
 
-	self processors 
-		do: [ :each | aStep addProcessor: each ]
+	^ sources ifNil: [ sources := self defaultSources ]
 ]
 
-{ #category : 'accessing - query' }
-StSpotterModel >> startProcessingOn: spotter [
+{ #category : 'accessing' }
+StSpotterModel >> sources: aCollection [
 
-	self doProcessSearch: '' on: spotter. 
-
+	sources := aCollection
 ]
 
-{ #category : 'private' }
-StSpotterModel >> steps [
+{ #category : 'processing' }
+StSpotterModel >> startSearch: aSearch [
 
-	^ steps ifNil: [ 
-		self addStep: self newDefaultStep.
-		steps ]
+	searchDelay cancel.
+	self activateSearch: aSearch.
+	self schedule: [ mutex critical: [ aSearch == activeSearch ifTrue: [ aSearch process ] ] ]
 ]
 
-{ #category : 'accessing - query' }
+{ #category : 'processing' }
 StSpotterModel >> stopProcessing [
 
-	self activeStep deactivate.
+	self stopSearch.
 	scheduler stop
-	
 ]
 
-{ #category : 'events' }
-StSpotterModel >> whenAmountChangedDo: aBlock [
+{ #category : 'processing' }
+StSpotterModel >> stopSearch [
+	"The model can search again afterwards."
 
-	amountChangedAction := aBlock
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenNoResultsDo: aBlock [
-
-	noResultsAction := aBlock
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenQueryEndedDo: aBlock [
-
-	queryEndedAction := aBlock
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenQueryStartedDo: aBlock [
-
-	queryStartedAction := aBlock
-]
-
-{ #category : 'events' }
-StSpotterModel >> whenSearchUpdatedDo: aBlock [
-
-	searchUpdatedAction := aBlock
+	searchDelay cancel.
+	self deactivateSearch
 ]

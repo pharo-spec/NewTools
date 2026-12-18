@@ -15,7 +15,6 @@ Class {
 		'toolbarPresenter',
 		'detailsPresenter',
 		'buttonBarPresenter',
-		'exporter',
 		'categoriesPresenter',
 		'searchResult'
 	],
@@ -41,6 +40,13 @@ StSettingsBrowser class >> menuSettingsBrowserCommandOn: aBuilder [
 		action: [ (self newApplication: StPharoApplication current) open ];
 		keyText: 'o, s';
 		help: 'Opens a Settings Browser which allows you to alter many system settings.'
+]
+
+{ #category : 'opening' }
+StSettingsBrowser class >> open [
+	"Open a settings browser in the Pharo application, as the tool registered as #settingsBrowser"
+
+	^ (self newApplication: StPharoApplication current) open
 ]
 
 { #category : 'accessing' }
@@ -88,22 +94,10 @@ StSettingsBrowser >> defaultLayout [
 
 { #category : 'initialization' }
 StSettingsBrowser >> exportSettings [
-	| nodes actions |
 
-	nodes := self settingsTree nodeList.
-	actions := nodes 
-		collect: [ : e | e item exportSettingAction ]
-		thenReject: [ : e | e isNil ].
-		
-	self exporter exportAllSettings: actions.
-	self inform: 'Settings were exported to ' , self exporter exportedFileFullName.
+	self settingsTree persistence storeSettings.
+	self inform: 'Settings were exported to ' , self settingsTree persistence settingsFile fullName.
 	buttonBarPresenter enable
-]
-
-{ #category : 'accessing' }
-StSettingsBrowser >> exporter [
-
-	^ exporter
 ]
 
 { #category : 'private' }
@@ -132,18 +126,6 @@ StSettingsBrowser >> followPath: aStSettingNode in: aCollection [
 ]
 
 { #category : 'initialization' }
-StSettingsBrowser >> initialize [
-
-	super initialize.
-	exporter := StSettingsExporter new.
-	
-	self announcer 
-		when: StSettingModelChanged
-		send: #resendChange:
-		to: self
-]
-
-{ #category : 'initialization' }
 StSettingsBrowser >> initializeButtonBar [
 
 	buttonBarPresenter := self newToolbar
@@ -160,7 +142,7 @@ StSettingsBrowser >> initializeButtonBar [
 			icon: (self application iconNamed: #save);
 			label: 'Export';
 			help: 'Save settings into a file';
-			action: [ self exportSettings ];
+			action: [ self storeSettings ];
 			yourself);
 		yourself
 ]
@@ -200,31 +182,14 @@ StSettingsBrowser >> initializePresenters [
 StSettingsBrowser >> loadSettings [
 	"Load the settings from the system settings file, if exists"
 
-	self settingsTree settingsFileDirectory
-		ifNotNil: [ : settingsDirectory | 
-			settingsDirectory hasFiles 
-				ifTrue: [ self loadSettingsFrom: (self selectDialog: settingsDirectory files) ]
-				ifFalse: [ self inform: 'No settings files were found in the settings directory' ] ]
-]
-
-{ #category : 'loading' }
-StSettingsBrowser >> loadSettingsFrom: aFileReference [ 
-
-	self settingsTree persistence fileReference: aFileReference.
-	self settingsTree updateSettingNodes.
-	self inform: 'Settings were loaded from ' , aFileReference fullName
+	self settingsTree persistence loadSettings.
+	self inform: 'Settings loaded'
 ]
 
 { #category : 'initialization' }
 StSettingsBrowser >> pagePresenter [ 
 
 	^ detailsPresenter
-]
-
-{ #category : 'private' }
-StSettingsBrowser >> resendChange: ann [
-
-	detailsPresenter announcer announce: ann
 ]
 
 { #category : 'accessing' }
@@ -257,12 +222,12 @@ StSettingsBrowser >> select: aString [
 ]
 
 { #category : 'execution' }
-StSettingsBrowser >> selectDialog: fileReferneces [
+StSettingsBrowser >> selectDialog: fileReferences [
 
-	^ SpSelectDialog new
+	^ self application newSelect
 		  title: 'Settings Browser Selector';
 		  message: 'Select a Stored Settings File';
-		  items: fileReferneces;
+		  items: fileReferences;
 		  display: [ :each | each basename ];
 		  displayIcon: [ :each | self iconNamed: each systemIconName ];
 		  openModal
@@ -287,6 +252,14 @@ StSettingsBrowser >> selectPath: aCollection [
 StSettingsBrowser >> sortNodes: aCollection [ 
 
 	^ aCollection sorted: #order ascending, #label ascending
+]
+
+{ #category : 'storing' }
+StSettingsBrowser >> storeSettings [
+
+	self settingsTree persistence storeSettings.
+	self inform: 'Settings were exported to ' , self settingsTree settingsFileReference fullName.
+	buttonBarPresenter enable
 ]
 
 { #category : 'initialization' }

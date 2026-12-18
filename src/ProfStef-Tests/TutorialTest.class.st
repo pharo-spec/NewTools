@@ -39,7 +39,7 @@ TutorialTest >> testLessonAtReturnsCorrespondingLesson [
 
 { #category : 'tests' }
 TutorialTest >> testNotEmpty [
-	self assert: self testedTutorial tutorial notEmpty
+	self assert: self testedTutorial tutorial isNotEmpty
 ]
 
 { #category : 'tests' }

@@ -25,7 +25,7 @@ StSomeClass >> method2 [
 { #category : 'tests - test data' }
 StSomeClass >> method3 [
 	"We refer a class indirectly in a block"
-	^ [ EncoderForSistaV1 new ] value
+	^ [ StDependencyChecker new ] value
 ]
 
 { #category : 'tests - test data' }

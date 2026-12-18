@@ -1,14 +1,27 @@
 "
-A DAPackageAnalyzerReverseTreeModel shows all users from a set of packages. Also you can see all type of the dependency, and browse them.
+I show the users of some packages: each root of my tree is a package, its children are the packages using it, and the children of a user are its dependencies to the root package: references, inheritance, extensions... Selecting a node selects it in the browser next to me.
 
-The presenter is initialized with a relation graph of package dependencies, with all the dependencies already compute.
+My model is a reverse analysis, a `StReverseAnalysis` or a `StDependantsAnalysis`. It gives me the root packages, the relation graph where I find their users, the label above my tree and my window title.
+
+## Life cycle
+
+1. `StDependencyTreePresenter>>#actionOnReverseAnalysis` creates me with `StReverseTreePresenter class>>#onRelationGraph:`, on the relation graph of a dependency analysis. `StPackageAnalyzerPresenter class>>#onDependantsOfPackagesNamed:` creates me on a `StDependantsAnalysis`.
+2. A `StPackageDependenciesPresenter` shows me next to a browser.
+3. My refresh button sends `#reset` to the analysis and rebuilds my tree.
+
+## Variables
+
+### Instance variables
+
+- **packageLabel** (`SpLabelPresenter`): the summary of the analysis, above the tree.
+- **analysis** (`StReverseAnalysis`): the analysis I show.
 "
 Class {
 	#name : 'StReverseTreePresenter',
 	#superclass : 'StPackageTreePresenter',
 	#instVars : [
-		'relationGraph',
-		'packageLabel'
+		'packageLabel',
+		'analysis'
 	],
 	#category : 'NewTools-DependencyAnalyser-UI-Core',
 	#package : 'NewTools-DependencyAnalyser-UI',
@@ -17,14 +30,20 @@ Class {
 
 { #category : 'instance creation' }
 StReverseTreePresenter class >> onRelationGraph: aRelationGraph [
-	^ self on: aRelationGraph
+	^ self on: (StReverseAnalysis onRelationGraph: aRelationGraph)
+]
+
+{ #category : 'accessing' }
+StReverseTreePresenter >> analysis [
+
+	^ analysis
 ]
 
 { #category : 'private' }
 StReverseTreePresenter >> buildRoots [
 	| collectionOfWrapper |
-	collectionOfWrapper := relationGraph allDependentPackagesFromSeenPackages
-		collect: [ :package | package asDependentPackageWrapperOn: relationGraph ].
+	collectionOfWrapper := analysis rootPackages
+		collect: [ :package | package asDependentPackageWrapperOn: self relationGraph ].
 
 	self tree roots: (self nodesFor: collectionOfWrapper asSortedCollection).
 	self updatePackageLabel
@@ -133,18 +152,18 @@ StReverseTreePresenter >> packageActions [
 { #category : 'actions' }
 StReverseTreePresenter >> refresh [
 
-	self relationGraph refreshGraph.
+	analysis reset.
 	self buildRoots
 ]
 
 { #category : 'accessing' }
 StReverseTreePresenter >> relationGraph [
-	^ relationGraph
+	^ analysis relationGraph
 ]
 
-{ #category : 'initialization' }
-StReverseTreePresenter >> setModelBeforeInitialization: aRelationGraph [
-	relationGraph := aRelationGraph
+{ #category : 'accessing - model' }
+StReverseTreePresenter >> setModelBeforeInitialization: aReverseAnalysis [
+	analysis := aReverseAnalysis
 ]
 
 { #category : 'initialization' }
@@ -169,11 +188,11 @@ StReverseTreePresenter >> treeActions [
 
 { #category : 'private' }
 StReverseTreePresenter >> updatePackageLabel [
-	packageLabel label: 'Analysis of ' , self tree roots size asString , ' package(s)'
+	packageLabel label: analysis summary
 ]
 
 { #category : 'accessing' }
 StReverseTreePresenter >> windowTitle [
 
-	^ 'Package Dependencies Reverse Analysis'
+	^ analysis windowTitle
 ]

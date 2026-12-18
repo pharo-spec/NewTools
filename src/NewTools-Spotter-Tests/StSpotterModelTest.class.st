@@ -6,41 +6,45 @@ Class {
 }
 
 { #category : 'tests' }
-StSpotterModelTest >> testAnnounceQueryEndedIsSentOnce [
-	| model count |
+StSpotterModelTest >> testEntriesStayGroupedBySource [
 
-	self skipOnPharoCITestingEnvironment.
+	| search history windows |
+	search := StSpotterSearch newSearch: '' on: StSpotter new.
+	history := StHistorySource new.
+	windows := StWindowsSource new.
+	search
+		addCandidate: 1 in: history;
+		addCandidate: 2 in: windows;
+		addCandidate: 3 in: history.
 
-	count := 0.
-	(model := StSpotterModel new)
-		whenQueryEndedDo: [ count := count + 1 ].
-
-	[ 
-		model processSearch: 'Object' on: StSpotter new.
-	] fork.
-	
-	self waitUntilEnded: model.
-	
-	self assert: count equals: 1.
+	self assertCollection: search entries equals: #( 1 3 2 )
 ]
 
 { #category : 'tests' }
-StSpotterModelTest >> testSpotterModelShouldWaitToPerformActualSearch [
+StSpotterModelTest >> testOnlyTheLastSearchRemains [
 
-	| model started |
-	model := StSpotterModel new.
-	started := false.
-	
-	model whenQueryStartedDo: [ started := true ].
-	
-	[ model processSearch: 'Object' on: StSpotter new ] fork.
+	| model spotter |
+	self skipOnPharoCITestingEnvironment.
+	spotter := StSpotter new.
+	model := spotter model.
 
-	self deny: started.
-	
-	5 timesRepeat: [
-		50 milliSeconds wait.
-		self deny: started ].
-	
-	300 milliSeconds wait.
-	self assert: started
+	[ #( 'p' 'pr' 'pri' 'print' ) do: [ :each | model processSearch: each on: spotter ].
+	self waitUntilEnded: model.
+
+	self assert: model isSearchFinished.
+	self assert: model activeSearch searchText equals: 'print' ] ensure: [ model stopProcessing ]
+]
+
+{ #category : 'tests' }
+StSpotterModelTest >> testStoppedSourceEndsItsSearch [
+
+	| source search |
+	source := StWindowsSource new.
+	search := StSpotterSearch newSearch: '' on: StSpotter new.
+	source searchInContext: search newContext.
+	source stop.
+
+	source executeSearch.
+
+	self assertEmpty: search entries
 ]

@@ -32,7 +32,7 @@ StDependentPackageNode >> daPackage [
 
 { #category : 'testing' }
 StDependentPackageNode >> hasChildren [
-	^ [ self content dependencies notEmpty ]
+	^ [ self content dependencies isNotEmpty ]
 ]
 
 { #category : 'accessing' }

@@ -10,30 +10,18 @@ Class {
 }
 
 { #category : 'adding' }
-StMockCandidatesList >> addAllCandidates: aCollection in: aProcessor [
+StMockCandidatesList >> addAllCandidates: aCollection in: aSource [
 
 	results removeAll.
 	results addAll: aCollection
 ]
 
 { #category : 'adding' }
-StMockCandidatesList >> addCandidate: anEntry in: aProcessor [
+StMockCandidatesList >> addCandidate: anEntry in: aSource [
 
 	results add: anEntry 
 	
 	
-]
-
-{ #category : 'adding' }
-StMockCandidatesList >> addObject: anObject inProcessor: aProcessor [
-
-	results add: anObject
-]
-
-{ #category : 'adding' }
-StMockCandidatesList >> addObjects: aCollection inProcessor: aProcessor [
-
-	results addAll: aCollection
 ]
 
 { #category : 'initialization' }
@@ -44,21 +32,9 @@ StMockCandidatesList >> initialize [
 ]
 
 { #category : 'adding' }
-StMockCandidatesList >> onAmountChanged: aQuantity in: processor [
+StMockCandidatesList >> onAmountChanged: aQuantity in: source [
 
 	totalResults := aQuantity
-]
-
-{ #category : 'events' }
-StMockCandidatesList >> processorEnded: aSptClassProcessor [ 
-
-	
-]
-
-{ #category : 'events' }
-StMockCandidatesList >> processorStarted: aSptClassProcessor [ 
-	
-	
 ]
 
 { #category : 'accessing' }

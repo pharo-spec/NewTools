@@ -186,13 +186,11 @@ StDebugger class >> debuggerLayoutSettingsOn: aBuilder [
 
 	<systemsettings>
 	(aBuilder pickOne: #configureLayout)
-		parent: #debugging;
+		parentName: #debugging;
 		label: 'Debugger Layout';
 		target: StDebugger;
-		default: #beVerticalStackThenCode;
-		domainValues:
-			#( #beHorizontalCodeThenStack #beHorizontalStackThenCode
-			   #beVerticalCodeThenStack #beVerticalStackThenCode );
+		defaultValue: #beVerticalStackThenCode;
+		domainValues: #( #beHorizontalCodeThenStack #beHorizontalStackThenCode #beVerticalCodeThenStack #beVerticalStackThenCode );
 		description: ''
 ]
 
@@ -277,13 +275,13 @@ StDebugger class >> settings [
 StDebugger class >> stackColoringSettingOn: aBuilder [
 
 	<systemsettings>
-		(aBuilder setting: #enableStackColoring)
-				label: 'Enable stack coloring';
-				target: self;
-				parent: #debugging;
-				default: true;
-				description:
-					'If enable, the debugger will highlight the elements of the stacks that are from the same class and same package as the selected context.'.
+	(aBuilder setting: #enableStackColoring)
+		label: 'Enable stack coloring';
+		target: self;
+		parentName: #debugging;
+		defaultValue: true;
+		description:
+			'If enable, the debugger will highlight the elements of the stacks that are from the same class and same package as the selected context.'
 ]
 
 { #category : 'accessing' }
@@ -300,16 +298,14 @@ StDebugger class >> usesExtensions [
 
 { #category : 'code pane' }
 StDebugger >> acceptCodeChanges: newSource forContext: aContext [
-
 	"It is wrong here that I have to use code adapter widget.
 	It is expected down in the compilation call chain that the notified requestor answers to textMorph.
 	This is for modifying the source code when declaring temps"
 
-	self
-		recompileMethodTo: newSource
-		inContext: aContext
-		notifying: code adapter widget.
-	self clearUnsavedCodeChanges
+	self recompileMethodTo: newSource inContext: aContext notifying: code adapter widget.
+	self clearUnsavedCodeChanges.
+	"Update only now: before, the code pane still holds the source being accepted as unsaved changes"
+	self updateContextChanged
 ]
 
 { #category : 'extensions' }
@@ -701,6 +697,13 @@ StDebugger >> doBrowseSenders [
 
 	self systemNavigation browseAllSendersOf:
 		(self stackSelectionMethodSelectorContext value: self)
+]
+
+{ #category : 'actions' }
+StDebugger >> endSession [
+	"Release the session without terminating its process, and clear the client model"
+
+	self debuggerClientModel ifNotNil: [ :debugActionModel | debugActionModel endSession ]
 ]
 
 { #category : 'accessing' }
@@ -1395,7 +1398,7 @@ StDebugger >> toolbarMenuNameForGroup: aGroup [
 { #category : 'accessing - presenters' }
 StDebugger >> toolbarPresenter [
 
-	^ toolbarPresenter ifNil:[toolbarPresenter := SpPresenter new]
+	^ toolbarPresenter ifNil:[toolbarPresenter := self newPresenter]
 ]
 
 { #category : 'toolbar' }
@@ -1610,12 +1613,6 @@ StDebugger >> updateToolbar [
 		spCommand updateEnableStatus ]
 ]
 
-{ #category : 'updating - presenters' }
-StDebugger >> updateWindowTitle [
-
-	self withWindowDo: [ :window | window title: self newTitle ].
-]
-
 { #category : 'ui requests' }
 StDebugger >> warning: aString for: aPresenter [
 
@@ -1623,7 +1620,7 @@ StDebugger >> warning: aString for: aPresenter [
 		addStyle: 'error';
 		relativeTo: aPresenter;
 		position: SpPopoverPosition top;
-		presenter: (SpPresenter new
+		presenter: (self newPresenter
 				 layout: (SpBoxLayout newTopToBottom
 						  borderWidth: 2;
 						  spacing: 0;

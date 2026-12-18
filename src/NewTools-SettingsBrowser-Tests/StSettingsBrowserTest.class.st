@@ -81,7 +81,7 @@ StSettingsBrowserTest >> testNonEmptyCategories [
 StSettingsBrowserTest >> testNonEmptyCategoryLabels [
 
 	self 
-		assert: (categoriesPresenter roots allSatisfy: [ : node | node label notEmpty ])
+		assert: (categoriesPresenter roots allSatisfy: [ : node | node label isNotEmpty ])
 		description: 'It tests that there are no setting categories without an assigned name'
 	
 
@@ -91,9 +91,16 @@ StSettingsBrowserTest >> testNonEmptyCategoryLabels [
 StSettingsBrowserTest >> testNonEmptyCategoryNames [
 
 	self 
-		assert: (categoriesPresenter roots allSatisfy: [ : node | node name notEmpty ])
+		assert: (categoriesPresenter roots allSatisfy: [ : node | node name isNotEmpty ])
 		description: 'It tests that there are no setting nodes without an assigned name'
 
+]
+
+{ #category : 'tests' }
+StSettingsBrowserTest >> testOpening [
+	"Non-Regression Test related to https://pharo.manuscript.com/f/cases/16138"
+	
+	self openInstance
 ]
 
 { #category : 'tests' }
@@ -107,7 +114,7 @@ StSettingsBrowserTest >> testSimulateCategoryPopulation [
 		
 	"(Delay forSeconds: 5) wait." 
 	self
-		assert: childSettingsLayout children notEmpty
+		assert: childSettingsLayout children isNotEmpty
 		description: 'It tests that after a category selection has been made, the details presenter contains a title'
 ]
 

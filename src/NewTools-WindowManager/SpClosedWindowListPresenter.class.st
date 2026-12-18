@@ -86,12 +86,11 @@ SpClosedWindowListPresenter class >> settingOn: aBuilder [
 
 	<systemsettings>
 	(aBuilder setting: #useHideForClose)
-		parent: #tools;
+		parentName: #tools;
 		order: 1;
 		target: self;
 		selector: #enableCloseWindow;
-		description:
-			'If closed windows will be stored in SpClosedWindowListPresenter';
+		description: 'If closed windows will be stored in SpClosedWindowListPresenter';
 		label: 'Use last closed windows'
 ]
 
@@ -286,10 +285,10 @@ SpClosedWindowListPresenter >> initializeRejectedPresenters [
 { #category : 'testing' }
 SpClosedWindowListPresenter >> isPresenterRejected: aWindow [
 
-	^ aWindow notNil and: [
+	^ aWindow isNotNil and: [
 		  (rejectedWindows includes: aWindow model class asString) or: [
 			  (aWindow model respondsTo: #presenter) and: [
-				  aWindow model presenter notNil and: [
+				  aWindow model presenter isNotNil and: [
 					  rejectedWindows includes:
 						  aWindow model presenter class asString ] ] ] ]
 ]

@@ -171,6 +171,31 @@ StDebuggerTest >> testAcceptCodeChangesForContext [
 ]
 
 { #category : 'tests - code pane' }
+StDebuggerTest >> testAcceptCodeChangesUpdatesAfterClearingUnsavedChanges [
+	"An edit left in a context is kept as an unsaved change. Accepting newer code must show it, not the older edit"
+
+	| newSource |
+	dbg := StTestDebuggerProvider new debuggerWithObjectHalting.
+	dbg
+		application: dbg class currentApplication;
+		initialize;
+		buildContextMenus.
+	dbg stackTable selectIndex: 1.
+	dbg code type: 'haltingMethod ^ 2'.
+	dbg stackTable selectIndex: 2.
+	dbg stackTable selectIndex: 1.
+	newSource := 'haltingMethod ^1+1 squared'.
+	dbg code type: newSource.
+	"Accepting compiles with the code pane's widget as requestor: build it"
+	dbg code update.
+
+	dbg acceptCodeChanges: newSource forContext: dbg stackTable selection selectedItem.
+
+	self assertEmpty: dbg unsavedCodeChanges.
+	self assert: dbg code text equals: newSource
+]
+
+{ #category : 'tests - code pane' }
 StDebuggerTest >> testCancelCodeChangesFor [
 	| firstContext lastContext |
 	dbg := self debuggerOn: session.
@@ -504,6 +529,27 @@ StDebuggerTest >> testCopyStackToClipboard [
 ]
 
 { #category : 'tests' }
+StDebuggerTest >> testCreateMissingMethodUpdatesTopContext [
+
+	| dnuMessage exception |
+	debugger := StTestDebuggerProvider new debuggerWithDNUContext.
+	debugger
+		application: debugger class currentApplication;
+		initialize.
+	session := debugger session.
+
+	exception := debugger debuggerClientModel contextPredicate exception.
+	dnuMessage := exception message.
+
+	debugger implementMissingMethod.
+
+	"Check that the interrupted context has the new method.
+	And that it is in sync with the interrupted process"
+	self assert: debugger interruptedContext selector equals: dnuMessage selector.
+	self assert: debugger interruptedProcess suspendedContext equals: debugger interruptedContext
+]
+
+{ #category : 'tests' }
 StDebuggerTest >> testCreateMissingMethodWithUnfilteredStackUpdatesCodePane [
 
 	| dnuMessage method pcRangeForContext segments highlightSegment adapter exception |
@@ -752,7 +798,7 @@ StDebuggerTest >> testInterruptedProcessProvidesSameProcessAsTheActionModelOne [
 { #category : 'tests' }
 StDebuggerTest >> testIsInSelectedContextClass [
 
-	| stackTable context process |
+	| stackTable context process runCaseContext |
 	context := thisContext.
 	process := Process forContext: context priority: Processor userInterruptPriority.
 	session := DebugSession named: 'test session stDebuggerTestTestIsInSelectedContextClass' on: process startedAt: context.
@@ -764,15 +810,15 @@ StDebuggerTest >> testIsInSelectedContextClass [
 	stackTable selectItem: (stackTable items at: 2).
 	"Let's make sure we select the method we want in case SUnit changes in the future and that our tests will be on the right methods."
 	self assert: stackTable selectedItem method selector equals: #performTest.
-	self assert: (stackTable items at: 7) method selector equals: #runCase.
+	runCaseContext := stackTable items detect: [ :each | each method selector = #runCase ].
 
-	self assert: (debugger isInSelectedContextClass: (stackTable items at: 7))
+	self assert: (debugger isInSelectedContextClass: runCaseContext)
 ]
 
 { #category : 'tests' }
 StDebuggerTest >> testIsInSelectedContextPackage [
 
-	| stackTable context process |
+	| stackTable context process watchdogContext |
 	context := thisContext.
 	process := Process forContext: context priority: Processor userInterruptPriority.
 	session := DebugSession named: 'test session stDebuggerTesttestIsInSelectedContextPackage' on: process startedAt: context.
@@ -784,9 +830,9 @@ StDebuggerTest >> testIsInSelectedContextPackage [
 	stackTable selectItem: (stackTable items at: 2).
 	"Let's make sure we select the method we want in case SUnit changes in the future and that our tests will be on the right methods."
 	self assert: stackTable selectedItem method selector equals: #performTest.
-	self assert: (stackTable items at: 12) method selector equals: #runTestCaseUnderWatchdog:.
+	watchdogContext := stackTable items detect: [ :each | each method selector = #runTestCaseUnderWatchdog: ].
 
-	self assert: (debugger isInSelectedContextPackage: (stackTable items at: 12))
+	self assert: (debugger isInSelectedContextPackage: watchdogContext)
 ]
 
 { #category : 'tests - context inspector' }
@@ -1264,6 +1310,13 @@ StDebuggerTest >> testToolbarInDNUContext [
 	commands do: [ :c| self assert: c isEnabled].
 	
 	
+]
+
+{ #category : 'tests - toolbar' }
+StDebuggerTest >> testToolbarPresenterIsOwnedByTheDebugger [
+
+	debugger := self debuggerOn: session.
+	self assert: debugger toolbarPresenter owner identicalTo: debugger
 ]
 
 { #category : 'tests - code pane' }

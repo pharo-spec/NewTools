@@ -31,10 +31,9 @@ StSpotterBaseTest >> setUp [
 { #category : 'private' }
 StSpotterBaseTest >> waitUntilEnded: model [
 
-	[ (StSpotterModel delayBeforeQuery + 50 milliSeconds) wait ] 
+	[ (StSearchDelay duration + 50 milliSeconds) wait ]
 	doWhileTrue: [ 
-		model scheduler workers anySatisfy: [ :each | each isBusy ] ].
-
+		model scheduler workers anySatisfy: [ :each | each isBusy ] ]
 ]
 
 { #category : 'private' }

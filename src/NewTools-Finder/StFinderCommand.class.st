@@ -27,7 +27,7 @@ StFinderCommand >> applicationClass [
 StFinderCommand >> canBeExecuted [
 	"See superimplementor's comment"
 
-	^ self resultTreeItems notEmpty
+	^ self resultTreeItems isNotEmpty
 ]
 
 { #category : 'accessing' }

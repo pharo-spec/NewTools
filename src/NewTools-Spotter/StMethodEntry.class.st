@@ -24,19 +24,19 @@ StMethodEntry >> accept: aSpotter [
 { #category : 'converting' }
 StMethodEntry >> asHistoryEntry [
 
-	^ StHistoryMethodEntry new: self
-]
-
-{ #category : 'converting' }
-StMethodEntry >> asString [
-
-	^ content selector asString
+	^ StHistoryMethodEntry on: content
 ]
 
 { #category : 'accessing' }
 StMethodEntry >> categoryLabel [
 
 	^ 'method'
+]
+
+{ #category : 'printing' }
+StMethodEntry >> displayStringOn: aStream [
+
+	aStream nextPutAll: content selector asString
 ]
 
 { #category : 'evaluating' }
@@ -46,9 +46,9 @@ StMethodEntry >> doEvaluate [
 ]
 
 { #category : 'spotter-extensions' }
-StMethodEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
+StMethodEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
 
-	^ aSpotterPresenter headerCategoryUnifiedFor: aLink
+	^ aSpotterPresenter headerCategoryUnifiedFor: aCandidate
 ]
 
 { #category : 'accessing' }

@@ -1,7 +1,5 @@
 "
-I'm a command use to remove bookmark
-
-
+I remove the selected bookmark ('Remove bookmark', bookmarks menu).
 "
 Class {
 	#name : 'StFileBrowserRemoveBookmarkCommand',
@@ -21,7 +19,7 @@ StFileBrowserRemoveBookmarkCommand >> asSpecCommand [
 { #category : 'testing' }
 StFileBrowserRemoveBookmarkCommand >> canBeExecuted [
 
-	^ self selectedBookmarks selectedPaths notEmpty
+	^ self selectedBookmarks selectedPaths isNotEmpty
 ]
 
 { #category : 'executing' }

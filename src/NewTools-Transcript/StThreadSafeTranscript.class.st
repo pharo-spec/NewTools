@@ -139,15 +139,26 @@ StThreadSafeTranscript >> contents [
 
 { #category : 'streaming' }
 StThreadSafeTranscript >> cr [
-	"Output a cr on the receiver"
+	"Will be removed in Pharo 19."
 
-	self nextPut: Character cr
+	self
+		deprecated: 'Use #newLine instead.'
+		on: '09/11/2026'
+		in: #Pharo15
+		transformWith: '`@receiver cr' -> '`@receiver newLine'.
+	self newLine
 ]
 
 { #category : 'streaming' }
 StThreadSafeTranscript >> crShow: anObject [
+	"Will be removed in Pharo 19."
 
-	self critical: [ self cr; show: anObject ]
+	self
+		deprecated: 'Use #newLineShow: instead.'
+		on: '09/11/2026'
+		in: #Pharo15
+		transformWith: '`@receiver crShow: `@argument' -> '`@receiver newLineShow: `@argument'.
+	self newLineShow: anObject
 ]
 
 { #category : 'private - actions' }
@@ -189,6 +200,22 @@ StThreadSafeTranscript >> maxEntry: aNumber [
 
 	maxEntry := aNumber.
 	self allocateRecordings: maxEntry.
+]
+
+{ #category : 'instance creation' }
+StThreadSafeTranscript >> newLine [
+	"Output a newLine using Pharo's internal line ending."
+
+	self nextPutAll: String newLine
+]
+
+{ #category : 'streaming' }
+StThreadSafeTranscript >> newLineShow: anObject [
+
+	self critical: [
+			self
+				newLine;
+				show: anObject ]
 ]
 
 { #category : 'private - accessing' }
@@ -243,8 +270,23 @@ StThreadSafeTranscript >> show: anObject [
 
 { #category : 'streaming' }
 StThreadSafeTranscript >> showCr: anObject [
+	"Will be removed in Pharo 19."
 
-	self critical: [ self show: anObject ; cr ]
+	self
+		deprecated: 'Use #showNewLine: instead.'
+		on: '09/11/2026'
+		in: #Pharo15
+		transformWith: '`@receiver showCr: `@argument' -> '`@receiver showNewLine: `@argument'.
+	self showNewLine: anObject
+]
+
+{ #category : 'streaming' }
+StThreadSafeTranscript >> showNewLine: anObject [
+
+	self critical: [
+			self
+				show: anObject;
+				newLine ]
 ]
 
 { #category : 'streaming' }
@@ -272,7 +314,7 @@ StThreadSafeTranscript >> worker [
 
 	worker ifNil: [ 
 		worker := TKTWorker new  
-			name: 'ThreadSafeTranscript worker: ', UUID new asString ; 
+			name: 'ThreadSafeTranscript worker: ', UUID new displayString ; 
 			start ].
 	^ worker ensureIsWorking
 ]

@@ -1,6 +1,6 @@
 "
 A presenter to display a group of results.
-Each processor define a group. 
+Each source define a group. 
 Each group has a list of children (instances of *StSpotterCandidateListPresenter). 
 
 "
@@ -18,7 +18,8 @@ Class {
 		'helpLabelPresenter',
 		'order',
 		'diveOutAction',
-		'nested'
+		'nested',
+		'category'
 	],
 	#category : 'NewTools-Spotter-View',
 	#package : 'NewTools-Spotter',
@@ -32,24 +33,31 @@ StSpotterHeaderPresenter >> activateOn: spotterPresenter [
 ]
 
 { #category : 'accessing' }
-StSpotterHeaderPresenter >> addCandidate: aCandidateLink inSpotter: spotterPresenter [
+StSpotterHeaderPresenter >> addCandidate: aCandidate inSpotter: spotterPresenter [
 
-	candidatePresentersList add: (spotterPresenter newSpotterCandidateLinkPresenter: aCandidateLink).
+	candidatePresentersList add: (spotterPresenter newSpotterCandidatePresenter: aCandidate).
 	self updateAmount
+]
+
+{ #category : 'accessing' }
+StSpotterHeaderPresenter >> category [
+	"The name that selects this section in the search text: Implementors for #Implementors."
+
+	^ category ifNil: [ (self model title copyWithout: Character space) asSymbol ]
 ]
 
 { #category : 'private - actions' }
 StSpotterHeaderPresenter >> diveIn [
 
 	diveInAction ifNil: [ ^ self ].
-	diveInAction cull: self model
+	diveInAction cull: self
 ]
 
 { #category : 'private - actions' }
 StSpotterHeaderPresenter >> diveOut [
 
 	diveOutAction ifNil: [ ^ self ].
-	diveOutAction cull: self model
+	diveOutAction cull: self
 ]
 
 { #category : 'actions' }
@@ -58,6 +66,13 @@ StSpotterHeaderPresenter >> doDive [
 	nested 
 		ifTrue: [ self diveOut ]
 		ifFalse: [ self diveIn ]
+]
+
+{ #category : 'accessing' }
+StSpotterHeaderPresenter >> entry [
+	"What identifies my row, to select it again when the list is updated."
+
+	^ self model
 ]
 
 { #category : 'accessing' }
@@ -73,9 +88,9 @@ StSpotterHeaderPresenter >> finalAmount: aNumber [
 ]
 
 { #category : 'testing' }
-StSpotterHeaderPresenter >> includesLink: aLink [
+StSpotterHeaderPresenter >> includesEntry: anEntry [
 
-	^ candidatePresentersList anySatisfy: [ :each | each entry = aLink value ]
+	^ candidatePresentersList anySatisfy: [ :each | each entry = anEntry ]
 ]
 
 { #category : 'initialization' }
@@ -147,6 +162,7 @@ StSpotterHeaderPresenter >> order [
 { #category : 'accessing' }
 StSpotterHeaderPresenter >> prepareAsClasses [
 
+	category := self model classesTag.
 	labelPresenter label: self model labelForClasses.
 	helpLabelPresenter label: (self model keyBindingForClasses acceptVisitor: OSPlatform current shortcutPrinter).
 ]
@@ -155,6 +171,7 @@ StSpotterHeaderPresenter >> prepareAsClasses [
 StSpotterHeaderPresenter >> prepareAsImplementors [
 
 	order := self model order + 1.
+	category := self model implementorsTag.
 	labelPresenter label: self model labelForImplementors.
 	helpLabelPresenter label: (self model keyBindingForImplementors acceptVisitor: OSPlatform current shortcutPrinter).
 ]
@@ -163,14 +180,15 @@ StSpotterHeaderPresenter >> prepareAsImplementors [
 StSpotterHeaderPresenter >> prepareAsPackages [
 
 	order := self model order + 2.
+	category := self model packagesTag.
 	labelPresenter label: self model labelForPackages.
 	helpLabelPresenter label: (self model keyBindingForPackages acceptVisitor: OSPlatform current shortcutPrinter).
 ]
 
 { #category : 'accessing - model' }
-StSpotterHeaderPresenter >> setModelBeforeInitialization: aProcessor [
+StSpotterHeaderPresenter >> setModelBeforeInitialization: aSource [
 
-	model := aProcessor
+	model := aSource
 ]
 
 { #category : 'accessing' }
@@ -211,5 +229,5 @@ StSpotterHeaderPresenter >> whenDiveOutDo: aBlock [
 { #category : 'accessing' }
 StSpotterHeaderPresenter >> withCandidates [
 
-	^ { self }, (candidatePresentersList sort: [ :each | each model weight ] ascending)
+	^ { self } , candidatePresentersList
 ]

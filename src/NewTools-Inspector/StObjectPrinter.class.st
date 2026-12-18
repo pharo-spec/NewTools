@@ -18,7 +18,7 @@ StObjectPrinter class >> asNonTruncatedTextFrom: anObject [
 	"I return a representation of the receiver in which all lines breaks 
 	are replaced by spaces. I return a String unless there is an error 
 	printing the object. In this case I return a Text highlighted in red."
-	^ [ (anObject asString copyReplaceAll: String cr with: String space) copyReplaceAll: String lf with: String space ] 
+	^ [ (anObject displayString copyReplaceAll: String cr with: String space) copyReplaceAll: String lf with: String space ] 
 		on: Exception 
 		do: [ Text string: 'error printing' attribute: TextColor red ]
 ]
@@ -46,11 +46,11 @@ StObjectPrinter class >> displayStringLength: anInteger [
 
 { #category : 'settings' }
 StObjectPrinter class >> settingsOn: aBuilder [
+
 	<systemsettings>
-		
 	(aBuilder setting: #displayStringLength)
-		parent: #inspector;
-		default: 100;
+		parentName: #inspector;
+		defaultValue: 100;
 		target: self;
 		description: 'The length of the display string shown in the inspector';
 		label: 'Display String length in Collection'

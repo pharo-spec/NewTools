@@ -38,18 +38,10 @@ StRenameClassCommand class >> priority [
 	^ 2
 ]
 
-{ #category : 'testing' }
-StRenameClassCommand >> canBeExecuted [
-
-	| node |
-	node := self codePresenter selectedNode.
-	^ node isGlobalVariable and: [ node binding value isClass ]
-]
-
 { #category : 'executing' }
 StRenameClassCommand >> prepareDriver [
 
 	^ (ReRenameClassDriver rename: self codePresenter selectedNode name)
-		  model: RBBrowserEnvironment new;
+		  model: (RBNamespace onEnvironment: context allScopes first);
 		  scopes: context allScopes
 ]

@@ -22,21 +22,21 @@ StClassEntry >> accept: aSpotter [
 ]
 
 { #category : 'converting' }
-StClassEntry >> asHistoryEntry [ 
+StClassEntry >> asHistoryEntry [
 
-	^ StHistoryClassEntry new: self
-]
-
-{ #category : 'converting' }
-StClassEntry >> asString [
-
-	^ content name
+	^ StHistoryClassEntry on: content
 ]
 
 { #category : 'accessing' }
 StClassEntry >> categoryLabel [
 
 	^ 'class'
+]
+
+{ #category : 'printing' }
+StClassEntry >> displayStringOn: aStream [
+
+	aStream nextPutAll: content name
 ]
 
 { #category : 'evaluating' }
@@ -46,9 +46,9 @@ StClassEntry >> doEvaluate [
 ]
 
 { #category : 'spotter-extensions' }
-StClassEntry >> headerCategoryForUnifiedProcessor: aLink on: aSpotterPresenter [
+StClassEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
 
-	^ aSpotterPresenter headerCategoryUnifiedFor: aLink
+	^ aSpotterPresenter headerCategoryUnifiedFor: aCandidate
 ]
 
 { #category : 'accessing' }

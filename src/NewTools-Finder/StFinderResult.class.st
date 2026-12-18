@@ -83,10 +83,7 @@ StFinderResult >> compileMethodWithSource: text in: aSpCodePresenter [
 	| selectedClass |
 	selectedClass := aSpCodePresenter behavior.
 
-	^ selectedClass
-		  compile: text
-		  classified: aSpCodePresenter interactionModel method protocol name
-		  notifying: nil
+	^ selectedClass compile: text classified: aSpCodePresenter interactionModel method protocol name
 ]
 
 { #category : 'accessing' }
@@ -137,7 +134,7 @@ StFinderResult >> hasBrowseAction [
 { #category : 'testing' }
 StFinderResult >> hasChildren [
 
-	^ self children notEmpty
+	^ self children isNotEmpty
 ]
 
 { #category : 'testing' }

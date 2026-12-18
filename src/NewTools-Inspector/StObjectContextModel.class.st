@@ -113,7 +113,7 @@ StObjectContextModel >> smallDescriptionString [
 { #category : 'private building' }
 StObjectContextModel >> stringWithoutInitialCommentFrom: aString [
 
-	^ (aString trimLeft notEmpty and: [ aString trimLeft first = $" ])
+	^ (aString trimLeft isNotEmpty and: [ aString trimLeft first = $" ])
 		ifFalse: [ aString trimRight ]
 		ifTrue: [ | startIndex doubleQuoteCounter |
 			startIndex := aString findAnySubstring: '"' startingAt: (aString indexOf: $") + 1.

@@ -90,7 +90,7 @@ StRawInspectionPresenter >> initializePresenters [
 		whenDragStartDo: [ :announcement |
 			announcement transfer description: announcement transfer passenger first stringValue ];
 		wantsDrop: [ :transfer |
-			transfer target notNil and: [
+			transfer target isNotNil and: [
 				transfer target canSave and: [
 					transfer passenger isArray and: [
 						transfer passenger size = 1 and: [
