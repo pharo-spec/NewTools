@@ -3,7 +3,7 @@ A StRewriteCritiqueChangesBrowserPresenterTest is a test class for testing the b
 "
 Class {
 	#name : 'StRewriteCritiqueChangesBrowserPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#category : 'NewTools-CodeCritiques-Tests-Transform ',
 	#package : 'NewTools-CodeCritiques-Tests',
 	#tag : 'Transform '

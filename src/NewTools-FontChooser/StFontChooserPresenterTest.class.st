@@ -1,6 +1,6 @@
 Class {
 	#name : 'StFontChooserPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'presenter'
 	],
