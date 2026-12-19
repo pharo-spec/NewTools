@@ -357,13 +357,6 @@ StFileNavigationSystemPresenter >> initializeToolbarButtons [
 			yourself.
 ]
 
-{ #category : 'initialization' }
-StFileNavigationSystemPresenter >> initializeWindow: aWindowPresenter [
-
-	super initializeWindow: aWindowPresenter.
-	aWindowPresenter whenClosedDo: [ self stopPreviewProcess ]
-]
-
 { #category : 'testing' }
 StFileNavigationSystemPresenter >> isMultipleSelection [
 

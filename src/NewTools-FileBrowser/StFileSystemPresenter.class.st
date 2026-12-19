@@ -202,6 +202,13 @@ StFileSystemPresenter >> initializePresenters [
 	self initializeBookmarksTreeTable.
 ]
 
+{ #category : 'initialization' }
+StFileSystemPresenter >> initializeWindow: aWindowPresenter [
+
+	super initializeWindow: aWindowPresenter.
+	aWindowPresenter whenClosedDo: [ self fileNavigationSystem stopPreviewProcess ]
+]
+
 { #category : 'utilities' }
 StFileSystemPresenter >> openFolder: aFileReference [
 
