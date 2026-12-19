@@ -506,7 +506,7 @@ StProcessBrowser >> startAutoUpdate [
 			[ self isOpen ]
 			whileTrue: [
 				delay wait.
-				self updatePresenter ].
+				self application defer: [ self isOpen ifTrue: [ self updatePresenter ] ] ].
 			autoUpdateProcess := nil 
 		] 
 		forkAt: Processor userSchedulingPriority
