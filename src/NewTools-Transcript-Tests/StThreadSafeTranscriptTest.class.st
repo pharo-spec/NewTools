@@ -15,6 +15,13 @@ StThreadSafeTranscriptTest >> setUp [
 	transcript := StThreadSafeTranscript createTestingInstance
 ]
 
+{ #category : 'running' }
+StThreadSafeTranscriptTest >> tearDown [
+
+	transcript ifNotNil: [ transcript stopWorker ].
+	super tearDown
+]
+
 { #category : 'tests' }
 StThreadSafeTranscriptTest >> testAppend [ 
 
