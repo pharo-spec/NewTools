@@ -17,7 +17,10 @@ StMethodBrowserTest >> dataMethodForTest [
 { #category : 'running' }
 StMethodBrowserTest >> tearDown [
 
-	browser ifNotNil: [ browser withWindowDo: #close ].
+	browser ifNotNil: [
+		browser
+			unregisterFromAnnouncements;
+			withWindowDo: #close ].
 	super tearDown
 ]
 

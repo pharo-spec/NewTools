@@ -31,7 +31,10 @@ StMethodBrowserGroupTest >> setUp [
 { #category : 'running' }
 StMethodBrowserGroupTest >> tearDown [
 
-	openedBrowsers do: [ :browser | browser withWindowDo: #close ].
+	openedBrowsers do: [ :browser |
+		browser
+			unregisterFromAnnouncements;
+			withWindowDo: #close ].
 	super tearDown
 ]
 
