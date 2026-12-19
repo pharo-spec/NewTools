@@ -24,6 +24,7 @@ StTranscriptPresenterTest >> tearDown [
 
 	presenter reset.
 	presenter withWindowDo: #close.
+	transcript ifNotNil: [ transcript stopWorker ].
 	super tearDown
 ]
 

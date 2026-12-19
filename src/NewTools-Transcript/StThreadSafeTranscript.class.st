@@ -302,6 +302,14 @@ StThreadSafeTranscript >> stepGlobal [
 		Not having this method while morphic is calling you is a bad idea and you are dead."
 ]
 
+{ #category : 'private - test support' }
+StThreadSafeTranscript >> stopWorker [
+
+	worker ifNotNil: [
+		worker stop.
+		worker := nil ]
+]
+
 { #category : 'streaming' }
 StThreadSafeTranscript >> tab [
 	"Output a tab on the receiver"
