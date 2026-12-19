@@ -1,6 +1,8 @@
 Class {
 	#name : 'EpFileOutModificationsTest',
 	#superclass : 'EpEnabledIntegrationTest',
+	#traits : 'SpTUIProcessRunner',
+	#classTraits : 'SpTUIProcessRunner classTrait',
 	#instVars : [
 		'chunkExporter',
 		'chunkImporter'
