@@ -16,7 +16,7 @@ I test `StShortcutsBrowserPresenter`, the browser of the keyboard shortcuts (key
 "
 Class {
 	#name : 'StShortcutsBrowserPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'browser'
 	],
