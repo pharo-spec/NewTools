@@ -54,6 +54,7 @@ Class {
 		'pathBreadcrumbPresenter',
 		'newFolderButton',
 		'showPreview',
+		'previewProcess',
 		'fileActivationBlock'
 	],
 	#category : 'NewTools-FileBrowser-UI',
@@ -218,26 +219,28 @@ StFileNavigationSystemPresenter >> fileReferenceTable [
 
 { #category : 'actions' }
 StFileNavigationSystemPresenter >> filesListAction [
-	| previewProcess |
 
 	fileReferenceTable
-		whenSelectedItemChangedDo: [ : selectedItem | 
+		whenSelectedItemChangedDo: [ :selectedItem |
 			selectedItem ifNotNil: [ self nameText: selectedItem basename ] ].
 
-	previewProcess := nil.
-
-	fileReferenceTable outputActivationPort 
+	fileReferenceTable outputActivationPort
 		transmitDo: [ :aFileReference |
-			previewProcess ifNotNil: [ 
-				previewProcess isTerminated ifFalse: [ previewProcess terminate ] ].
+			self stopPreviewProcess.
 			aFileReference isDirectory
 				ifTrue: [ self openFolder: aFileReference ]
 				ifFalse: [ fileActivationBlock value ] ].
 
-	fileReferenceTable outputSelectionPort 
-		transmitDo:  [ :aFileReference | 
-			previewProcess ifNotNil: [ previewProcess isTerminated ifFalse: [ previewProcess terminate ] ].
-			previewProcess := [ notebookPreviewer pageContent: (self previewer previewOn: aFileReference) ]
+	fileReferenceTable outputSelectionPort
+		transmitDo: [ :aFileReference |
+			| currentProcess |
+			self stopPreviewProcess.
+			previewProcess := currentProcess := [
+				| content |
+				content := self previewer previewOn: aFileReference.
+				self application defer: [
+					(previewProcess == currentProcess and: [ self window isNil or: [ self window isOpen ] ])
+						ifTrue: [ notebookPreviewer pageContent: content ] ] ]
 					forkAt: Processor userBackgroundPriority
 					named: self previewProcessName ]
 ]
@@ -352,6 +355,13 @@ StFileNavigationSystemPresenter >> initializeToolbarButtons [
 			help: 'Settings';
 			icon: (self iconNamed: #configuration);
 			yourself.
+]
+
+{ #category : 'initialization' }
+StFileNavigationSystemPresenter >> initializeWindow: aWindowPresenter [
+
+	super initializeWindow: aWindowPresenter.
+	aWindowPresenter whenClosedDo: [ self stopPreviewProcess ]
 ]
 
 { #category : 'testing' }
@@ -514,6 +524,14 @@ StFileNavigationSystemPresenter >> showPreview: aBoolean [
 	"Set the enabled preview to aBoolean"
 	
 	showPreview := aBoolean
+]
+
+{ #category : 'private' }
+StFileNavigationSystemPresenter >> stopPreviewProcess [
+
+	previewProcess ifNotNil: [
+		previewProcess isTerminated ifFalse: [ previewProcess terminate ].
+		previewProcess := nil ]
 ]
 
 { #category : 'layout' }
