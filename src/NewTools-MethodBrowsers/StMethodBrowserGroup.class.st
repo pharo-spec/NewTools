@@ -48,8 +48,9 @@ StMethodBrowserGroup >> addTab: aMethodBrowser [
 	page beCloseable.
 
 	aMethodBrowser onTitleChangedDo: [ :newTitle |
-			page title: newTitle.
-			notebook pageTitleChanged: page ].
+			(notebook pages includes: page) ifTrue: [
+				page title: newTitle.
+				notebook pageTitleChanged: page ] ].
 	notebook addPage: page.
 	notebook selectPage: page.
 	self defer: [ aMethodBrowser methodList listPresenter takeKeyboardFocus ]
