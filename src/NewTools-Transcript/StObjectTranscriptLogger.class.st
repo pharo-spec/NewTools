@@ -57,5 +57,5 @@ StObjectTranscriptLogger >> removeAsClient: anObject [
 { #category : 'initialization' }
 StObjectTranscriptLogger >> resetClients [
 
- 	clients := OrderedDictionary new
+	clients := OrderedCollection new
 ]
