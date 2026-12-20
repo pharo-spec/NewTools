@@ -366,6 +366,11 @@ StMethodListPresenter >> methodListActions [
 				   register: (StClassReferencesCommand forSpecContext: self);
 				   register: (StMethodVersionsCommand forSpecContext: self);
 				   yourself);
+		  register: ((CmCommandGroup forSpecNamed: 'Refactoring')
+				   beDisplayedAsGroup;
+				   register: (StRenameSelectedMethodCommand forSpecContext: self);
+				   yourself);
+		
 		  register: ((CmCommandGroup forSpecNamed: 'CRITICAL')
 				   beDisplayedAsGroup;
 				   register: (StRemoveMethodsCommand forSpecContext: self);
