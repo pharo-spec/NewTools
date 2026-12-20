@@ -34,6 +34,12 @@ StObjectTranscriptLogger >> addAsClient: anObject [
 	clients add: anObject
 ]
 
+{ #category : 'accessing' }
+StObjectTranscriptLogger >> clients [
+
+	^ clients
+]
+
 { #category : 'initialization' }
 StObjectTranscriptLogger >> initialize [ 
 	

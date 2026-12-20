@@ -53,7 +53,7 @@ StObjectTranscriptPresenterTest >> testResetClientsAllowsAddingClients [
 	logger := StObjectTranscriptLogger new.
 	logger resetClients.
 	logger addAsClient: presenter.
-	self assert: ((logger instVarNamed: #clients) includes: presenter)
+	self assert: (logger clients includes: presenter)
 ]
 
 { #category : 'tests' }
