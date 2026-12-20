@@ -39,6 +39,12 @@ StInspectorRefreshService >> initialize [
 ]
 
 { #category : 'accessing' }
+StInspectorRefreshService >> inspectors [
+
+	^ inspectors
+]
+
+{ #category : 'accessing' }
 StInspectorRefreshService >> name [
 	
 	^ 'StInspector Refresh Service'
@@ -56,14 +62,16 @@ StInspectorRefreshService >> register: anInspector [
 { #category : 'stepping' }
 StInspectorRefreshService >> stepService [
 
-	inspectors do: [ :each | each step ]
+	| currentInspectors |
+	currentInspectors := mutex critical: [ inspectors copy ].
+	currentInspectors do: [ :each | each step ]
 ]
 
 { #category : 'registry' }
 StInspectorRefreshService >> unregister: anInspector [
 
-	mutex critical: [ 
+	mutex critical: [
 		inspectors remove: anInspector ifAbsent: [ ].
-		inspectors ifEmpty: [ 
+		(inspectors isEmpty and: [ self isRunning ]) ifTrue: [
 			self stop ] ]
 ]
