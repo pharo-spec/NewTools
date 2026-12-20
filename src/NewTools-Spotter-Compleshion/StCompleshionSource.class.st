@@ -1,5 +1,5 @@
 "
-I am the main Spotter source: I search classes, packages and implementors with the code completion engine, which also finds typos, and abbreviations when they are enabled in the Code Completion settings. The query can select some of these categories (`#Classes`, `#Packages`, `#Implementors`).
+I am the main Spotter source: I search classes, packages and implementors with the code completion engine, which also finds abbreviations and typos. Each one can be turned off in the Spotter settings (see `StCompleshionResultSet`). The query can select some of these categories (`#Classes`, `#Packages`, `#Implementors`).
 
 ## Examples
 

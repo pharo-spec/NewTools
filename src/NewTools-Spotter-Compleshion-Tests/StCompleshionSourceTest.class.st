@@ -5,8 +5,10 @@ Class {
 	#name : 'StCompleshionSourceTest',
 	#superclass : 'StAbstractSourceTest',
 	#instVars : [
-		'toleranceRate',
-		'editorAbbreviations'
+		'editorAbbreviations',
+		'abbreviations',
+		'typos',
+		'editorTypos'
 	],
 	#category : 'NewTools-Spotter-Compleshion-Tests',
 	#package : 'NewTools-Spotter-Compleshion-Tests'
@@ -19,14 +21,26 @@ StCompleshionSourceTest >> firstResultFor: aString [
 	^ candidates results first content
 ]
 
+{ #category : 'private' }
+StCompleshionSourceTest >> namesOf: aCollection matching: aString [
+
+	| resultSet |
+	resultSet := StCompleshionResultSet fetcher:
+		             (CoCollectionFetcher onCollection: (aCollection collect: [ :each | CoGlobalEntry contents: each node: nil ])).
+	resultSet filter: (CoCaseInsensitiveBeginsWithFilter filterString: aString).
+	^ (resultSet first: 10) collect: [ :each | each contents ] as: Array
+]
+
 { #category : 'running' }
 StCompleshionSourceTest >> setUp [
 
 	super setUp.
-	toleranceRate := CoToleranceBin rate.
-	toleranceRate isZero ifTrue: [ CoToleranceBin enable ].
+	editorTypos := CoToleranceBin enabled.
 	editorAbbreviations := CoSubsequenceBin abbreviationMatchingEnabled.
-	CoSubsequenceBin abbreviationMatchingEnabled: false
+	abbreviations := StCompleshionResultSet abbreviationsEnabled.
+	typos := StCompleshionResultSet typosEnabled.
+	StCompleshionResultSet abbreviationsEnabled: true.
+	StCompleshionResultSet typosEnabled: true
 ]
 
 { #category : 'accessing' }
@@ -38,16 +52,32 @@ StCompleshionSourceTest >> source [
 { #category : 'running' }
 StCompleshionSourceTest >> tearDown [
 
-	toleranceRate isZero ifTrue: [ CoToleranceBin disable ].
+	CoToleranceBin enabled: editorTypos.
 	CoSubsequenceBin abbreviationMatchingEnabled: editorAbbreviations.
+	StCompleshionResultSet abbreviationsEnabled: abbreviations.
+	StCompleshionResultSet typosEnabled: typos.
 	super tearDown
 ]
 
-{ #category : 'tests' }
-StCompleshionSourceTest >> testAbbreviationIsFoundWhenEnabledInTheEditor [
+{ #category : 'tests - settings' }
+StCompleshionSourceTest >> testAbbreviationsAndTyposAreFoundByDefault [
+	"nil is the value before anyone changes the setting. tearDown restores it."
 
-	CoSubsequenceBin abbreviationMatchingEnabled: true.
-	self assert: (self firstResultFor: 'OrdCol') equals: OrderedCollection
+	StCompleshionResultSet abbreviationsEnabled: nil.
+	StCompleshionResultSet typosEnabled: nil.
+
+	self assert: StCompleshionResultSet abbreviationsEnabled.
+	self assert: StCompleshionResultSet typosEnabled
+]
+
+{ #category : 'tests - settings' }
+StCompleshionSourceTest >> testAbbreviationsCanBeDisabled [
+	"On the result set only: the source also finds OrdCol from its words."
+
+	self assert: (self namesOf: #( OrderedCollection ) matching: 'OrdCol') equals: #( OrderedCollection ).
+
+	StCompleshionResultSet abbreviationsEnabled: false.
+	self assertEmpty: (self namesOf: #( OrderedCollection ) matching: 'OrdCol')
 ]
 
 { #category : 'tests' }
@@ -211,6 +241,16 @@ StCompleshionSourceTest >> testSearchesSharingTheSourceAreIndependent [
 	firstCandidates results do: [ :each | self assert: each content isCompiledMethod ]
 ]
 
+{ #category : 'tests - settings' }
+StCompleshionSourceTest >> testSettingsOfTheEditorDoNotChangeTheResults [
+
+	CoSubsequenceBin abbreviationMatchingEnabled: false.
+	CoToleranceBin disable.
+
+	self assert: (self firstResultFor: 'OrdCol') equals: OrderedCollection.
+	self assert: (self firstResultFor: 'OrderdCollection') equals: OrderedCollection
+]
+
 { #category : 'tests' }
 StCompleshionSourceTest >> testTypoFindsTheClass [
 
@@ -221,6 +261,16 @@ StCompleshionSourceTest >> testTypoFindsTheClass [
 StCompleshionSourceTest >> testTypoIsFoundInTheSelectedCategoryOnly [
 
 	self runForText: '#Packages OrderdCollection'.
+	self denyResultsIncludes: OrderedCollection
+]
+
+{ #category : 'tests - settings' }
+StCompleshionSourceTest >> testTyposCanBeDisabled [
+	"Without abbreviations too: they also accept a missing letter."
+
+	StCompleshionResultSet abbreviationsEnabled: false.
+	StCompleshionResultSet typosEnabled: false.
+	self runForText: '#Classes OrderdCollection'.
 	self denyResultsIncludes: OrderedCollection
 ]
 
