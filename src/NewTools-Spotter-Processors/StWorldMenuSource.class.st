@@ -3,7 +3,7 @@ I am a simple source that returns all the world menu entries.
 "
 Class {
 	#name : 'StWorldMenuSource',
-	#superclass : 'StSpotterSource',
+	#superclass : 'StCollectionBasedSource',
 	#category : 'NewTools-Spotter-Processors-Processors',
 	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Processors'
@@ -27,11 +27,19 @@ StWorldMenuSource class >> title [
 	^ 'Menu'
 ]
 
-{ #category : 'spotter-api' }
-StWorldMenuSource >> iteratorFor: aQuery [
+{ #category : 'filtering' }
+StWorldMenuSource >> collection [
 
-	^ ((StGeneratorBlockIterator on: [ :aValuable | self currentWorld worldMenu withAllLeafItemsDo: aValuable ]) collect: [ :each |
-		   StWorldMenuEntry on: each ]) substringFilter: aQuery searchingText
+	| items |
+	items := OrderedCollection new.
+	self currentWorld worldMenu withAllLeafItemsDo: [ :each | items add: each ].
+	^ items
+]
+
+{ #category : 'filtering' }
+StWorldMenuSource >> newEntryOn: aMenuItem [
+
+	^ StWorldMenuEntry on: aMenuItem
 ]
 
 { #category : 'configuration' }

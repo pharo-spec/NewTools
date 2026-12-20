@@ -56,7 +56,7 @@ StCompleshionSourceTest >> testAddNextEntriesShowsMoreResults [
 	self runForText: 'printOn'.
 	self assertQuantityOfResults: source maxResults.
 	search addNextEntriesOf: source.
-	self assertQuantityOfResults: source maxResults + StCompleshionIterator pageSize
+	self assertQuantityOfResults: source maxResults * 2
 ]
 
 { #category : 'tests - categories' }
@@ -151,11 +151,11 @@ StCompleshionSourceTest >> testFindPackageInItsCategory [
 { #category : 'tests' }
 StCompleshionSourceTest >> testIndexFindsTheSameImplementorsAsTheDirectLookup [
 
-	| iterator direct |
-	iterator := StCompleshionIterator new.
-	direct := iterator implementorsOf: #printOn:.
-	StCompleshionIterator directLookupLimit timesRepeat: [ iterator implementorsOf: #printOn: ].
-	self assertCollection: (iterator implementorsOf: #printOn:) hasSameElements: direct
+	| converter direct |
+	converter := StCompleshionConverter new.
+	direct := converter implementorsOf: #printOn:.
+	StCompleshionConverter directLookupLimit timesRepeat: [ converter implementorsOf: #printOn: ].
+	self assertCollection: (converter implementorsOf: #printOn:) hasSameElements: direct
 ]
 
 { #category : 'tests' }
@@ -207,7 +207,7 @@ StCompleshionSourceTest >> testSearchesSharingTheSourceAreIndependent [
 	firstCandidates := candidates.
 	self rerunWithText: '#Classes Collection'.
 	firstSearch addNextEntriesOf: source.
-	self assert: firstCandidates results size equals: source maxResults + StCompleshionIterator pageSize.
+	self assert: firstCandidates results size equals: source maxResults * 2.
 	firstCandidates results do: [ :each | self assert: each content isCompiledMethod ]
 ]
 

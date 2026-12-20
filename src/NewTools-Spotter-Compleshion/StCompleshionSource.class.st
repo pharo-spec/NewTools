@@ -101,19 +101,6 @@ StCompleshionSource >> installKeymappingsOn: aPresenter onExecution: aBlock [
 					action: [ aBlock value: each value ] ] ]
 ]
 
-{ #category : 'spotter-api' }
-StCompleshionSource >> iteratorFor: aQuery [
-
-	| isSearched |
-	isSearched := [ :category | aQuery hasAnyCategory not or: [ aQuery selectsCategory: category ] ].
-	^ StCompleshionIterator new
-		  withClasses: (isSearched value: self classesTag);
-		  withImplementors: (isSearched value: self implementorsTag);
-		  withPackages: (isSearched value: self packagesTag);
-		  filteringText: aQuery searchingText;
-		  yourself
-]
-
 { #category : 'keymapping' }
 StCompleshionSource >> keyBindingForClasses [
 
@@ -132,14 +119,27 @@ StCompleshionSource >> keyBindingForPackages [
 	^ $p meta
 ]
 
-{ #category : 'accessing' }
+{ #category : 'configuration' }
 StCompleshionSource >> maxResults [
 
-	^ StCompleshionIterator pageSize
+	^ 20
 ]
 
 { #category : 'accessing - categories' }
 StCompleshionSource >> packagesTag [
 
 	^ #Packages
+]
+
+{ #category : 'spotter-api' }
+StCompleshionSource >> resultSetFor: aQuery [
+
+	| isSearched |
+	isSearched := [ :category | aQuery hasAnyCategory not or: [ aQuery selectsCategory: category ] ].
+	^ StCompleshionResultSetBuilder new
+		  text: aQuery searchingText;
+		  withClasses: (isSearched value: self classesTag);
+		  withImplementors: (isSearched value: self implementorsTag);
+		  withPackages: (isSearched value: self packagesTag);
+		  build
 ]

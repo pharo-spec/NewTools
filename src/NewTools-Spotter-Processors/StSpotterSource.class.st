@@ -1,7 +1,7 @@
 "
 I describe something that Spotter and Pulse can search, such as classes or windows: my title, my categories, my shortcuts, my place among the others (`order`), and the results of a query (`resultSetFor:`).
 
-My subclasses define `iteratorFor:`, or redefine `resultSetFor:`. They define on the class side `title`, `order` and `defaultEnabled`.
+My subclasses define `resultSetFor:`, and on the class side `title`, `order` and `defaultEnabled`.
 
 ## Examples
 
@@ -12,14 +12,14 @@ StCompleshionSource instanceDefault
 ## Design Rationale
 
 - I hold nothing about a search: the query, the results and the interruption belong to `StSpotterSearch`. Two searches can use me without disturbing each other, and each one sees the current elements, such as a window just opened.
-- My results understand the messages of `CoBinnedResultSet`, the results of the code completion.
+- My results are a `StSpotterResultSet`, which follows the API of the code completion.
 - Whether a query concerns me is decided in one place, `isRelevantForQuery:`: the first page and Find all follow the same rule.
 
 ## Usage
 
 1. `StSpotterModel>>defaultSources` creates me for Spotter when I am enabled in the settings, and `StPulseSearchContext>>newSources` for Pulse.
 2. The window asks me to install my shortcuts (`installKeymappingsOn:onExecution:`). A shortcut gives the window the category to select or to remove.
-3. `StSpotterSearch` keeps the sources that the query concerns, and asks each one for a result set.
+3. `StSpotterSearch` keeps the sources that the query concerns, asks each one for a result set, and reads it with a `StSourceResults`.
 
 I do not change once created.
 "
@@ -177,13 +177,6 @@ StSpotterSource >> isRelevantForQuery: aQuery [
 	^ aQuery hasAnyCategory not or: [ self categories anySatisfy: [ :each | aQuery selectsCategory: each ] ]
 ]
 
-{ #category : 'spotter-api' }
-StSpotterSource >> iteratorFor: aQuery [
-	"Answer a new iterator on the entries matching aQuery."
-
-	^ self subclassResponsibility
-]
-
 { #category : 'key-bindings' }
 StSpotterSource >> keyBinding [ 
 	^ nil
@@ -203,10 +196,9 @@ StSpotterSource >> order [
 
 { #category : 'spotter-api' }
 StSpotterSource >> resultSetFor: aQuery [
-	"Answer the results of aQuery, found when they are asked for. The search keeps them: I hold nothing about a search.
-	They understand the messages of CoBinnedResultSet used by StSpotterSearch: first:, hasMoreElements."
+	"Answer a new StSpotterResultSet, which finds the results of aQuery when they are asked for. The search keeps it: I hold nothing about a search."
 
-	^ StIteratorResultSet on: (self iteratorFor: aQuery)
+	^ self subclassResponsibility
 ]
 
 { #category : 'configuration' }

@@ -76,7 +76,7 @@ StPulseTest >> testFullSearchFindsMoreThanAPage [
 	search
 		findAll;
 		process.
-	self assert: search entries size > StCompleshionIterator pageSize
+	self assert: search entries size > StCompleshionSource new maxResults
 ]
 
 { #category : 'running' }
@@ -97,7 +97,7 @@ StPulseTest >> testNextCandidatesFollowTheFirstOnes [
 	first := search entries.
 	search sources do: [ :each | search addNextEntriesOf: each ].
 	all := search entries.
-	self assert: all size equals: first size + StCompleshionIterator pageSize.
+	self assert: all size equals: first size * 2.
 	self assert: (all first: first size) equals: first
 ]
 
@@ -141,12 +141,10 @@ StPulseTest >> testSearchingAllTypeOfCandidates [
 		self assert: candidates first categoryLabel equals: 'menu' ] ensure: [ window close ]
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 StPulseTest >> testSearchingCandidates [
 
-	self
-		assert: (self candidatesFor: 'Test' in: pulse environmentContext) size
-		equals: StCompleshionIterator pageSize
+	self assert: (self candidatesFor: 'Test' in: pulse environmentContext) size equals: StCompleshionSource new maxResults
 ]
 
 { #category : 'running' }

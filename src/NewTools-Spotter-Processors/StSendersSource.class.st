@@ -44,18 +44,16 @@ StSendersSource >> isRelevantForQuery: aQuery [
 	^ aQuery hasAnyCategory and: [ super isRelevantForQuery: aQuery ]
 ]
 
-{ #category : 'spotter-api' }
-StSendersSource >> iteratorFor: aQuery [
-
-	^ StSendersIterator new
-		  filteringText: aQuery searchingText;
-		  yourself
-]
-
 { #category : 'key-bindings' }
 StSendersSource >> keyBinding [
 
 	^ $n meta
+]
+
+{ #category : 'spotter-api' }
+StSendersSource >> resultSetFor: aQuery [
+
+	^ StSpotterResultSet on: (aQuery searchingText asSymbol senders collect: [ :each | StMethodEntry on: each ])
 ]
 
 { #category : 'key-bindings' }

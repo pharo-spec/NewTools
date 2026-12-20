@@ -7,17 +7,24 @@ Class {
 
 { #category : 'tests' }
 StSpotterModelTest >> testEntriesStayGroupedBySource [
+	"The next page of the first source comes before the results of the second one."
 
-	| search history windows |
-	search := StSpotterSearch newSearch: '' on: StSpotter new.
-	history := StHistorySource new.
-	windows := StWindowsSource new.
-	search
-		addCandidate: 1 in: history;
-		addCandidate: 2 in: windows;
-		addCandidate: 3 in: history.
+	| search senders implementors first |
+	senders := StSendersSource new.
+	implementors := StCompleshionSource new.
+	search := (StSpotterSearch newSearch: '#Senders #Implementors printOn:' on: StSpotter new)
+		          sources: {
+			          senders.
+			          implementors };
+		          yourself.
+	search process.
+	first := search entries.
+	self assert: first size equals: senders maxResults + implementors maxResults.
 
-	self assertCollection: search entries equals: #( 1 3 2 )
+	search addNextEntriesOf: senders.
+
+	self assert: search entries size equals: first size + senders maxResults.
+	self assert: (search entries last: implementors maxResults) equals: (first last: implementors maxResults)
 ]
 
 { #category : 'tests' }
