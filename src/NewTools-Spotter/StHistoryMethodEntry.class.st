@@ -26,3 +26,10 @@ StHistoryMethodEntry >> label [
 
 	^ contentString 
 ]
+
+{ #category : 'accessing' }
+StHistoryMethodEntry >> packageName [
+	"Nil when the method does not exist anymore."
+
+	^ self content ifNotNil: [ :method | method package name ]
+]

@@ -45,13 +45,6 @@ StMethodEntry >> doEvaluate [
 	content browse
 ]
 
-{ #category : 'filtering' }
-StMethodEntry >> filterTerms [
-	"My label already has my class and my selector."
-
-	^ super filterTerms copyWith: content package name
-]
-
 { #category : 'spotter-extensions' }
 StMethodEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
 
@@ -68,4 +61,10 @@ StMethodEntry >> iconName [
 StMethodEntry >> label [
 
 	^ content printString
+]
+
+{ #category : 'accessing' }
+StMethodEntry >> packageName [
+
+	^ content package name
 ]

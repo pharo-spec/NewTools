@@ -5,6 +5,12 @@ Class {
 	#package : 'NewTools-Spotter-Tests'
 }
 
+{ #category : 'private' }
+StEntryTest >> pointPackageLabel [
+
+	^ '[{1}]' format: { Point package name }
+]
+
 { #category : 'tests' }
 StEntryTest >> testClassMatchesItsName [
 
@@ -15,6 +21,12 @@ StEntryTest >> testClassMatchesItsName [
 StEntryTest >> testClassMatchesItsPackage [
 
 	self assert: ((StClassEntry on: OrderedCollection) matchesFilter: OrderedCollection package name)
+]
+
+{ #category : 'tests - context' }
+StEntryTest >> testClassShowsItsPackage [
+
+	self assert: (StClassEntry on: Point) contextLabel equals: self pointPackageLabel
 ]
 
 { #category : 'tests' }
@@ -35,6 +47,18 @@ StEntryTest >> testEveryWordMustBeFound [
 	self deny: ((StClassEntry on: Point) matchesFilter: 'point zzqq')
 ]
 
+{ #category : 'tests - context' }
+StEntryTest >> testHistoryOfAClassShowsItsPackage [
+
+	self assert: (StClassEntry on: Point) asHistoryEntry contextLabel equals: self pointPackageLabel
+]
+
+{ #category : 'tests - context' }
+StEntryTest >> testHistoryOfAMethodShowsItsPackage [
+
+	self assert: (StMethodEntry on: Point >> #x) asHistoryEntry contextLabel equals: self pointPackageLabel
+]
+
 { #category : 'tests' }
 StEntryTest >> testMethodMatchesItsClassAndPackage [
 
@@ -42,6 +66,18 @@ StEntryTest >> testMethodMatchesItsClassAndPackage [
 	entry := StMethodEntry on: Point >> #x.
 	self assert: (entry matchesFilter: 'Point').
 	self assert: (entry matchesFilter: Point package name)
+]
+
+{ #category : 'tests - context' }
+StEntryTest >> testMethodShowsItsPackage [
+
+	self assert: (StMethodEntry on: Point >> #x) contextLabel equals: self pointPackageLabel
+]
+
+{ #category : 'tests - context' }
+StEntryTest >> testPackageShowsNoContext [
+
+	self assert: (StPackageEntry on: Point package) contextLabel equals: ''
 ]
 
 { #category : 'tests' }
