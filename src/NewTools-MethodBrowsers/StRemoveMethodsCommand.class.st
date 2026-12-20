@@ -9,6 +9,18 @@ Class {
 	#tag : 'Commands'
 }
 
+{ #category : 'defaults' }
+StRemoveMethodsCommand class >> defaultDescription [
+
+	^ 'Remove selected method'
+]
+
+{ #category : 'accessing' }
+StRemoveMethodsCommand class >> defaultIconName [
+
+	^ #remove
+]
+
 { #category : 'accessing' }
 StRemoveMethodsCommand class >> defaultName [
 

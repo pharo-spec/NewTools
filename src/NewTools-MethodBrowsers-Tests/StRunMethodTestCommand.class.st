@@ -8,6 +8,18 @@ Class {
 	#package : 'NewTools-MethodBrowsers-Tests'
 }
 
+{ #category : 'defaults' }
+StRunMethodTestCommand class >> defaultDescription [
+
+	^ 'Run test'
+]
+
+{ #category : 'accessing' }
+StRunMethodTestCommand class >> defaultIconName [
+
+	^ #testGreen
+]
+
 { #category : 'default' }
 StRunMethodTestCommand class >> defaultName [
 

@@ -15,6 +15,12 @@ StDismissMethodsCommand class >> defaultDescription [
 	^ 'Dismiss selected method from current results'
 ]
 
+{ #category : 'accessing' }
+StDismissMethodsCommand class >> defaultIconName [
+
+	^ #cancel
+]
+
 { #category : 'default' }
 StDismissMethodsCommand class >> defaultName [
 
