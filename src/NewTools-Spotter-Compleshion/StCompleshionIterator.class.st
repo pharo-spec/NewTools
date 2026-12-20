@@ -17,10 +17,10 @@ StCompleshionIterator instanceOnMistypedCollection
 
 ## Usage
 
-1. `StCompleshionSource>>newTextFilteringIterator` creates me with the selected categories.
-2. The source gives me the text with `filteringText:`, which restarts me, then asks me for entries.
+1. `StCompleshionSource>>iteratorFor:` creates me with the selected categories and the text (`filteringText:`).
+2. The `StIteratorResultSet` that holds me asks me for entries.
 
-I am mutable and belong to one source. Only one process can read me: the fetchers are generators.
+I am mutable and belong to one search. Only one process can read me: the fetchers are generators.
 
 ## Implementation Notes
 

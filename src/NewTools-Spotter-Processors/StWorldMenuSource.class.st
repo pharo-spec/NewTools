@@ -27,32 +27,11 @@ StWorldMenuSource class >> title [
 	^ 'Menu'
 ]
 
-{ #category : 'filtering' }
-StWorldMenuSource >> askingForMenu [
-	"A selected category other than #menu excludes the menu entries."
-
-	^ self query hasAnyCategory not or: [ self query hasCategoryMatching: #menu ]
-]
-
-{ #category : 'filtering' }
-StWorldMenuSource >> executeSearch [
-
-	self askingForMenu ifFalse: [ ^ self ].
-	^ super executeSearch
-]
-
 { #category : 'spotter-api' }
-StWorldMenuSource >> isRelevantForQuery: aQuery [
+StWorldMenuSource >> iteratorFor: aQuery [
 
-	^ true
-]
-
-{ #category : 'filtering' }
-StWorldMenuSource >> newTextFilteringIterator [
-
-	^ ((StGeneratorBlockIterator
-		on: [ :aValuable | self currentWorld worldMenu withAllLeafItemsDo: aValuable ])
-		collect: [ :e | StWorldMenuEntry on: e ]) asSubstringFilter
+	^ ((StGeneratorBlockIterator on: [ :aValuable | self currentWorld worldMenu withAllLeafItemsDo: aValuable ]) collect: [ :each |
+		   StWorldMenuEntry on: each ]) substringFilter: aQuery searchingText
 ]
 
 { #category : 'configuration' }

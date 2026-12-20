@@ -34,17 +34,3 @@ StSpotterModelTest >> testOnlyTheLastSearchRemains [
 	self assert: model isSearchFinished.
 	self assert: model activeSearch searchText equals: 'print' ] ensure: [ model stopProcessing ]
 ]
-
-{ #category : 'tests' }
-StSpotterModelTest >> testStoppedSourceEndsItsSearch [
-
-	| source search |
-	source := StWindowsSource new.
-	search := StSpotterSearch newSearch: '' on: StSpotter new.
-	source searchInContext: search newContext.
-	source stop.
-
-	source executeSearch.
-
-	self assertEmpty: search entries
-]

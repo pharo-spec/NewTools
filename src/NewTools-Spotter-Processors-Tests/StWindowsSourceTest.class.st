@@ -72,3 +72,18 @@ StWindowsSourceTest >> testTopMostWindowIsNotShown [
 	self runForText: ''.
 	self denyResultsIncludes: topMostWindow
 ]
+
+{ #category : 'tests' }
+StWindowsSourceTest >> testWindowOpenedAfterASearchIsFound [
+
+	| lateWindow |
+	self runForText: 'window'.
+	lateWindow := StandardWindow new
+		              title: 'lateWindow';
+		              yourself.
+	[
+		lateWindow openInWorld.
+		topMostWindow comeToFront.
+		self rerunWithText: 'lateWindow'.
+		self assertResultsIncludes: lateWindow ] ensure: [ lateWindow close ]
+]

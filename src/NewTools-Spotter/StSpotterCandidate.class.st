@@ -13,7 +13,7 @@ StSpotterCandidate instanceOnObjectClass
 
 ## Usage
 
-1. `StSpotterSearch>>addCandidate:in:` creates me when a source finds an entry.
+1. `StSpotterSearch>>addCandidate:in:` creates me for each entry of a source.
 2. `StSpotter` receives me with `updateResultList:`, and shows me with a `StSpotterCandidatePresenter`. Pulse only uses the entries of the search.
 
 I never change.

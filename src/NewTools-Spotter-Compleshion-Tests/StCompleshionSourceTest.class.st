@@ -55,7 +55,7 @@ StCompleshionSourceTest >> testAddNextEntriesShowsMoreResults [
 
 	self runForText: 'printOn'.
 	self assertQuantityOfResults: source maxResults.
-	source addNextEntries.
+	search addNextEntriesOf: source.
 	self assertQuantityOfResults: source maxResults + StCompleshionIterator pageSize
 ]
 
@@ -196,6 +196,19 @@ StCompleshionSourceTest >> testSameQueryTwiceGivesTheSameResults [
 	firstResults := candidates results collect: [ :each | each content ].
 	self rerunWithText: 'OrderedColl'.
 	self assertCollection: (candidates results collect: [ :each | each content ]) equals: firstResults
+]
+
+{ #category : 'tests' }
+StCompleshionSourceTest >> testSearchesSharingTheSourceAreIndependent [
+
+	| firstSearch firstCandidates |
+	self runForText: '#Implementors printOn'.
+	firstSearch := search.
+	firstCandidates := candidates.
+	self rerunWithText: '#Classes Collection'.
+	firstSearch addNextEntriesOf: source.
+	self assert: firstCandidates results size equals: source maxResults + StCompleshionIterator pageSize.
+	firstCandidates results do: [ :each | self assert: each content isCompiledMethod ]
 ]
 
 { #category : 'tests' }

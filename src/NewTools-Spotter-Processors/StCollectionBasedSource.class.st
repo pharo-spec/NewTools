@@ -21,16 +21,14 @@ StCollectionBasedSource >> collection [
 	^ self subclassResponsibility 
 ]
 
+{ #category : 'spotter-api' }
+StCollectionBasedSource >> iteratorFor: aQuery [
+
+	^ ((StCollectionIterator on: self collection) collect: [ :each | self newEntryOn: each ]) substringFilter: aQuery searchingText
+]
+
 { #category : 'filtering' }
 StCollectionBasedSource >> newEntryOn: anElement [
 
 	^ self subclassResponsibility 
-]
-
-{ #category : 'filtering' }
-StCollectionBasedSource >> newTextFilteringIterator [
-
-	^ ((StCollectionIterator on: self collection) 
-			collect: [ :each | self newEntryOn: each ]) 
-			asSubstringFilter
 ]

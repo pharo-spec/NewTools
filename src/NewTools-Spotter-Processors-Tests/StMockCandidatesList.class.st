@@ -9,21 +9,6 @@ Class {
 	#package : 'NewTools-Spotter-Processors-Tests'
 }
 
-{ #category : 'adding' }
-StMockCandidatesList >> addAllCandidates: aCollection in: aSource [
-
-	results removeAll.
-	results addAll: aCollection
-]
-
-{ #category : 'adding' }
-StMockCandidatesList >> addCandidate: anEntry in: aSource [
-
-	results add: anEntry 
-	
-	
-]
-
 { #category : 'initialization' }
 StMockCandidatesList >> initialize [ 
 	
@@ -31,20 +16,37 @@ StMockCandidatesList >> initialize [
 	results := OrderedCollection new
 ]
 
-{ #category : 'adding' }
-StMockCandidatesList >> onAmountChanged: aQuantity in: source [
-
-	totalResults := aQuantity
-]
-
-{ #category : 'accessing' }
-StMockCandidatesList >> reset [
-	
-	results removeAll.
-	totalResults := 0.
-]
-
 { #category : 'accessing' }
 StMockCandidatesList >> results [
 	^ results
+]
+
+{ #category : 'spotter' }
+StMockCandidatesList >> searchEnded: aSearch [
+
+	
+]
+
+{ #category : 'spotter' }
+StMockCandidatesList >> startNewProcess [
+
+	
+]
+
+{ #category : 'accessing' }
+StMockCandidatesList >> totalResults [
+
+	^ totalResults
+]
+
+{ #category : 'spotter' }
+StMockCandidatesList >> updateResultList: aCandidate [
+
+	results add: aCandidate entry
+]
+
+{ #category : 'spotter' }
+StMockCandidatesList >> updateResultSource: aSource amount: anInteger [
+
+	totalResults := anInteger
 ]

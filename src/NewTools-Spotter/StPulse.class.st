@@ -395,9 +395,7 @@ StPulse >> addSources: aWindowPresenter [
 
 	paginator pages do: [ :page |
 		page newSources do: [ :each |
-			each
-				installKeymappingsOn: aWindowPresenter
-				onExecution: [ :aSource | self updateSearchFromSource: aSource ] ] ]
+			each installKeymappingsOn: aWindowPresenter onExecution: [ :aCategory | self toggleCategory: aCategory ] ] ]
 ]
 
 { #category : 'private - accessing' }
@@ -854,6 +852,15 @@ StPulse >> stopOtherPages [
 	paginator pages do: [ :each | each = self selectedContext ifFalse: [ each stopSearch ] ]
 ]
 
+{ #category : 'private - updating' }
+StPulse >> toggleCategory: aCategory [
+	"Select aCategory in the text, or remove it when it is already selected, and show the page that has categories."
+
+	searchPresenter text: ((StQuery from: searchPresenter text) toggling: aCategory) textInSearchBar.
+	searchPresenter cursorPositionIndex: searchPresenter text size + 1.
+	paginator selectPage: (paginator pages indexOf: environmentContext)
+]
+
 { #category : 'private - accessing' }
 StPulse >> toolsContext [
 
@@ -924,21 +931,6 @@ StPulse >> updateSearch [
 
 	self owner ifNil: [ ^ self ].
 	self selectedContext model processSearch: searchPresenter text on: self
-]
-
-{ #category : 'private - updating' }
-StPulse >> updateSearchFromSource: aSource [
-	| searchText |
-	
-	searchText := (String streamContents:  [ :stream |
-		stream << aSource query textInSearchBar. 
-		searchPresenter text trimBoth ifNotEmpty: [ :aString | 
-			stream space.
-			stream << (' ' join: (aString substrings reject: [ :each | each trimLeft first = $# ])) ] ]).
-
-	searchPresenter text: searchText.
-	searchPresenter cursorPositionIndex: searchPresenter text size + 1.
-	paginator selectPage: (paginator pages indexOf: environmentContext)
 ]
 
 { #category : 'private - updating' }

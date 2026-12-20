@@ -52,7 +52,7 @@ StSpotterModel >> addNextEntriesOfAll: someSources thenDo: aBlock [
 	self schedule: [
 		mutex critical: [
 			search == activeSearch ifTrue: [
-				someSources do: [ :each | each addNextEntries ].
+				someSources do: [ :each | search addNextEntriesOf: each ].
 				aBlock value ] ] ]
 ]
 

@@ -95,7 +95,7 @@ StPulseTest >> testNextCandidatesFollowTheFirstOnes [
 	| search first all |
 	search := self search: 'printOn' in: pulse environmentContext.
 	first := search entries.
-	search sources do: [ :each | each addNextEntries ].
+	search sources do: [ :each | search addNextEntriesOf: each ].
 	all := search entries.
 	self assert: all size equals: first size + StCompleshionIterator pageSize.
 	self assert: (all first: first size) equals: first
@@ -204,4 +204,14 @@ StPulseTest >> testTerminatedSearchFindsNothing [
 		terminate;
 		process.
 	self assertEmpty: search entries
+]
+
+{ #category : 'tests' }
+StPulseTest >> testToggleCategoryKeepsTheText [
+
+	pulse searchPresenter text: 'Kernel'.
+	pulse toggleCategory: #Packages.
+	self assert: pulse searchPresenter text equals: '#Packages Kernel'.
+	pulse toggleCategory: #Packages.
+	self assert: pulse searchPresenter text equals: 'Kernel'
 ]

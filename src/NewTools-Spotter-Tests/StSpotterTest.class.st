@@ -103,3 +103,13 @@ StSpotterTest >> testSearchingString [
 	spotter searchText text: '#Classes Test a thing #Implementors'.
 	self assert: spotter searchingString equals: 'Test a thing'.
 ]
+
+{ #category : 'tests' }
+StSpotterTest >> testToggleCategoryKeepsTheText [
+
+	spotter searchText text: 'printOn'.
+	spotter toggleCategory: #Implementors.
+	self assert: spotter searchText text equals: '#Implementors printOn'.
+	spotter toggleCategory: #Implementors.
+	self assert: spotter searchText text equals: 'printOn'
+]
