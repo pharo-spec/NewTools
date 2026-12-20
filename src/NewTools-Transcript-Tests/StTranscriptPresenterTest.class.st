@@ -115,7 +115,10 @@ StTranscriptPresenterTest >> testSmoke [
 
 	[ self shouldnt: [ window := StTranscriptPresenter exampleDefault ] raise: Error ] ensure: [ window ifNotNil: [ window close ] ].
 
-	[ self shouldnt: [ window := StTranscriptPresenter exampleNonGlobalTranscript ] raise: Error ] ensure: [ window ifNotNil: [ window close ] ].
+	[ self shouldnt: [ window := StTranscriptPresenter exampleNonGlobalTranscript ] raise: Error ] ensure: [
+		window ifNotNil: [
+			window presenter transcript stopWorker.
+			window close ] ].
 
 	[ self shouldnt: [ window := presenter openDialog ] raise: Error ] ensure: [ window ifNotNil: [ window close ] ]
 ]

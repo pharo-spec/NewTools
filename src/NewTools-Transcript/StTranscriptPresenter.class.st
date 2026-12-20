@@ -266,6 +266,12 @@ StTranscriptPresenter >> textPresenter [
 ]
 
 { #category : 'accessing' }
+StTranscriptPresenter >> transcript [
+
+	^ transcript
+]
+
+{ #category : 'accessing' }
 StTranscriptPresenter >> transcript: aTranscript [
 
 	transcript := aTranscript
