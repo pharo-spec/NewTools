@@ -122,6 +122,12 @@ StFileSystemPresenterTest >> testOpeningAFolderFillsTheFileTableOnce [
 ]
 
 { #category : 'tests' }
+StFileSystemPresenterTest >> testSelectedEntryIsNilWhenTreeHasNoSelection [
+
+	self assert: browser treeNavigationSystem selectedEntry isNil
+]
+
+{ #category : 'tests' }
 StFileSystemPresenterTest >> testSelectingAFolderInTheTreeShowsIt [
 
 	| folder |
