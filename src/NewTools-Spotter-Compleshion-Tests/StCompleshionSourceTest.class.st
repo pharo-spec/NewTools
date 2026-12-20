@@ -194,6 +194,16 @@ StCompleshionSourceTest >> testLowercaseTokenFavoursSelectors [
 	self assert: (self firstResultFor: 'collect') selector equals: #collect:
 ]
 
+{ #category : 'tests' }
+StCompleshionSourceTest >> testMaxResultsCanBeChanged [
+
+	self
+		assert: (StCompleshionSource new
+			 maxResults: 7;
+			 maxResults)
+		equals: 7
+]
+
 { #category : 'tests - categories' }
 StCompleshionSourceTest >> testPackageIsNotFoundInAnotherCategory [
 

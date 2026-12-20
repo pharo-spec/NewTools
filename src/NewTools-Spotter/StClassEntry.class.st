@@ -45,6 +45,12 @@ StClassEntry >> doEvaluate [
 	content browse
 ]
 
+{ #category : 'filtering' }
+StClassEntry >> filterTerms [
+
+	^ super filterTerms copyWith: content package name
+]
+
 { #category : 'spotter-extensions' }
 StClassEntry >> headerCategoryForUnifiedSource: aCandidate on: aSpotterPresenter [
 

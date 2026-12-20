@@ -3,6 +3,8 @@ I wrap the return elements from the spotter source.
 As the source returns different elements I add the behaviour required to show the element. 
 
 Also, I redirect the messages that should be answer by my content
+
+The filter of Pulse asks me `matchesFilter:`: I match when each word of the filter is in one of my `filterTerms`, whatever the case. They are my label and my kind; a class and a method add their package.
 "
 Class {
 	#name : 'StEntry',
@@ -89,6 +91,15 @@ StEntry >> evaluateFor: aSpotter [
 	self doEvaluate
 ]
 
+{ #category : 'filtering' }
+StEntry >> filterTerms [
+	"The texts that the filter of Pulse looks in: what my row shows, my name and my kind."
+
+	^ {
+		  self label.
+		  self categoryLabel }
+]
+
 { #category : 'comparing' }
 StEntry >> hash [
 
@@ -117,6 +128,15 @@ StEntry >> iconOn: anIconProvider [
 StEntry >> label [
 
 	^ self displayString
+]
+
+{ #category : 'filtering' }
+StEntry >> matchesFilter: aString [
+	"Answer whether each word of aString is in one of my terms, whatever the case."
+
+	| terms |
+	terms := self filterTerms.
+	^ aString substrings allSatisfy: [ :word | terms anySatisfy: [ :each | each includesSubstring: word caseSensitive: false ] ]
 ]
 
 { #category : 'testing' }
