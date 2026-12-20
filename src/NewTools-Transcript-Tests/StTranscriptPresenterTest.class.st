@@ -123,6 +123,13 @@ StTranscriptPresenterTest >> testSmoke [
 	[ self shouldnt: [ window := presenter openDialog ] raise: Error ] ensure: [ window ifNotNil: [ window close ] ]
 ]
 
+{ #category : 'tests' }
+StTranscriptPresenterTest >> testUnregisterDoesNotStartServiceWhenUnused [
+
+	presenter unregister.
+	self assert: presenter service isNil
+]
+
 { #category : 'running' }
 StTranscriptPresenterTest >> waitUntilUIRedrawed [
 
