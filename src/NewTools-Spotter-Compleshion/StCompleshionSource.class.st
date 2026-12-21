@@ -74,6 +74,13 @@ StCompleshionSource >> classesTag [
 	^ #Classes
 ]
 
+{ #category : 'configuration' }
+StCompleshionSource >> defaultMaxResults [
+	"A page of the code completion."
+
+	^ 20
+]
+
 { #category : 'accessing' }
 StCompleshionSource >> headerCategoryFor: aCandidate on: aSpotterPresenter [
 	"Each category has its own header."
@@ -117,12 +124,6 @@ StCompleshionSource >> keyBindingForImplementors [
 StCompleshionSource >> keyBindingForPackages [
 
 	^ $p meta
-]
-
-{ #category : 'configuration' }
-StCompleshionSource >> maxResults [
-
-	^ 20
 ]
 
 { #category : 'accessing - categories' }

@@ -26,6 +26,9 @@ I do not change once created.
 Class {
 	#name : 'StSpotterSource',
 	#superclass : 'Object',
+	#instVars : [
+		'maxResults'
+	],
 	#classVars : [
 		'DefaultItemsLimit'
 	],
@@ -158,6 +161,12 @@ StSpotterSource >> categories [
 	^ { (self title copyWithout: Character space) asSymbol }
 ]
 
+{ #category : 'configuration' }
+StSpotterSource >> defaultMaxResults [
+
+	^ self class defaultItemsLimit
+]
+
 { #category : 'key-bindings' }
 StSpotterSource >> installKeymappingsOn: aPresenter [ 
 	"Nothing to do"
@@ -184,8 +193,15 @@ StSpotterSource >> keyBinding [
 
 { #category : 'configuration' }
 StSpotterSource >> maxResults [
+	"How many results a page of mine shows."
 
-	^ self class defaultItemsLimit
+	^ maxResults ifNil: [ self defaultMaxResults ]
+]
+
+{ #category : 'configuration' }
+StSpotterSource >> maxResults: anInteger [
+
+	maxResults := anInteger
 ]
 
 { #category : 'accessing' }

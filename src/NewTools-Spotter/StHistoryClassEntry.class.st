@@ -20,3 +20,10 @@ StHistoryClassEntry >> displayStringOn: aStream [
 
 	aStream nextPutAll: self content name
 ]
+
+{ #category : 'accessing' }
+StHistoryClassEntry >> packageName [
+	"Nil when the class does not exist anymore."
+
+	^ self content ifNotNil: [ :class | class package name ]
+]

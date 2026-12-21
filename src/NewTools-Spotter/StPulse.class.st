@@ -25,6 +25,10 @@ Pulse shows the first page of results, and adds the next page when the selection
 Any time you open either a class, a method or a package (anything that is in the environment tab) it is stored as a HistoryEntry version of itself, which stores either its contents serialized to a string or in the case of the package it stores the package name and when its pulled it makes the search. This was done to evade hard references, and every HistoryEntry are stored in a memory circular logger that cleans itself from any nil entry or any entry with a nil content.
 
 The UI works with a single list whose context is defined by the page of the paginator that is opened at the moment. When the user writes, the search starts after a short pause (see `StSearchDelay`, shared with `StSpotter`). When the window opens or the page changes, it starts at once (see `StPulse>>searchNow`). Each page searches with its own `StSpotterModel` and its own sources, which all fill the list (see `StPulseSearchContext`). The list is updated once, when the search ends.
+
+The filter below the list keeps the results found so far that contain all its words, in their name, kind or package (see `StEntry>>matchesFilter:`). It does not search again: I keep all the results (`allItems`) and show the ones that pass (`StPulse>>filteredItems`). The next pages are filtered as they come, and the selected result stays selected when it passes.
+
+The up and down buttons next to ""Fetch all"" select the first result of the previous or next page (`StPulse class>>pageSize`, 25 results; Pulse gives this page size to all its sources) (`StPulse>>showPreviousPage`, `showNextPage`). When the next page is not found yet, the down button asks for it, and selects its first result when it comes.
 "
 Class {
 	#name : 'StPulse',
@@ -43,7 +47,12 @@ Class {
 		'paginator',
 		'windowsContext',
 		'toolsContext',
-		'environmentContext'
+		'environmentContext',
+		'filterPresenter',
+		'allItems',
+		'previousPageButton',
+		'nextPageButton',
+		'pendingPageStart'
 	],
 	#classVars : [
 		'Activated',
@@ -206,6 +215,13 @@ StPulse class >> openWithTextOnEnvironment: aText [
 StPulse class >> openWithTextOnWindows: aText [
 
 	^ self openWithText: aText page: 2
+]
+
+{ #category : 'accessing' }
+StPulse class >> pageSize [
+	"How many results a page of every source shows, and how many the up and down buttons skip."
+
+	^ 25
 ]
 
 { #category : 'settings' }
@@ -418,36 +434,59 @@ StPulse >> calculateListCounterPresenter [
 ]
 
 { #category : 'initialization' }
+StPulse >> connectFilter [
+
+	filterPresenter
+		whenTextChangedDo: [ :aString | self showFilteredItems ];
+		whenSubmitDo: [ :aString | self acceptSelection ];
+		addShortcutWith: [ :action |
+			action
+				shortcutKey: Character arrowUp asKeyCombination;
+				action: [ listPresenter takeKeyboardFocus ] ]
+]
+
+{ #category : 'initialization' }
 StPulse >> connectPresenters [
 
-	searchPresenter 
+	searchPresenter
 		whenTextChangedDo: [ :aString | self updateSearch ];
 		whenSubmitDo: [ :aString | self acceptSelection ];
-		addShortcutWith: [ :action | action 
-			shortcutKey: KeyboardKey down asKeyCombination;
-			action: [ self giveFocusToResultList ] ];
-		addShortcutWith: [ :action | action 
-			shortcutKey: KeyboardKey right asKeyCombination actionModifier;
-			action: [ self giveFocusToNextResultList ] ];
-		addShortcutWith: [ :action | action 
-			shortcutKey: KeyboardKey left asKeyCombination actionModifier;
-			action: [ self giveFocusToPreviousResultList ] ];
-		addShortcutWith: [ :action | action 
-			shortcutKey: Character arrowUp asKeyCombination;
-			action: [ self giveFocusToResultListAtLast ] ];
-		addShortcutWith: [ :action | action 
-			shortcutKey: KeyboardKey down asKeyCombination actionModifier;
-			action: [ self findAllButtonAction ] ].
-	
-	listPresenter 
+		addShortcutWith: [ :action |
+			action
+				shortcutKey: KeyboardKey down asKeyCombination;
+				action: [ self giveFocusToResultList ] ];
+		addShortcutWith: [ :action |
+			action
+				shortcutKey: KeyboardKey right asKeyCombination actionModifier;
+				action: [ self giveFocusToNextResultList ] ];
+		addShortcutWith: [ :action |
+			action
+				shortcutKey: KeyboardKey left asKeyCombination actionModifier;
+				action: [ self giveFocusToPreviousResultList ] ];
+		addShortcutWith: [ :action |
+			action
+				shortcutKey: Character arrowUp asKeyCombination;
+				action: [ self giveFocusToResultListAtLast ] ];
+		addShortcutWith: [ :action |
+			action
+				shortcutKey: KeyboardKey down asKeyCombination actionModifier;
+				action: [ self findAllButtonAction ] ].
+	self connectFilter.
+
+	listPresenter
 		whenActivatedDo: [ self acceptSelection ];
 		whenSelectionChangedDo: [ self resultSelectionChanged ].
-	
+
 	self addKeyboardBehavior: listPresenter.
-	
-	paginator whenSelectedPageChangedDo: [ :newValue |
-		self application defer: [ 
-			self updateActivePresenter: newValue ] ]
+
+	paginator whenSelectedPageChangedDo: [ :newValue | self application defer: [ self updateActivePresenter: newValue ] ]
+]
+
+{ #category : 'pages' }
+StPulse >> currentPage [
+	"The page of the selected result, counted from 0."
+
+	^ (listPresenter selectedIndex max: 1) - 1 // self pageSize
 ]
 
 { #category : 'api - focus' }
@@ -461,24 +500,31 @@ StPulse >> defaultLayout [
 
 	| contentsLayout result |
 	result := SpOverlayLayout new
-		addOverlay: buttonsToolbar withConstraints: [ :c | c vAlignEnd ; hAlignEnd ];
-		addOverlay: emptyPresenter withConstraints: [ :c | c vAlignCenter; hAlignCenter ];
-		child: (SpBoxLayout newTopToBottom 
-			add: searchPresenter expand: false;
-			add: (contentsLayout := SpBoxLayout newLeftToRight
-				add: (SpBoxLayout newTopToBottom
-					add: listTitleLayout expand: false;
-					add: listPresenter;
-					yourself);
-				yourself);
-			add: (SpBoxLayout newTopToBottom 
-					hAlignCenter;
-					vAlignStart;
-					add: paginator;
-					yourself)
-				expand: false;
-			yourself);
-		yourself.
+		          addOverlay: buttonsToolbar withConstraints: [ :c |
+			          c
+				          vAlignEnd;
+				          hAlignEnd ];
+		          addOverlay: emptyPresenter withConstraints: [ :c |
+			          c
+				          vAlignCenter;
+				          hAlignCenter ];
+		          child: (SpBoxLayout newTopToBottom
+			           add: searchPresenter expand: false;
+			           add: (contentsLayout := SpBoxLayout newLeftToRight
+				                              add: (SpBoxLayout newTopToBottom
+					                               add: listTitleLayout expand: false;
+					                               add: listPresenter;
+					                               add: filterPresenter expand: false;
+					                               yourself);
+				                              yourself);
+			           add: (SpBoxLayout newTopToBottom
+				            hAlignCenter;
+				            vAlignStart;
+				            add: paginator;
+				            yourself)
+			           expand: false;
+			           yourself);
+		          yourself.
 
 	self isShowingPreview ifTrue: [ self addPreviewPanelTo: contentsLayout ].
 	^ result
@@ -495,13 +541,26 @@ StPulse >> environmentContext [
 StPulse >> extendResultListWith: candidates [
 	"Each source adds its results after its previous ones, so they are not always at the end: keep the selected item, not its index."
 
-	| selected |
-	candidates size > listPresenter items size ifFalse: [ ^ self ].
-	selected := listPresenter selectedItem.
-	listPresenter disableActivationDuring: [
-		listPresenter items: candidates.
-		listPresenter selectIndex: (candidates identityIndexOf: selected) scrollToSelection: true ].
-	self calculateListCounterPresenter
+	candidates size > allItems size ifFalse: [ ^ self ].
+	allItems := candidates.
+	self showFilteredItems.
+	self selectPendingPage
+]
+
+{ #category : 'accessing' }
+StPulse >> filterPresenter [
+
+	^ filterPresenter
+]
+
+{ #category : 'private - filter' }
+StPulse >> filteredItems [
+	"The results found so far that pass the filter."
+
+	| text |
+	text := filterPresenter text.
+	text isEmpty ifTrue: [ ^ allItems ].
+	^ allItems select: [ :each | each matchesFilter: text ]
 ]
 
 { #category : 'private - actions' }
@@ -515,6 +574,13 @@ StPulse >> findAllButtonAction [
 StPulse >> findAllLabel [
 
 	^ 'Fetch all'
+]
+
+{ #category : 'pages' }
+StPulse >> firstIndexOfPage: aPageNumber [
+	"Pages are counted from 0."
+
+	^ self pageSize * aPageNumber + 1
 ]
 
 { #category : 'private - actions' }
@@ -641,21 +707,39 @@ StPulse >> initializeDialogWindow: aDialogWindowPresenter [
 StPulse >> initializeListLabel [
 
 	listLabelPresenter := self newLabel
-		addStyle: 'stPulseLabel';
-		yourself.
-		
+		                      addStyle: 'stPulseLabel';
+		                      yourself.
+
 	listCounterPresenter := self newLabel
-		addStyle: 'dim';
-		yourself.
-	
+		                        addStyle: 'dim';
+		                        yourself.
+
+	previousPageButton := self newButton
+		                      addStyle: 'small';
+		                      icon: (self iconNamed: #up);
+		                      action: [ self showPreviousPage ];
+		                      help: 'Go to the previous page of results';
+		                      yourself.
+
+	nextPageButton := self newButton
+		                  addStyle: 'small';
+		                  icon: (self iconNamed: #down);
+		                  action: [ self showNextPage ];
+		                  help: 'Go to the next page of results, and find it when needed';
+		                  yourself.
+	self addKeyboardBehavior: previousPageButton.
+	self addKeyboardBehavior: nextPageButton.
+
 	listTitleLayout := self newPresenter
-		layout: (SpBoxLayout newLeftToRight 
-			spacing: 5;
-			add: listLabelPresenter;
-			add: findAllButton expand: false;
-			add: listCounterPresenter expand: false;
-			yourself);
-		yourself
+		                   layout: (SpBoxLayout newLeftToRight
+			                    spacing: 5;
+			                    add: listLabelPresenter;
+			                    add: findAllButton expand: false;
+			                    add: previousPageButton expand: false;
+			                    add: nextPageButton expand: false;
+			                    add: listCounterPresenter expand: false;
+			                    yourself);
+		                   yourself
 ]
 
 { #category : 'initialization' }
@@ -679,20 +763,26 @@ StPulse >> initializePresenters [
 	self initializePaginator.
 	self initializeButtons.
 	self initializeListLabel.
-	
-	emptyPresenter := self newLabel 
-		label: 'No results yet...';
-		visible: false;
-		yourself.
+	allItems := #(  ).
+
+	emptyPresenter := self newLabel
+		                  label: 'No results yet...';
+		                  visible: false;
+		                  yourself.
 
 	searchPresenter := self newSearchInput
-		addStyle: 'stPulseSearch';
-		yourself.
+		                   addStyle: 'stPulseSearch';
+		                   yourself.
 
 	listPresenter := self newEasyListView
-		addStyle: 'stPulseList';
-		rowPresenterClass: StPulseRowPresenter;
-		yourself
+		                 addStyle: 'stPulseList';
+		                 rowPresenterClass: StPulseRowPresenter;
+		                 yourself.
+
+	filterPresenter := self newSearchInput
+		                   placeholder: 'Filter the list: name, class, package or kind';
+		                   help: 'Keeps the results found so far that contain all these words';
+		                   yourself
 ]
 
 { #category : 'initialization' }
@@ -741,6 +831,12 @@ StPulse >> openSettingsBrowser [
 	(StSettingsBrowser newApplication: self application)
 		selectPath: #(tools pulse);
 		open
+]
+
+{ #category : 'pages' }
+StPulse >> pageSize [
+
+	^ self class pageSize
 ]
 
 { #category : 'accessing' }
@@ -803,10 +899,50 @@ StPulse >> selectPage: index [
 	paginator selectPage: index
 ]
 
+{ #category : 'pages' }
+StPulse >> selectPageAt: anIndex [
+
+	listPresenter selectIndex: anIndex scrollToSelection: true
+]
+
+{ #category : 'pages' }
+StPulse >> selectPendingPage [
+	"The page asked with the down button came: select its first result."
+
+	pendingPageStart ifNil: [ ^ self ].
+	pendingPageStart <= listPresenter items size ifFalse: [ ^ self ].
+	self selectPageAt: pendingPageStart.
+	pendingPageStart := nil
+]
+
 { #category : 'private - accessing' }
 StPulse >> selectedContext [
 
 	^ paginator pages at: paginator selectedPage
+]
+
+{ #category : 'private - filter' }
+StPulse >> showFilteredItems [
+	"Show the results that pass the filter. The selected one stays selected when it passes: the results are not always added at the end."
+
+	| selected items |
+	selected := listPresenter selectedItem.
+	items := self filteredItems.
+	listPresenter disableActivationDuring: [
+		listPresenter items: items.
+		listPresenter selectIndex: (items identityIndexOf: selected) scrollToSelection: true ].
+	self calculateListCounterPresenter
+]
+
+{ #category : 'pages' }
+StPulse >> showNextPage [
+	"Select the first result of the next page. When it is not found yet, ask for the following results: extendResultListWith: selects it when they come."
+
+	| next |
+	next := self firstIndexOfPage: self currentPage + 1.
+	next <= listPresenter items size ifTrue: [ ^ self selectPageAt: next ].
+	pendingPageStart := next.
+	self addNextCandidates
 ]
 
 { #category : 'private - actions' }
@@ -839,6 +975,13 @@ StPulse >> showPreview: aPresenter [
 			addStyle: 'stPulsePreview' ;
 			owner: self;
 			yourself) ] 
+]
+
+{ #category : 'pages' }
+StPulse >> showPreviousPage [
+	"Select the first result of the previous page."
+
+	self selectPageAt: (self firstIndexOfPage: (self currentPage - 1 max: 0))
 ]
 
 { #category : 'searching - api' }
@@ -909,10 +1052,12 @@ StPulse >> updateResultList: aCandidate [
 StPulse >> updateResultListWith: aCollection [
 
 	| list |
+	pendingPageStart := nil.
 	findAllButton label: self findAllLabel.
-	list := (aCollection isEmpty and: [ searchPresenter text isEmpty and: [ self selectedContext = environmentContext ] ])
-		        ifTrue: [ self historyEntries ]
-		        ifFalse: [ aCollection ].
+	allItems := (aCollection isEmpty and: [ searchPresenter text isEmpty and: [ self selectedContext = environmentContext ] ])
+		            ifTrue: [ self historyEntries ]
+		            ifFalse: [ aCollection ].
+	list := self filteredItems.
 	emptyPresenter visible: list isEmpty.
 	listPresenter disableActivationDuring: [
 		listPresenter items: list.
