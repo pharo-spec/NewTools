@@ -160,9 +160,9 @@ StDirectoryTreePresenter >> openFolder: aFolder [
 
 { #category : 'accessing' }
 StDirectoryTreePresenter >> selectedEntry [
-	"Answer a <FileReference> representing the currently selected directory item" 
+	"Answer a <FileReference> representing the currently selected directory item, or nil when nothing is selected"
 
-	^ directoryTreePresenter selectedItem fileReference
+	^ directoryTreePresenter selectedItem ifNotNil: [ :item | item fileReference ]
 ]
 
 { #category : 'asserting' }
