@@ -27,10 +27,11 @@ StCollectionBasedSource >> newEntryOn: anElement [
 	^ self subclassResponsibility 
 ]
 
-{ #category : 'filtering' }
-StCollectionBasedSource >> newTextFilteringIterator [
+{ #category : 'spotter-api' }
+StCollectionBasedSource >> resultSetFor: aQuery [
+	"Copy the entries: collection can be weak."
 
-	^ ((StCollectionIterator on: self collection) 
-			collect: [ :each | self newEntryOn: each ]) 
-			asSubstringFilter
+	^ StSpotterResultSet
+		  on: (self collection collect: [ :each | self newEntryOn: each ] as: OrderedCollection)
+		  matching: aQuery searchingText
 ]

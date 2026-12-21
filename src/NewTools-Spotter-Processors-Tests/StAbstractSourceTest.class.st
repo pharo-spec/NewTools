@@ -2,10 +2,9 @@ Class {
 	#name : 'StAbstractSourceTest',
 	#superclass : 'TestCase',
 	#instVars : [
-		'text',
 		'candidates',
-		'context',
-		'source'
+		'source',
+		'search'
 	],
 	#category : 'NewTools-Spotter-Processors-Tests',
 	#package : 'NewTools-Spotter-Processors-Tests'
@@ -35,28 +34,39 @@ StAbstractSourceTest >> denyResultsIncludes: anElement [
 	self deny: ((candidates results collect: [:each | each content]) includes: anElement )
 ]
 
-{ #category : 'testing' }
-StAbstractSourceTest >> rerunWithText: aText [ 
-	
-	text := aText.
-	context search: aText.
-	context text: aText.
-	candidates reset.
-	source filterInContext: context
-]
-
-{ #category : 'tests' }
-StAbstractSourceTest >> runForText: aText [
+{ #category : 'running' }
+StAbstractSourceTest >> newSearch: aString [
 
 	candidates := StMockCandidatesList new.
-	text := aText.
-	context := StSpotterContext new
-		receiver: candidates;
-		text: text;
-		search: text;
-		yourself.
+	^ (StSpotterSearch newSearch: aString on: candidates)
+		  sources: { source };
+		  yourself
+]
+
+{ #category : 'running' }
+StAbstractSourceTest >> rerunWithText: aString [
+	"Search again with the same source, as a window does when its text changes."
+
+	search := self newSearch: aString.
+	search process
+]
+
+{ #category : 'running' }
+StAbstractSourceTest >> runAllForText: aString [
+	"Search all the results, as Find all does."
+
 	source := self source.
-	source filterInContext: context
+	search := self newSearch: aString.
+	search
+		findAll;
+		process
+]
+
+{ #category : 'running' }
+StAbstractSourceTest >> runForText: aString [
+
+	source := self source.
+	self rerunWithText: aString
 ]
 
 { #category : 'tests' }

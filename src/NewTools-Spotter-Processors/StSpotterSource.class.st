@@ -1,26 +1,31 @@
 "
-I am a extensible spotter source. 
-I perform the integration with Spotter, but also I handle the lifecycle of the search, taking the query from the spotter context; storing the results and the filter. 
+I describe something that Spotter and Pulse can search, such as classes or windows: my title, my categories, my shortcuts, my place among the others (`order`), and the results of a query (`resultSetFor:`).
 
-The filter is divided in two instance variables. The #filter contains the whole iterator that will be used. As some of the parts of the decorator requires to be notified when the filtering text is changed there is a collection of filters that require this.
+My subclasses define `resultSetFor:`, and on the class side `title`, `order` and `defaultEnabled`.
 
-My subclasses should implement #newTextFilteringIterator to return the filtering iterator to use or newIterator if the iterator building is more complex (see `StCompleshionSource`).
+## Examples
 
-My subclasses can override #installKeymappingsOn: to install keybindings in Spotter.
-Also, there is #configureFilter to extend the configuration of the source when there is a change in the query.
+```
+StCompleshionSource instanceDefault
+```
+
+## Design Rationale
+
+- I hold nothing about a search: the query, the results and the interruption belong to `StSpotterSearch`. Two searches can use me without disturbing each other, and each one sees the current elements, such as a window just opened.
+- My results are a `StSpotterResultSet`, which follows the API of the code completion.
+- Whether a query concerns me is decided in one place, `isRelevantForQuery:`: the first page and Find all follow the same rule.
+
+## Usage
+
+1. `StSpotterModel>>defaultSources` creates me for Spotter when I am enabled in the settings, and `StPulseSearchContext>>newSources` for Pulse.
+2. The window asks me to install my shortcuts (`installKeymappingsOn:onExecution:`). A shortcut gives the window the category to select or to remove.
+3. `StSpotterSearch` keeps the sources that the query concerns, asks each one for a result set, and reads it with a `StSourceResults`.
+
+I do not change once created.
 "
 Class {
 	#name : 'StSpotterSource',
 	#superclass : 'Object',
-	#instVars : [
-		'order',
-		'filter',
-		'results',
-		'query',
-		'running',
-		'textFilteringIterators',
-		'context'
-	],
 	#classVars : [
 		'DefaultItemsLimit'
 	],
@@ -146,107 +151,11 @@ StSpotterSource class >> title [
 	^ self subclassResponsibility 
 ]
 
-{ #category : 'filtering' }
-StSpotterSource >> addNextEntries [
-	"Add the results following the ones already shown. By default there are none: only the first ones are searched."
+{ #category : 'accessing' }
+StSpotterSource >> categories [
+	"The names that select me in the text: #Windows, or its first letters."
 
-	
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> addResult: anEntry [
-	"Let the other processes run before each result, so that a search can be interrupted."
-
-	Processor yield.
-	context receiver addCandidate: anEntry in: self
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> configureFilter [
-
-	self ensureFilter.
-	textFilteringIterators do: [ :each | 
-		each filteringText: self query searchingText ]
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> ensureFilter [
-
-	^ filter ifNil: [
-		filter := self newIterator ]
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> executeFullSearch [
-
-	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ self ].
-
-	self configureFilter.
-
-	results := OrderedCollection new.
-	[ self isRunning and: [ self filter atEnd not ] ] whileTrue: [
-		self filter next ifNotNil: [ :aResult |
-			self addResult: aResult.
-			results add: aResult ] ].
-
-	results size = self maxResults ifTrue: [ ^ self ].
-
-	self informAllResultAmount: results size
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> executeSearch [
-
-	(self query isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ self ].
-
-	self configureFilter.
-
-	results := OrderedCollection new.
-	[ self isRunning and: [ self filter atEnd not and: [ results size < self maxResults ] ] ] whileTrue: [
-		self filter next ifNotNil: [ :aResult |
-			self addResult: aResult.
-			results add: aResult ] ].
-
-	results size = self maxResults ifTrue: [ ^ self ].
-
-	self informAllResultAmount: results size
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> filter [ 
-	
-	^ filter ifNil: [ self ensureFilter ]
-]
-
-{ #category : 'spotter-api' }
-StSpotterSource >> filterAllInContext: aSpotterContext [
-
-	running := true.
-	self searchInContext: aSpotterContext.
-	self executeFullSearch.
-	running := false
-]
-
-{ #category : 'spotter-api' }
-StSpotterSource >> filterInContext: aSpotterContext [
-
-	running := true.
-	self searchInContext: aSpotterContext.
-	self executeSearch.
-	running := false
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> informAllResultAmount: anInteger [
-
-	context receiver onAmountChanged: anInteger in: self
-]
-
-{ #category : 'initialization' }
-StSpotterSource >> initialize [
-
-	super initialize.
-	running := false.
+	^ { (self title copyWithout: Character space) asSymbol }
 ]
 
 { #category : 'key-bindings' }
@@ -262,20 +171,10 @@ StSpotterSource >> installKeymappingsOn: aPresenter onExecution: aBlock [
 
 { #category : 'spotter-api' }
 StSpotterSource >> isRelevantForQuery: aQuery [
+	"Whether aQuery searches me: it has a text, unless I also show results without one, and it selects one of my categories or none at all."
 
-	^ aQuery selectsCategory: (self title copyWithout: Character space)
-]
-
-{ #category : 'spotter-api' }
-StSpotterSource >> isRunning [ 
-
-	^ running
-]
-
-{ #category : 'accessing' }
-StSpotterSource >> itemName [
-
-	^ [ :anItem | anItem asString ]
+	(aQuery isSearchEmpty and: [ self showForEmptyQuery not ]) ifTrue: [ ^ false ].
+	^ aQuery hasAnyCategory not or: [ self categories anySatisfy: [ :each | aQuery selectsCategory: each ] ]
 ]
 
 { #category : 'key-bindings' }
@@ -289,60 +188,17 @@ StSpotterSource >> maxResults [
 	^ self class defaultItemsLimit
 ]
 
-{ #category : 'filtering' }
-StSpotterSource >> newIterator [
-
-	| source |
-	source := self newTextFilteringIterator.
-
-	textFilteringIterators := OrderedCollection new.
-	textFilteringIterators add: source.
-	
-	^ source
-	
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> newTextFilteringIterator [
-
-	self subclassResponsibility 
-]
-
 { #category : 'accessing' }
 StSpotterSource >> order [
 
-	^ order ifNil: [ self class order ]
+	^ self class order
 ]
 
-{ #category : 'accessing' }
-StSpotterSource >> order: aNumber [
+{ #category : 'spotter-api' }
+StSpotterSource >> resultSetFor: aQuery [
+	"Answer a new StSpotterResultSet, which finds the results of aQuery when they are asked for. The search keeps it: I hold nothing about a search."
 
-	^ order
-]
-
-{ #category : 'accessing' }
-StSpotterSource >> query [
-
-	^ query ifNil: [ query := StQuery new ]
-]
-
-{ #category : 'accessing' }
-StSpotterSource >> query: aQuery [
-
-	query := aQuery
-]
-
-{ #category : 'filtering' }
-StSpotterSource >> render: anEntry [
-		
-	^ anEntry render
-]
-
-{ #category : 'private' }
-StSpotterSource >> searchInContext: aSpotterContext [
-
-	context := aSpotterContext.
-	query := aSpotterContext query
+	^ self subclassResponsibility
 ]
 
 { #category : 'configuration' }
@@ -351,21 +207,8 @@ StSpotterSource >> showForEmptyQuery [
 	^ false
 ]
 
-{ #category : 'filtering' }
-StSpotterSource >> stop [
-
-	running := false
-]
-
 { #category : 'accessing' }
 StSpotterSource >> title [
 
 	^ self class title
-]
-
-{ #category : 'private' }
-StSpotterSource >> toggleCategory: aTag [
-	"The query does not change: take another one."
-
-	self query: (self query toggling: aTag)
 ]

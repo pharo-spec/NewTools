@@ -9,7 +9,7 @@ StCompleshionPackageEntry instanceOnKernel
 
 ## Usage
 
-`StCompleshionIterator>>packageCandidates` creates me without AST node; `spotterEntriesIn:` turns me into a `StPackageEntry`.
+`StCompleshionNamesFetcher` and `StCompleshionResultSetBuilder` create me without AST node; `spotterEntriesIn:` turns me into a `StPackageEntry`.
 "
 Class {
 	#name : 'StCompleshionPackageEntry',

@@ -10,13 +10,13 @@ StQuery instanceOnKernelPackages
 ## Design Rationale
 
 - The text is parsed only here, so that the windows and the sources agree on what is a category.
-- I only describe the search. The sources run it and give the results to the window.
+- I only describe the search. The sources find the results and the search gives them to the window.
 
 ## Usage
 
-1. `StSpotterContext>>query` creates me from the typed text, once for each search.
+1. `StSpotterSearch>>query` creates me from the typed text, once for each search.
 2. All the sources of the search share me. `StSpotterSearch` asks them whether I concern them (`isRelevantForQuery:`).
-3. A category shortcut asks me for another query (`toggling:`), whose `textInSearchBar` becomes the typed text.
+3. A category shortcut makes the window ask me for another query (`toggling:`), whose `textInSearchBar` becomes the typed text.
 
 I never change: another text is another query.
 "
@@ -71,12 +71,6 @@ StQuery >> categoriesSelected [
 StQuery >> hasAnyCategory [
 
 	^ self categoriesSelected isNotEmpty
-]
-
-{ #category : 'testing' }
-StQuery >> hasCategoryMatching: aSymbol [
-
-	^ self categoriesSelected anySatisfy: [ :each | each asLowercase beginsWith: aSymbol ]
 ]
 
 { #category : 'initialization' }

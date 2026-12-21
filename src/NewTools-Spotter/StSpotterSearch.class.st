@@ -1,9 +1,11 @@
 "
 I am a search in Spotter or in a page of Pulse: a text, the sources to ask, and the results they found.
 
-`StSpotterModel` creates me and processes me in a worker. I ask each source concerned by the text, one after the other. The sources give me their results (`addCandidate:in:`) and their total (`onAmountChanged:in:`), and I pass them on to the window at once. When I end, the window receives `searchEnded:`.
+`StSpotterModel` creates me and processes me in a worker. I ask each source concerned by the text for its results (`StSpotterSource>>resultSetFor:`), one after the other, and I keep them in a `StSourceResults` for each source: the sources hold nothing about me. I pass the results on to the window at once (`updateResultList:`), and the total of a source when it has no more (`updateResultSource:amount:`). When I end, the window receives `searchEnded:`.
 
-I keep one collection of `StSpotterCandidate` for each source: `entries` answers the results source after source, even when the sources add them in turn.
+`addNextEntriesOf:` continues where I stopped, for any source.
+
+`entries` answers the results source after source, even when their pages come in turn. A result already shown does not move, and is shown once.
 
 A search is used once: another text is another search. `terminate` interrupts me.
 "
@@ -17,7 +19,8 @@ Class {
 		'sources',
 		'terminated',
 		'findsAll',
-		'candidatesBySource'
+		'query',
+		'resultsBySource'
 	],
 	#category : 'NewTools-Spotter-Model',
 	#package : 'NewTools-Spotter',
@@ -39,20 +42,41 @@ StSpotterSearch class >> newSearch: aString on: spotter [
 		yourself
 ]
 
-{ #category : 'adding' }
-StSpotterSearch >> addCandidate: anEntry in: aSource [
+{ #category : 'private' }
+StSpotterSearch >> addAllEntriesOf: aSource [
+	"Page by page, so that terminate can interrupt me."
 
-	| candidate |
-	candidate := StSpotterCandidate entry: anEntry source: aSource.
-	(candidatesBySource at: aSource ifAbsentPut: [ OrderedCollection new ]) add: candidate.
-	spotterPresenter updateResultList: candidate
+	| results |
+	results := resultsBySource at: aSource.
+	[ terminated or: [ results atEnd ] ] whileFalse: [ self addNext: self fullSearchPageSize entriesOf: aSource ]
+]
+
+{ #category : 'private' }
+StSpotterSearch >> addNext: anInteger entriesOf: aSource [
+	"Let the other processes run before each result, so that a search can be interrupted."
+
+	| results |
+	results := resultsBySource at: aSource.
+	(results next: anInteger) do: [ :each |
+		Processor yield.
+		terminated ifTrue: [ ^ self ].
+		spotterPresenter updateResultList: (StSpotterCandidate entry: each source: aSource) ].
+	(results atEnd and: [ results entries isNotEmpty ]) ifTrue: [
+		spotterPresenter updateResultSource: aSource amount: results entries size ]
+]
+
+{ #category : 'adding' }
+StSpotterSearch >> addNextEntriesOf: aSource [
+	"Show the following results of aSource: none when it has no more, or when the text does not concern it."
+
+	(resultsBySource includesKey: aSource) ifTrue: [ self addNext: aSource maxResults entriesOf: aSource ]
 ]
 
 { #category : 'accessing' }
 StSpotterSearch >> entries [
 	"The results of the first source, then the ones of the following sources."
 
-	^ candidatesBySource values asArray flatCollect: [ :candidates | candidates collect: [ :each | each entry ] as: Array ]
+	^ resultsBySource values asArray flatCollect: [ :each | each entries ]
 ]
 
 { #category : 'initialization' }
@@ -62,11 +86,17 @@ StSpotterSearch >> findAll [
 	findsAll := true
 ]
 
+{ #category : 'private' }
+StSpotterSearch >> fullSearchPageSize [
+
+	^ 200
+]
+
 { #category : 'initialization' }
 StSpotterSearch >> initialize [
 
 	super initialize.
-	candidatesBySource := OrderedDictionary new.
+	resultsBySource := OrderedDictionary new.
 	finished := false.
 	terminated := false.
 	findsAll := false
@@ -78,44 +108,31 @@ StSpotterSearch >> isFinished [
 	^ finished
 ]
 
-{ #category : 'private - factory' }
-StSpotterSearch >> newContext [
-
-	^ StSpotterContext new
-		  receiver: self;
-		  text: self searchText;
-		  search: self searchText;
-		  yourself
-]
-
-{ #category : 'adding' }
-StSpotterSearch >> onAmountChanged: anInteger in: aSource [
-
-	anInteger > 0 ifTrue: [ spotterPresenter updateResultSource: aSource amount: anInteger ]
-]
-
 { #category : 'processing' }
 StSpotterSearch >> process [
 
-	| context |
 	spotterPresenter startNewProcess.
-
 	finished := false.
-	context := self newContext.
-	(self relevantSourcesFor: context query) do: [ :each |
+	self relevantSources do: [ :each |
 		terminated ifFalse: [
-			findsAll
-				ifTrue: [ each filterAllInContext: context ]
-				ifFalse: [ each filterInContext: context ] ] ].
+			resultsBySource at: each put: (StSourceResults on: (each resultSetFor: self query)).
+			self addNextEntriesOf: each.
+			findsAll ifTrue: [ self addAllEntriesOf: each ] ] ].
 	finished := true.
 	spotterPresenter searchEnded: self
 ]
 
-{ #category : 'private' }
-StSpotterSearch >> relevantSourcesFor: aQuery [
+{ #category : 'accessing' }
+StSpotterSearch >> query [
+	"What the user typed: the text and the selected categories."
 
-	aQuery hasAnyCategory ifFalse: [ ^ self sources ].
-	^ self sources select: [ :each | each isRelevantForQuery: aQuery ]
+	^ query ifNil: [ query := StQuery from: searchText ]
+]
+
+{ #category : 'private' }
+StSpotterSearch >> relevantSources [
+
+	^ self sources select: [ :each | each isRelevantForQuery: self query ]
 ]
 
 { #category : 'accessing' }
@@ -151,6 +168,5 @@ StSpotterSearch >> spotter: aSpotterPresenter [
 { #category : 'processing' }
 StSpotterSearch >> terminate [
 
-	terminated := true.
-	self sources do: [ :each | each stop ]
+	terminated := true
 ]

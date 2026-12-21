@@ -39,6 +39,13 @@ StWorldMenuSourceTest >> testEmptyQueryShowsResults [
 ]
 
 { #category : 'tests' }
+StWorldMenuSourceTest >> testFindAllInAnotherCategoryGivesNoMenuEntry [
+
+	self runAllForText: '#win Save'.
+	self assertQuantityOfResults: 0
+]
+
+{ #category : 'tests' }
 StWorldMenuSourceTest >> testMenuCategoryGivesMenuEntries [
 
 	self runForText: '#menu Save'.
