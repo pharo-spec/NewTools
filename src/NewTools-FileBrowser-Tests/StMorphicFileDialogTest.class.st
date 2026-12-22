@@ -3,7 +3,7 @@ I test how the Morphic backend builds and answers the file dialogs of SpFileDial
 "
 Class {
 	#name : 'StMorphicFileDialogTest',
-	#superclass : 'TestCase',
+	#superclass : 'StFileBrowserSharedStateTestCase',
 	#instVars : [
 		'backend'
 	],
