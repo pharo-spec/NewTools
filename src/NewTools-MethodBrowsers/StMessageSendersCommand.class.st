@@ -16,6 +16,12 @@ StMessageSendersCommand class >> defaultDescription [
 ]
 
 { #category : 'accessing' }
+StMessageSendersCommand class >> defaultIconName [
+
+	^ #search
+]
+
+{ #category : 'accessing' }
 StMessageSendersCommand class >> defaultName [
 
 	^ 'Senders'

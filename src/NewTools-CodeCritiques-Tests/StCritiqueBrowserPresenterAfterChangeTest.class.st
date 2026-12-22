@@ -12,6 +12,7 @@ I check that the Critic Browser (`StCritiqueBrowserPresenter`) follows the chang
 - `StCritiqueBrowserPresenter`: opened on `ReEqualNilRule` and on a fixture package; `runRules` checks the package in the current process.
 - `ReChangeManager`: applies the change of a critique, as the changes browser does when the user accepts it.
 - `ShiftClassInstaller`: creates the fixture class `StCritiqueBrowserAfterChangeFixture`, removed with its package in `tearDown`.
+- `SpTUIProcessRunner`: runs each test in the UI process.
 
 ## Public API and Key Messages
 
@@ -33,10 +34,13 @@ self assert: (self critiquesOn: #foo:) isEmpty
 ### Implementation Points
 
 - `tearDown` marks the cache as unchanged before closing, so that no modal question about the manifests blocks the tests.
+- The tests run in the UI process because they open the browser in a window and change its source pane. In another process, the UI process lays out the window at the same time, and a test can fail or never end.
 "
 Class {
 	#name : 'StCritiqueBrowserPresenterAfterChangeTest',
 	#superclass : 'TestCase',
+	#traits : 'SpTUIProcessRunner',
+	#classTraits : 'SpTUIProcessRunner classTrait',
 	#instVars : [
 		'browser',
 		'fixtureClass'

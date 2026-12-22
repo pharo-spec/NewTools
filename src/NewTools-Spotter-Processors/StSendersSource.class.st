@@ -28,40 +28,20 @@ StSendersSource class >> title [
 	^ 'Senders'
 ]
 
-{ #category : 'testing' }
-StSendersSource >> askingForSenders [
-
-	^ query hasCategoryMatching: #s
-]
-
-{ #category : 'testing' }
-StSendersSource >> categoriesIncludes: aCategory [
-
-	^ aCategory asLowercase beginsWith: #s
-]
-
-{ #category : 'filtering' }
-StSendersSource >> executeSearch [
-
-	self askingForSenders ifFalse: [ ^ self ].
-	^ super executeSearch
-]
-
 { #category : 'key-bindings' }
 StSendersSource >> installKeymappingsOn: aPresenter onExecution: aBlock [
 
 	aPresenter addShortcutWith: [ :action |
 		action
 			shortcutKey: self keyBinding;
-			action: [
-				self toggleCategory: self sendersTag.
-				aBlock cull: self ] ]
+			action: [ aBlock value: self sendersTag ] ]
 ]
 
 { #category : 'spotter-api' }
 StSendersSource >> isRelevantForQuery: aQuery [
+	"Senders are searched only when they are asked for."
 
-	^ true
+	^ aQuery hasAnyCategory and: [ super isRelevantForQuery: aQuery ]
 ]
 
 { #category : 'key-bindings' }
@@ -70,10 +50,10 @@ StSendersSource >> keyBinding [
 	^ $n meta
 ]
 
-{ #category : 'filtering' }
-StSendersSource >> newTextFilteringIterator [
+{ #category : 'spotter-api' }
+StSendersSource >> resultSetFor: aQuery [
 
-	^ StSendersIterator new 
+	^ StSpotterResultSet on: (aQuery searchingText asSymbol senders collect: [ :each | StMethodEntry on: each ])
 ]
 
 { #category : 'key-bindings' }

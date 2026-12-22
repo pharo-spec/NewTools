@@ -3,7 +3,7 @@ A StProtocolNameChooserPresenterTest is a test class for testing the behavior of
 "
 Class {
 	#name : 'StProtocolNameChooserPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'presenter'
 	],

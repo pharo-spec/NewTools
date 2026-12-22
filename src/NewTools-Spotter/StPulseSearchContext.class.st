@@ -74,8 +74,12 @@ StPulseSearchContext >> model [
 
 { #category : 'searching' }
 StPulseSearchContext >> newSources [
+	"All the sources of Pulse give pages of the same size."
 
-	^ self associatedSources collect: [ :each | each new ]
+	^ self associatedSources collect: [ :each |
+		  each new
+			  maxResults: StPulse pageSize;
+			  yourself ]
 ]
 
 { #category : 'accessing' }

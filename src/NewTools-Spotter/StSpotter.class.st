@@ -557,9 +557,7 @@ StSpotter >> initializeWindow: aWindowPresenter [
 		centered.
 
 	self model sources do: [ :each |
-		each
-			installKeymappingsOn: aWindowPresenter
-			onExecution: [ :aSource | self updateSearchFromSource: aSource ] ]
+		each installKeymappingsOn: aWindowPresenter onExecution: [ :aCategory | self toggleCategory: aCategory ] ]
 ]
 
 { #category : 'testing' }
@@ -791,6 +789,13 @@ StSpotter >> stopProcessing [
 	self model stopProcessing
 ]
 
+{ #category : 'private - updating' }
+StSpotter >> toggleCategory: aCategory [
+	"Select aCategory in the text, or remove it when it is already selected."
+
+	self showQuery: (self currentQuery toggling: aCategory)
+]
+
 { #category : 'private' }
 StSpotter >> transferFocusToResultList [
 	| index |
@@ -889,10 +894,4 @@ StSpotter >> updateResultSource: source amount: amount [
 StSpotter >> updateSearch: aString [
 
 	self model processSearch: aString on: self
-]
-
-{ #category : 'private - updating' }
-StSpotter >> updateSearchFromSource: aSource [
-
-	self showQuery: aSource query
 ]

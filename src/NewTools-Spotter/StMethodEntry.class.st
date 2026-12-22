@@ -62,3 +62,9 @@ StMethodEntry >> label [
 
 	^ content printString
 ]
+
+{ #category : 'accessing' }
+StMethodEntry >> packageName [
+
+	^ content package name
+]

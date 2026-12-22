@@ -16,6 +16,12 @@ StImplementorsCommand class >> defaultDescription [
 ]
 
 { #category : 'accessing' }
+StImplementorsCommand class >> defaultIconName [
+
+	^ #search
+]
+
+{ #category : 'accessing' }
 StImplementorsCommand class >> defaultName [
 
 	^ 'Implementors'

@@ -370,6 +370,11 @@ StMethodListPresenter >> methodListActions [
 				   beDisplayedAsGroup;
 				   register: (StAddBreakpointOnMethodCommand forSpecContext: self);
 				   yourself);
+		  register: ((CmCommandGroup forSpecNamed: 'Refactoring')
+				   beDisplayedAsGroup;
+				   register: (StRenameSelectedMethodCommand forSpecContext: self);
+				   yourself);
+		
 		  register: ((CmCommandGroup forSpecNamed: 'CRITICAL')
 				   beDisplayedAsGroup;
 				   register: (StRemoveMethodsCommand forSpecContext: self);

@@ -75,7 +75,7 @@ StFileDialogPresenter class >> chooseModalIfNone: aBlock [
 
 	"Return selected item immediately (blocking/modal). Returns nil if no valid item selected"
 
-	^ self chooseModal ifNil: aBlock
+	^ self chooseModal ifNil: [ aBlock value ]
 ]
 
 { #category : 'examples' }
@@ -179,6 +179,13 @@ StFileDialogPresenter >> confirmLabel [
 StFileDialogPresenter >> confirmed [
 
 	^ okAction cull: self selectedEntry
+]
+
+{ #category : 'initialization' }
+StFileDialogPresenter >> connectPresenters [
+
+	super connectPresenters.
+	self fileNavigationSystem whenFileActivatedDo: [ self confirm ]
 ]
 
 { #category : 'api - customization' }

@@ -56,3 +56,9 @@ StClassEntry >> iconName [
 
 	^ content systemIconName
 ]
+
+{ #category : 'accessing' }
+StClassEntry >> packageName [
+
+	^ content package name
+]

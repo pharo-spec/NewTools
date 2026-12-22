@@ -34,6 +34,12 @@ StObjectTranscriptLogger >> addAsClient: anObject [
 	clients add: anObject
 ]
 
+{ #category : 'accessing' }
+StObjectTranscriptLogger >> clients [
+
+	^ clients
+]
+
 { #category : 'initialization' }
 StObjectTranscriptLogger >> initialize [ 
 	
@@ -57,5 +63,5 @@ StObjectTranscriptLogger >> removeAsClient: anObject [
 { #category : 'initialization' }
 StObjectTranscriptLogger >> resetClients [
 
- 	clients := OrderedDictionary new
+	clients := OrderedCollection new
 ]

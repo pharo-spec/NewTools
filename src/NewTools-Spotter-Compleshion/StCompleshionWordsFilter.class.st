@@ -11,18 +11,17 @@ StCompleshionWordsFilter instanceOnOrderedCollection
 
 - The bins of the code completion only accept the names starting with the first letter of the text. In Spotter one also types a piece from the middle of a name: I am there for that.
 - Spaces and capitals both separate words, so `DiskStore` and `disk store` search the same words.
-- I answer false to `isMoreNarrowThan:`: a result set must not narrow what another filter accepted, because I do not only accept the names beginning with the text.
 
 ## Usage
 
-1. `StCompleshionIterator>>middleFetcher` creates me.
-2. A `StCompleshionNamesFetcher` keeps me and asks me which names to answer.
+1. `StCompleshionResultSetBuilder>>wordsResultSet` creates me.
+2. The result set gives me to its `StCompleshionNamesFetcher`, inside a `CoBinsFilter`.
 
 I do not change once created.
 "
 Class {
 	#name : 'StCompleshionWordsFilter',
-	#superclass : 'CoFilter',
+	#superclass : 'StTextFilter',
 	#instVars : [
 		'words'
 	],
@@ -31,19 +30,11 @@ Class {
 	#tag : 'Fetchers'
 }
 
-{ #category : 'instance creation' }
-StCompleshionWordsFilter class >> filterString: aString [
-
-	^ self new
-		  wordsOf: aString;
-		  yourself
-]
-
 { #category : 'instances' }
 StCompleshionWordsFilter class >> instanceOnOrderedCollection [
 
 	<sampleInstance>
-	^ self filterString: 'OrderedCollection'
+	^ self text: 'OrderedCollection'
 ]
 
 { #category : 'testing' }
@@ -54,34 +45,10 @@ StCompleshionWordsFilter >> accepts: aCandidate [
 	^ words allSatisfy: [ :word | name includesSubstring: word caseSensitive: false ]
 ]
 
-{ #category : 'testing' }
-StCompleshionWordsFilter >> isLessNarrowThanCaseInsensitive: anotherFilter [
-
-	^ false
-]
-
-{ #category : 'testing' }
-StCompleshionWordsFilter >> isLessNarrowThanCaseSensitive: anotherFilter [
-
-	^ false
-]
-
-{ #category : 'testing' }
-StCompleshionWordsFilter >> isLessNarrowThanNegation: anotherFilter [
-
-	^ false
-]
-
-{ #category : 'testing' }
-StCompleshionWordsFilter >> isMoreNarrowThan: anotherFilter [
-	"Never reuse what another filter let through: I do not only accept the names beginning with the text."
-
-	^ false
-]
-
 { #category : 'accessing' }
-StCompleshionWordsFilter >> wordsOf: aString [
+StCompleshionWordsFilter >> text: aString [
 	"The words are separated by spaces or capitals."
 
+	super text: aString.
 	words := aString substrings flatCollect: [ :each | each splitCamelCase ]
 ]

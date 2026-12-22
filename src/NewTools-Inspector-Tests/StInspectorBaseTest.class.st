@@ -1,6 +1,6 @@
 Class {
 	#name : 'StInspectorBaseTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'backendForTest',
 		'application',

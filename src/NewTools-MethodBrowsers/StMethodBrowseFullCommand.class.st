@@ -9,6 +9,18 @@ Class {
 	#tag : 'Commands'
 }
 
+{ #category : 'defaults' }
+StMethodBrowseFullCommand class >> defaultDescription [
+
+	^ 'Open full browser on selected method'
+]
+
+{ #category : 'accessing' }
+StMethodBrowseFullCommand class >> defaultIconName [
+
+	^ #smallSystemBrowser
+]
+
 { #category : 'accessing' }
 StMethodBrowseFullCommand class >> defaultName [
 

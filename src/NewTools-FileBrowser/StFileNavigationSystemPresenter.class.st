@@ -4,7 +4,7 @@ I am the right part of the file browser and of the dialogs: back and forward but
 ## Responsibility:
 
 - List the entries of the current folder with the selected filter and the chosen columns, hiding hidden files unless `StFileBrowserSettings showHiddenFiles`.
-- Open a folder on double click, preview the selected file in the background, and put its name in the name field.
+- Open a folder on double click, tell the dialog when a file is double clicked, preview the selected file in the background, and put its name in the name field.
 - Go back and forward in the history, create folders, and open the settings.
 - Answer the selection (`selectedEntry`, `selectedEntries`).
 
@@ -20,6 +20,7 @@ I am the right part of the file browser and of the dialogs: back and forward but
 - `openFolder: aFileReference`, `defaultFolder: aFileReference`.
 - `filter: aFilter`, `filtersCustomization: aCollection`, `columns: aCollection`, `previewer: aPreviewer`, `showPreview: aBoolean`.
 - `beMultipleSelection`, `selectedEntry`, `selectedEntries`, `nameText`, `nameText: aString`.
+- `whenFileActivatedDo: aBlock`: what to do when the user double clicks on a file. Nothing by default.
 - `fileReferenceTable`: the table, a `SpEasyColumnViewPresenter`.
 
 ## Examples
@@ -34,6 +35,7 @@ It opens me alone, previewing PNG files.
 
 - `fileReferenceTable`, `filtersDropList`, `nameText`, `pathBreadcrumbPresenter`, `notebookPreviewer`: my main subpresenters.
 - `previousButton`, `nextButton`, `newFolderButton`, `configButton`: my buttons.
+- `fileActivationBlock`: the block given to `whenFileActivatedDo:`.
 - `filter`, `previewer`, `showPreview`: the chosen filter, previewer, and whether to show the preview.
 "
 Class {
@@ -51,7 +53,9 @@ Class {
 		'configButton',
 		'pathBreadcrumbPresenter',
 		'newFolderButton',
-		'showPreview'
+		'showPreview',
+		'previewProcess',
+		'fileActivationBlock'
 	],
 	#category : 'NewTools-FileBrowser-UI',
 	#package : 'NewTools-FileBrowser',
@@ -215,25 +219,28 @@ StFileNavigationSystemPresenter >> fileReferenceTable [
 
 { #category : 'actions' }
 StFileNavigationSystemPresenter >> filesListAction [
-	| previewProcess |
 
 	fileReferenceTable
-		whenSelectedItemChangedDo: [ : selectedItem | 
+		whenSelectedItemChangedDo: [ :selectedItem |
 			selectedItem ifNotNil: [ self nameText: selectedItem basename ] ].
 
-	previewProcess := nil.
-
-	fileReferenceTable outputActivationPort 
+	fileReferenceTable outputActivationPort
 		transmitDo: [ :aFileReference |
-			previewProcess ifNotNil: [ 
-				previewProcess isTerminated ifFalse: [ previewProcess terminate ] ].
+			self stopPreviewProcess.
 			aFileReference isDirectory
-				ifTrue: [ self openFolder: aFileReference ] ].
+				ifTrue: [ self openFolder: aFileReference ]
+				ifFalse: [ fileActivationBlock value ] ].
 
-	fileReferenceTable outputSelectionPort 
-		transmitDo:  [ :aFileReference | 
-			previewProcess ifNotNil: [ previewProcess isTerminated ifFalse: [ previewProcess terminate ] ].
-			previewProcess := [ notebookPreviewer pageContent: (self previewer previewOn: aFileReference) ]
+	fileReferenceTable outputSelectionPort
+		transmitDo: [ :aFileReference |
+			| currentProcess |
+			self stopPreviewProcess.
+			previewProcess := currentProcess := [
+				| content |
+				content := self previewer previewOn: aFileReference.
+				self application defer: [
+					(previewProcess == currentProcess and: [ self window isNil or: [ self window isOpen ] ])
+						ifTrue: [ notebookPreviewer pageContent: content ] ] ]
 					forkAt: Processor userBackgroundPriority
 					named: self previewProcessName ]
 ]
@@ -276,7 +283,8 @@ StFileNavigationSystemPresenter >> filtersDropListAction [
 StFileNavigationSystemPresenter >> initialize [
 
 	filter := StAllFilter new.
-	super initialize
+	super initialize.
+	fileActivationBlock := [ ]
 ]
 
 { #category : 'initialization' }
@@ -511,6 +519,14 @@ StFileNavigationSystemPresenter >> showPreview: aBoolean [
 	showPreview := aBoolean
 ]
 
+{ #category : 'private' }
+StFileNavigationSystemPresenter >> stopPreviewProcess [
+
+	previewProcess ifNotNil: [
+		previewProcess isTerminated ifFalse: [ previewProcess terminate ].
+		previewProcess := nil ]
+]
+
 { #category : 'layout' }
 StFileNavigationSystemPresenter >> topPaneLayout [
 
@@ -529,4 +545,11 @@ StFileNavigationSystemPresenter >> updateFileReferenceTable [
 	items := (filtersDropList selectedItem ifNil: [ filter ]) applyOn: self currentDirectoryChildren.
 	StFileBrowserSettings showHiddenFiles ifFalse: [ items := items reject: [ :file | file isHidden ] ].
 	fileReferenceTable items: items
+]
+
+{ #category : 'api' }
+StFileNavigationSystemPresenter >> whenFileActivatedDo: aBlock [
+	"Evaluate aBlock when the user double clicks on a file of the table. A directory is opened instead."
+
+	fileActivationBlock := aBlock
 ]

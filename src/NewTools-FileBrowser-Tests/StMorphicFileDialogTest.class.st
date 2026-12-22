@@ -28,6 +28,19 @@ StMorphicFileDialogTest >> testCancelledSaveDialogAnswersNil [
 ]
 
 { #category : 'tests' }
+StMorphicFileDialogTest >> testDirectoryDialogUsesTheApplicationOfTheFileDialog [
+
+	| application dialogApplication |
+	application := SpApplication new.
+	SpWindowSimulateOpenModal value: [ :window | dialogApplication := window application ] during: [
+		SpMorphicBackend new executeOpenDirectoryDialog: ((SpFileDialog newApplication: application)
+			 beOpenDirectory;
+			 path: FileSystem memory root;
+			 yourself) ].
+	self assert: dialogApplication identicalTo: application
+]
+
+{ #category : 'tests' }
 StMorphicFileDialogTest >> testOpenFileDialogIsAnOpenFilePresenter [
 
 	| dialog |

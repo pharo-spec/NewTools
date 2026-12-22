@@ -47,6 +47,16 @@ StObjectTranscriptPresenterTest >> testOpenedLogIsSelectedLog [
 ]
 
 { #category : 'tests' }
+StObjectTranscriptPresenterTest >> testResetClientsAllowsAddingClients [
+
+	| logger |
+	logger := StObjectTranscriptLogger new.
+	logger resetClients.
+	logger addAsClient: presenter.
+	self assert: (logger clients includes: presenter)
+]
+
+{ #category : 'tests' }
 StObjectTranscriptPresenterTest >> testSmoke [
 
 	| window |

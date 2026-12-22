@@ -16,6 +16,12 @@ StPulseTest >> candidatesFor: aString in: aPage [
 ]
 
 { #category : 'private' }
+StPulseTest >> entriesOn: someClasses [
+
+	^ someClasses collect: [ :each | StClassEntry on: each ] as: OrderedCollection
+]
+
+{ #category : 'private' }
 StPulseTest >> newSearch: aString from: someSources [
 
 	^ (StSpotterSearch newSearch: aString on: pulse)
@@ -68,6 +74,59 @@ StPulseTest >> testEachPageHasItsModel [
 		hasSameElements: { StWindowsSource }
 ]
 
+{ #category : 'tests - filter' }
+StPulseTest >> testEmptyFilterShowsAllTheEntries [
+
+	pulse updateResultListWith: (self entriesOn: {
+		 Point.
+		 Rectangle }).
+	pulse filterPresenter text: 'rect'.
+	pulse filterPresenter text: ''.
+
+	self assert: pulse listPresenter items size equals: 2
+]
+
+{ #category : 'tests - filter' }
+StPulseTest >> testFilterAppliesToTheNextResults [
+
+	| entries |
+	entries := self entriesOn: {
+		           Point.
+		           Rectangle }.
+	pulse updateResultListWith: entries copy.
+	pulse filterPresenter text: 'rect'.
+	entries add: (StClassEntry on: RectangleTest).
+	pulse extendResultListWith: entries.
+
+	self assert: (pulse listPresenter items collect: [ :each | each content ] as: Array) equals: {
+		Rectangle.
+		RectangleTest }
+]
+
+{ #category : 'tests - filter' }
+StPulseTest >> testFilterKeepsTheMatchingEntries [
+
+	pulse updateResultListWith: (self entriesOn: {
+		 Point.
+		 Rectangle }).
+	pulse filterPresenter text: 'rect'.
+
+	self assert: (pulse listPresenter items collect: [ :each | each content ] as: Array) equals: { Rectangle }
+]
+
+{ #category : 'tests - filter' }
+StPulseTest >> testFilterKeepsTheSelectedEntry [
+
+	pulse updateResultListWith: (self entriesOn: {
+		 Point.
+		 RectangleTest.
+		 Rectangle }).
+	pulse listPresenter selectIndex: 3.
+	pulse filterPresenter text: 'rect'.
+
+	self assert: pulse listPresenter selectedItem content equals: Rectangle
+]
+
 { #category : 'tests' }
 StPulseTest >> testFullSearchFindsMoreThanAPage [
 
@@ -76,7 +135,7 @@ StPulseTest >> testFullSearchFindsMoreThanAPage [
 	search
 		findAll;
 		process.
-	self assert: search entries size > StCompleshionIterator pageSize
+	self assert: search entries size > StCompleshionSource new maxResults
 ]
 
 { #category : 'running' }
@@ -95,10 +154,38 @@ StPulseTest >> testNextCandidatesFollowTheFirstOnes [
 	| search first all |
 	search := self search: 'printOn' in: pulse environmentContext.
 	first := search entries.
-	search sources do: [ :each | each addNextEntries ].
+	search sources do: [ :each | search addNextEntriesOf: each ].
 	all := search entries.
-	self assert: all size equals: first size + StCompleshionIterator pageSize.
+	self assert: all size equals: first size * 2.
 	self assert: (all first: first size) equals: first
+]
+
+{ #category : 'tests - pages' }
+StPulseTest >> testNextPageNotLoadedIsSelectedWhenItArrives [
+
+	| entries |
+	entries := self entriesOn: (Object withAllSubclasses first: 45).
+	pulse updateResultListWith: (entries first: pulse pageSize).
+	pulse showNextPage.
+	pulse extendResultListWith: entries.
+
+	self assert: pulse listPresenter selectedIndex equals: pulse pageSize + 1
+]
+
+{ #category : 'tests - pages' }
+StPulseTest >> testNextPageSelectsItsFirstResult [
+
+	pulse updateResultListWith: (self entriesOn: (Object withAllSubclasses first: 45)).
+	pulse listPresenter selectIndex: 5.
+	pulse showNextPage.
+
+	self assert: pulse listPresenter selectedIndex equals: pulse pageSize + 1
+]
+
+{ #category : 'tests - pages' }
+StPulseTest >> testPageHasTwentyFiveResults [
+
+	self assert: pulse pageSize equals: 25
 ]
 
 { #category : 'tests - paginator' }
@@ -117,6 +204,26 @@ StPulseTest >> testPaginatorShowsOnePage [
 StPulseTest >> testPaginatorUsesThePulseApplication [
 
 	self assert: pulse paginator application identicalTo: pulse application
+]
+
+{ #category : 'tests - pages' }
+StPulseTest >> testPreviousPageSelectsItsFirstResult [
+
+	pulse updateResultListWith: (self entriesOn: (Object withAllSubclasses first: pulse pageSize * 3)).
+	pulse listPresenter selectIndex: pulse pageSize * 2 + 3.
+	pulse showPreviousPage.
+
+	self assert: pulse listPresenter selectedIndex equals: pulse pageSize + 1
+]
+
+{ #category : 'tests - pages' }
+StPulseTest >> testPreviousPageStopsAtTheFirstResult [
+
+	pulse updateResultListWith: (self entriesOn: (Object withAllSubclasses first: 45)).
+	pulse listPresenter selectIndex: 3.
+	pulse showPreviousPage.
+
+	self assert: pulse listPresenter selectedIndex equals: 1
 ]
 
 { #category : 'running' }
@@ -141,12 +248,10 @@ StPulseTest >> testSearchingAllTypeOfCandidates [
 		self assert: candidates first categoryLabel equals: 'menu' ] ensure: [ window close ]
 ]
 
-{ #category : 'running' }
+{ #category : 'tests' }
 StPulseTest >> testSearchingCandidates [
 
-	self
-		assert: (self candidatesFor: 'Test' in: pulse environmentContext) size
-		equals: StCompleshionIterator pageSize
+	self assert: (self candidatesFor: 'Test' in: pulse environmentContext) size equals: pulse pageSize
 ]
 
 { #category : 'running' }
@@ -195,6 +300,12 @@ StPulseTest >> testSourcesFillTheSameList [
 	self assert: (labels includes: 'class')
 ]
 
+{ #category : 'tests - pages' }
+StPulseTest >> testSourcesGiveAPageOfPulse [
+
+	pulse paginator pages do: [ :page | page newSources do: [ :each | self assert: each maxResults equals: pulse pageSize ] ]
+]
+
 { #category : 'tests' }
 StPulseTest >> testTerminatedSearchFindsNothing [
 
@@ -204,4 +315,14 @@ StPulseTest >> testTerminatedSearchFindsNothing [
 		terminate;
 		process.
 	self assertEmpty: search entries
+]
+
+{ #category : 'tests' }
+StPulseTest >> testToggleCategoryKeepsTheText [
+
+	pulse searchPresenter text: 'Kernel'.
+	pulse toggleCategory: #Packages.
+	self assert: pulse searchPresenter text equals: '#Packages Kernel'.
+	pulse toggleCategory: #Packages.
+	self assert: pulse searchPresenter text equals: 'Kernel'
 ]

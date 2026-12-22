@@ -1341,25 +1341,14 @@ StDebuggerTest >> testUnsavedCodeChangesFor [
 
 { #category : 'tests' }
 StDebuggerTest >> testUpdateExtensionSubscription [
+	"Count only the subscriptions of the debugger under test: those are weak, so the ones of other debuggers can disappear at any time."
 
-	| announcementSubscriptions oldAnnouncementSubscriptions |
-	oldAnnouncementSubscriptions := self
-		                                subscriptionsForStDebuggerExtensionActivationToggle.
-
+	| subscriptions |
 	self debugger session: session.
 	self initializedDebugger.
-	announcementSubscriptions := self
-		                             subscriptionsForStDebuggerExtensionActivationToggle.
-	self
-		assert: announcementSubscriptions size
-		equals: oldAnnouncementSubscriptions size + 1.
-	self
-		assertCollection: announcementSubscriptions
-		includesAll: oldAnnouncementSubscriptions.
-	self assert: (announcementSubscriptions detect: [ :s |
-			 s subscriber == dbg and: [
-				 s action selector == #updateExtensionsFromAnnouncement: ] ])
-			isNotNil
+	subscriptions := self subscriptionsForStDebuggerExtensionActivationToggle select: [ :subscription | subscription subscriber == dbg ].
+	self assert: subscriptions size equals: 1.
+	self assert: subscriptions first action selector identicalTo: #updateExtensionsFromAnnouncement:
 ]
 
 { #category : 'tests - receiver inspector' }
