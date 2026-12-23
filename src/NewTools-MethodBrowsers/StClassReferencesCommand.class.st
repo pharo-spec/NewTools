@@ -9,16 +9,16 @@ Class {
 	#tag : 'Commands'
 }
 
-{ #category : 'default' }
+{ #category : 'defaults' }
 StClassReferencesCommand class >> defaultDescription [
 
-	^ 'Browse all methods using the selector of the current method'
+	^ 'Browse all references to the class of the selected method'
 ]
 
-{ #category : 'accessing' }
+{ #category : 'defaults' }
 StClassReferencesCommand class >> defaultName [
 
-	^ 'References'
+	^ 'Class References'
 ]
 
 { #category : 'accessing' }
