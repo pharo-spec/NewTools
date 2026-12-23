@@ -245,12 +245,15 @@ StDebuggerClientModelTest >> setUp [
 StDebuggerClientModelTest >> statusStringForExceptionSignaledBy: aBlock [
 	"Answer the debugger status string (its window title) for the exception aBlock signals"
 
-	| provider |
+	| provider model |
 	provider := StTestDebuggerProvider new.
 	aBlock on: Exception do: [ :exception |
 		provider sessionFor: exception signalerContext exception: exception ].
-	^ [ (StDebuggerClientModel on: provider session) statusStringForContext ]
-		ensure: [ provider terminate ]
+	model := StDebuggerClientModel on: provider session.
+	^ [ model statusStringForContext ]
+		ensure: [
+			model clear.
+			provider terminate ]
 ]
 
 { #category : 'running' }
