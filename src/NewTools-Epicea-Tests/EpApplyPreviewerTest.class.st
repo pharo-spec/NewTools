@@ -588,6 +588,67 @@ EpApplyPreviewerTest >> testSequenceOfClassAndMethodAddition [
 ]
 
 { #category : 'tests - multiple changes' }
+EpApplyPreviewerTest >> testSequenceOfClassModificationAfterMethodModification [
+
+	| aClass className |
+	aClass := classFactory newClass.
+	className := aClass name.
+	aClass compile: 'foo ^1' classified: 'accessing'.
+	aClass compile: 'bar ^1' classified: 'accessing'.
+	aClass compile: 'foo ^2' classified: 'accessing'.
+	aClass compile: 'bar ^2' classified: 'accessing'.
+	aClass addInstVarNamed: #x.
+	aClass compile: 'foo ^3' classified: 'accessing'.
+	self setMonitorLogAsInputEntries.
+
+	aClass removeFromSystem.
+
+	self assertOutputsEventsWith: [ :output |
+		| classIndex barIndex fooIndex restoredClass |
+		classIndex := output findFirst: [ :each | each isKindOf: EpClassAddition ].
+		barIndex := output findFirst: [ :each | each isEpMethodChange and: [ each methodAffectedSelector = #bar ] ].
+		fooIndex := output findFirst: [ :each | each isEpMethodChange and: [ each methodAffectedSelector = #foo ] ].
+		self assert: classIndex > 0.
+		self assert: classIndex < barIndex.
+		self assert: classIndex < fooIndex.
+
+		output do: [ :each | each applyCodeChange ].
+		restoredClass := self class environment classNamed: className.
+		self assert: restoredClass isNotNil.
+		self assert: restoredClass instVarNames equals: #( x ).
+		self assert: (restoredClass includesSelector: #bar).
+		self assert: (restoredClass includesSelector: #foo).
+		self assert: (restoredClass >> #bar) sourceCode equals: 'bar ^2'.
+		self assert: (restoredClass >> #foo) sourceCode equals: 'foo ^3' ]
+]
+
+{ #category : 'tests - multiple changes' }
+EpApplyPreviewerTest >> testSequenceOfClassSideMethodAfterClassModification [
+
+	| aClass className |
+	aClass := classFactory newClass.
+	className := aClass name.
+	aClass classSide compile: 'answer ^42' classified: 'accessing'.
+	aClass addInstVarNamed: #x.
+	self setMonitorLogAsInputEntries.
+
+	aClass removeFromSystem.
+
+	self assertOutputsEventsWith: [ :output |
+		| classIndex methodIndex restoredClass |
+		classIndex := output findFirst: [ :each | each isKindOf: EpClassAddition ].
+		methodIndex := output findFirst: [ :each | each isEpMethodChange and: [ each methodAffectedSelector = #answer ] ].
+		self assert: classIndex > 0.
+		self assert: classIndex < methodIndex.
+
+		output do: [ :each | each applyCodeChange ].
+		restoredClass := self class environment classNamed: className.
+		self assert: restoredClass isNotNil.
+		self assert: (restoredClass classSide includesSelector: #answer).
+		self assert: restoredClass answer equals: 42 ]
+]
+
+{ #category : 'tests - multiple changes' }
 EpApplyPreviewerTest >> testSequenceOfMethodModifications [
 
 	| aClass |
@@ -606,6 +667,64 @@ EpApplyPreviewerTest >> testSequenceOfMethodModifications [
 		self assert: outputClasses equals: { EpPackageTagAddition . EpClassAddition . EpMethodModification }.
 		self assert: output last methodAffectedSourceCode equals: 'fortyTwo ^44'.
 		]
+]
+
+{ #category : 'tests - multiple changes' }
+EpApplyPreviewerTest >> testSequenceOfSuperclassModificationAfterSubclassAddition [
+
+	| superClass subClass superName subName |
+	superClass := classFactory newClass.
+	superName := superClass name.
+	subClass := classFactory make: [ :aBuilder | aBuilder superclass: superClass ].
+	subName := subClass name.
+	superClass addInstVarNamed: #x.
+	self setMonitorLogAsInputEntries.
+
+	subClass removeFromSystem.
+	superClass removeFromSystem.
+
+	self assertOutputsEventsWith: [ :output |
+		| superIndex subIndex restoredSuper restoredSub |
+		superIndex := output findFirst: [ :each | (each isKindOf: EpClassAddition) and: [ each behaviorAffectedName = superName ] ].
+		subIndex := output findFirst: [ :each | (each isKindOf: EpClassAddition) and: [ each behaviorAffectedName = subName ] ].
+		self assert: superIndex > 0.
+		self assert: superIndex < subIndex.
+
+		output do: [ :each | each applyCodeChange ].
+		restoredSuper := self class environment classNamed: superName.
+		restoredSub := self class environment classNamed: subName.
+		self assert: restoredSuper isNotNil.
+		self assert: restoredSub isNotNil.
+		self assert: restoredSub superclass equals: restoredSuper ]
+]
+
+{ #category : 'tests - multiple changes' }
+EpApplyPreviewerTest >> testSequenceOfTraitModificationAfterClassAddition [
+
+	| aTrait aClass traitName className |
+	aTrait := classFactory newTrait.
+	traitName := aTrait name.
+	aClass := classFactory make: [ :aBuilder | aBuilder traitComposition: aTrait ].
+	className := aClass name.
+	aTrait addInstVarNamed: #x.
+	self setMonitorLogAsInputEntries.
+
+	aClass removeFromSystem.
+	aTrait removeFromSystem.
+
+	self assertOutputsEventsWith: [ :output |
+		| traitIndex classIndex restoredTrait restoredClass |
+		traitIndex := output findFirst: [ :each | (each isKindOf: EpTraitAddition) and: [ each behaviorAffectedName = traitName ] ].
+		classIndex := output findFirst: [ :each | (each isKindOf: EpClassAddition) and: [ each behaviorAffectedName = className ] ].
+		self assert: traitIndex > 0.
+		self assert: traitIndex < classIndex.
+
+		output do: [ :each | each applyCodeChange ].
+		restoredTrait := self class environment classOrTraitNamed: traitName.
+		restoredClass := self class environment classNamed: className.
+		self assert: restoredTrait isNotNil.
+		self assert: restoredClass isNotNil.
+		self assert: (restoredClass traits includes: restoredTrait) ]
 ]
 
 { #category : 'tests' }
