@@ -241,6 +241,18 @@ StDebuggerClientModelTest >> setUp [
 	session interruptedProcess priority: Processor activePriority + 1
 ]
 
+{ #category : 'helper' }
+StDebuggerClientModelTest >> statusStringForExceptionSignaledBy: aBlock [
+	"Answer the debugger status string (its window title) for the exception aBlock signals"
+
+	| provider |
+	provider := StTestDebuggerProvider new.
+	aBlock on: Exception do: [ :exception |
+		provider sessionFor: exception signalerContext exception: exception ].
+	^ [ (StDebuggerClientModel on: provider session) statusStringForContext ]
+		ensure: [ provider terminate ]
+]
+
 { #category : 'running' }
 StDebuggerClientModelTest >> tearDown [
 	debugActionModel clear.
@@ -1109,6 +1121,28 @@ StDebuggerClientModelTest >> testStackOfSizeWhenStackIsNotBigger [
 	self
 		assertCollection: oldStack
 		equals: (newStack collect: [ :obj | obj ] from: 1 to: oldStack size)
+]
+
+{ #category : 'tests - predicates' }
+StDebuggerClientModelTest >> testStatusStringForExceptionSignaledInContext [
+
+	self
+		assert: (self statusStringForExceptionSignaledBy: [
+			Exception new
+				messageText: 'my message';
+				signalIn: thisContext ])
+		equals: 'Exception: my message'.
+	self
+		assert: (self statusStringForExceptionSignaledBy: [ Exception signalIn: thisContext ])
+		equals: 'Exception'
+]
+
+{ #category : 'tests - predicates' }
+StDebuggerClientModelTest >> testStatusStringForSignaledException [
+
+	self
+		assert: (self statusStringForExceptionSignaledBy: [ Exception new signal: 'my message' ])
+		equals: 'Exception: my message'
 ]
 
 { #category : 'tests - actions' }
