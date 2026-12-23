@@ -190,12 +190,21 @@ EpLogBrowserOperationFactory >> newRevertPreviewLog [
 ]
 
 { #category : 'private' }
+EpLogBrowserOperationFactory >> packageNameOf: aPackageOrString [
+
+	aPackageOrString ifNil: [ ^ nil ].
+	^ (aPackageOrString isString
+		ifTrue: [ aPackageOrString ]
+		ifFalse: [ aPackageOrString name ]) asSymbol
+]
+
+{ #category : 'private' }
 EpLogBrowserOperationFactory >> providedKeysForApplyEvent: anEvent [
 
 	(anEvent isKindOf: EpPackageAddition) ifTrue: [
-		^ anEvent packageName
+		^ (self packageNameOf: anEvent packageName)
 			ifNil: [ #(  ) ]
-			ifNotNil: [ :pkg | { { #package . pkg asSymbol } } ] ].
+			ifNotNil: [ :pkg | { { #package . pkg } } ] ].
 	((anEvent isKindOf: EpClassAddition)
 		or: [ (anEvent isKindOf: EpClassModification)
 		or: [ (anEvent isKindOf: EpTraitAddition)
@@ -212,11 +221,11 @@ EpLogBrowserOperationFactory >> requiredKeysForApplyEvent: anEvent [
 	| keys |
 	keys := OrderedCollection new.
 	(anEvent isKindOf: EpPackageTagAddition) ifTrue: [
-		anEvent packageName ifNotNil: [ :pkg | keys add: { #package . pkg asSymbol } ].
+		(self packageNameOf: anEvent packageName) ifNotNil: [ :pkg | keys add: { #package . pkg } ].
 		^ keys ].
 	((anEvent isKindOf: EpClassAddition) or: [ anEvent isKindOf: EpClassModification ]) ifTrue: [
 		| behavior |
-		anEvent affectedPackageName ifNotNil: [ :pkg | keys add: { #package . pkg asSymbol } ].
+		(self packageNameOf: anEvent affectedPackageName) ifNotNil: [ :pkg | keys add: { #package . pkg } ].
 		behavior := anEvent behaviorAffected.
 		behavior ifNotNil: [
 			(self baseBehaviorNameOf: behavior superclassName) ifNotNil: [ :superName |
@@ -226,7 +235,7 @@ EpLogBrowserOperationFactory >> requiredKeysForApplyEvent: anEvent [
 					keys add: { #behavior . name } ] ] ].
 		^ keys ].
 	((anEvent isKindOf: EpTraitAddition) or: [ anEvent isKindOf: EpTraitModification ]) ifTrue: [
-		anEvent affectedPackageName ifNotNil: [ :pkg | keys add: { #package . pkg asSymbol } ].
+		(self packageNameOf: anEvent affectedPackageName) ifNotNil: [ :pkg | keys add: { #package . pkg } ].
 		(self traitNamesOf: anEvent behaviorAffected) do: [ :traitName |
 			(self baseBehaviorNameOf: traitName) ifNotNil: [ :name |
 				keys add: { #behavior . name } ] ].
@@ -238,7 +247,7 @@ EpLogBrowserOperationFactory >> requiredKeysForApplyEvent: anEvent [
 		(self baseBehaviorNameOf: anEvent behaviorAffectedName) ifNotNil: [ :name |
 			keys add: { #behavior . name } ].
 		(anEvent isKindOf: EpBehaviorRepackagedChange) ifTrue: [
-			anEvent newPackageName ifNotNil: [ :pkg | keys add: { #package . pkg asSymbol } ] ].
+			(self packageNameOf: anEvent newPackageName) ifNotNil: [ :pkg | keys add: { #package . pkg } ] ].
 		^ keys ].
 	^ keys
 ]
