@@ -103,7 +103,7 @@ EpApplyTest >> testClassAdditionWithPackageChanged [
 	newPackage := package , '2'.
 	newTag := tag , '2'.
 
-	aClass package: newPackage tag: newTag.
+	(self packageOrganizer ensureTag: newTag inPackage: newPackage) addClass: aClass.
 
 	self assert: aClass package name equals: newPackage.
 	self assert: aClass packageTag name equals: newTag.

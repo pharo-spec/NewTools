@@ -31,7 +31,13 @@ EpApplyVisitor >> visitBehaviorNameChange: aClassRenameChange [
 { #category : 'visitor' }
 EpApplyVisitor >> visitBehaviorRepackagedChange: aBehaviorRepackagedChange [
 
-	self behaviorNamed: aBehaviorRepackagedChange behaviorAffectedName ifPresent: [ :aClassOrTrait | aClassOrTrait package: aBehaviorRepackagedChange newPackageName tag: aBehaviorRepackagedChange newTagName ]
+	self
+		behaviorNamed: aBehaviorRepackagedChange behaviorAffectedName
+		ifPresent: [ :aClassOrTrait |
+			(aClassOrTrait packageOrganizer
+				 ensureTag: aBehaviorRepackagedChange newTagName
+				 inPackage: aBehaviorRepackagedChange newPackageName)
+				addClass: aClassOrTrait ]
 ]
 
 { #category : 'visitor' }

@@ -102,11 +102,11 @@ EpApplyPreviewerTest >> testBehaviorRepackagedChange [
 	newPackageName := packageName , '2'.
 	newTagName := tagName , '2'.
 
-	aClass package: newPackageName tag: newTagName.
+	(self packageOrganizer ensureTag: newTagName inPackage: newPackageName) addClass: aClass.
 
 	self setHeadAsInputEntry.
 
-	aClass package: packageName tag: tagName.
+	(self packageOrganizer ensureTag: tagName inPackage: packageName) addClass: aClass.
 
 	self assertOutputsAnEventWith: [ :output |
 		self assert: output class equals: EpBehaviorRepackagedChange.
@@ -413,8 +413,8 @@ EpApplyPreviewerTest >> testRedundantBehaviorRepackagedChange [
 	tag := aClass packageTag name.
 	newPackage := package , '2'.
 	newTag := tag , '2'.
-	aClass package: newPackage tag: newTag.
-	aClass package: package tag: tag. "Rollback"
+	(self packageOrganizer ensureTag: newTag inPackage: newPackage) addClass: aClass.
+	(self packageOrganizer ensureTag: tag inPackage: package) addClass: aClass. "Rollback"
 	self setHeadAsInputEntry.
 
 	self assertEmptyPreviewLog
@@ -429,8 +429,8 @@ EpApplyPreviewerTest >> testRedundantBehaviorRepackagedChangeWithAbsentBehavior 
 	tag := aClass packageTag name.
 	newPackage := package , '2'.
 	newTag := tag , '2'.
-	aClass package: newPackage tag: newTag.
-	aClass package: package tag: tag. "Rollback"
+	(self packageOrganizer ensureTag: newTag inPackage: newPackage) addClass: aClass.
+	(self packageOrganizer ensureTag: tag inPackage: package) addClass: aClass. "Rollback"
 	self setHeadAsInputEntry.
 	aClass removeFromSystem.
 

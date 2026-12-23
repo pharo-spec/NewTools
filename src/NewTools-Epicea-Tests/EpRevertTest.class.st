@@ -53,7 +53,7 @@ EpRevertTest >> testBehaviorRepackagedChange [
 	tag := aClass packageTag name.
 	newPackage := package , '2'.
 	newTag := tag , '2'.
-	aClass package: newPackage tag: newTag.
+	(self packageOrganizer ensureTag: newTag inPackage: newPackage) addClass: aClass.
 	self setHeadAsInputEntry.
 
 	self assert: (inputEntry content isKindOf: EpBehaviorRepackagedChange).
