@@ -10,7 +10,11 @@ Class {
 	#name : 'StLabeledSettingDirectorySelectionPresenter',
 	#superclass : 'StLabeledSettingPresenter',
 	#instVars : [
-		'selectButtonPresenter'
+		'selectButtonPresenter',
+		'initialFolder'
+	],
+	#classVars : [
+		'LastSelectedFolder'
 	],
 	#category : 'NewTools-SettingsBrowser-Widgets',
 	#package : 'NewTools-SettingsBrowser',
@@ -25,6 +29,24 @@ StLabeledSettingDirectorySelectionPresenter class >> example [
 		input: SpTextPresenter new
 		description: 'Description string') open
 
+]
+
+{ #category : 'accessing' }
+StLabeledSettingDirectorySelectionPresenter class >> lastSelectedFolder [
+
+	^ LastSelectedFolder
+]
+
+{ #category : 'accessing' }
+StLabeledSettingDirectorySelectionPresenter class >> lastSelectedFolder: aFileReference [
+
+	LastSelectedFolder := aFileReference
+]
+
+{ #category : 'accessing' }
+StLabeledSettingDirectorySelectionPresenter class >> resetLastSelectedFolder [
+
+	LastSelectedFolder := nil
 ]
 
 { #category : 'layout' }
@@ -85,6 +107,18 @@ StLabeledSettingDirectorySelectionPresenter >> folderFromPath: anObject [
 	^ nil
 ]
 
+{ #category : 'accessing' }
+StLabeledSettingDirectorySelectionPresenter >> initialFolder [
+
+	^ initialFolder
+]
+
+{ #category : 'accessing' }
+StLabeledSettingDirectorySelectionPresenter >> initialFolder: aFileReferenceOrString [
+
+	initialFolder := aFileReferenceOrString
+]
+
 { #category : 'initialization' }
 StLabeledSettingDirectorySelectionPresenter >> initializePresenters [ 
 
@@ -94,7 +128,9 @@ StLabeledSettingDirectorySelectionPresenter >> initializePresenters [
 		action: [ 
 			| selectedDirectory |
 			((selectedDirectory := self newSelectionDialog openModal) isNotNil and: [ selectedDirectory isDirectory ])
-				ifTrue: [ self owner value: selectedDirectory fullName ] ];
+				ifTrue: [
+					self recordLastSelectedFolder: selectedDirectory.
+					self owner value: selectedDirectory fullName ] ];
 		yourself
 ]
 
@@ -114,11 +150,18 @@ StLabeledSettingDirectorySelectionPresenter >> precedingFolder [
 	(input isNotNil and: [ input text isNotNil ]) ifTrue: [
 		(self folderFromPath: input text asString) ifNotNil: [ :folder |
 			folder isRoot ifFalse: [ ^ folder ] ] ].
-	self owner ifNotNil: [ :item |
-		item model ifNotNil: [ :setting |
-			(self folderFromPath: setting realValue) ifNotNil: [ :folder |
-				folder isRoot ifFalse: [ ^ folder ] ] ] ].
+	(self folderFromPath: initialFolder) ifNotNil: [ :folder |
+		folder isRoot ifFalse: [ ^ folder ] ].
+	(self folderFromPath: self class lastSelectedFolder) ifNotNil: [ :folder |
+		folder isRoot ifFalse: [ ^ folder ] ].
 	^ nil
+]
+
+{ #category : 'private' }
+StLabeledSettingDirectorySelectionPresenter >> recordLastSelectedFolder: aFileReference [
+
+	(self folderFromPath: aFileReference) ifNotNil: [ :folder |
+		folder isRoot ifFalse: [ self class lastSelectedFolder: folder ] ]
 ]
 
 { #category : 'private' }
