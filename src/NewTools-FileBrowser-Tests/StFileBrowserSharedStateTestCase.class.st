@@ -36,7 +36,8 @@ StFileBrowserSharedStateTestCase class >> isAbstract [
 StFileBrowserSharedStateTestCase >> setUp [
 
 	super setUp.
-	sharedState := StFileSystemModel sharedState
+	sharedState := StFileSystemModel sharedState.
+	StFileSystemModel restoreSharedState: { nil. nil }
 ]
 
 { #category : 'running' }
