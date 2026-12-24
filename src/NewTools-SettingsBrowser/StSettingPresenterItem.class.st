@@ -97,6 +97,12 @@ StSettingPresenterItem >> initializePresenters [
 	self initializeActions
 ]
 
+{ #category : 'accessing' }
+StSettingPresenterItem >> labeledPresenter [
+
+	^ labeledPresenter
+]
+
 { #category : 'initialization' }
 StSettingPresenterItem >> labeledPresenterClass [
 
