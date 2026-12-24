@@ -36,6 +36,7 @@ StSettingDirectoryPresenterItem >> settingStyle [
 StSettingDirectoryPresenterItem >> value: aFileReference [ 
 	"Set the receiver's value to aString"
 
+	self labeledPresenter initialFolder: aFileReference.
 	self setterPresenter 
 		help: aFileReference asString;
 		text: aFileReference asString

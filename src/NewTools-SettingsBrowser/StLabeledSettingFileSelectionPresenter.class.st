@@ -32,7 +32,9 @@ StLabeledSettingFileSelectionPresenter >> initializePresenters [
 			(selectedFile := self newSelectionDialog openModal)
 				ifNotNil: [ 
 					(selectedFile := selectedFile anyOne) isFile
-						ifTrue: [ self owner value: selectedFile fullName ]
+						ifTrue: [
+							self recordLastSelectedFolder: selectedFile parent.
+							self owner value: selectedFile fullName ]
 						ifFalse: [ self inform: 'Please select a single file' ] ] ];
 		yourself
 ]

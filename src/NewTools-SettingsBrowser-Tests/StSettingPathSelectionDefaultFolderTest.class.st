@@ -6,6 +6,7 @@ Class {
 	#superclass : 'SpBaseTest',
 	#instVars : [
 		'pathValue',
+		'previousLastSelectedFolder',
 		'sharedState',
 		'tempRoot'
 	],
@@ -44,6 +45,8 @@ StSettingPathSelectionDefaultFolderTest >> setUp [
 
 	super setUp.
 	sharedState := StFileSystemModel sharedState.
+	previousLastSelectedFolder := StLabeledSettingDirectorySelectionPresenter lastSelectedFolder.
+	StLabeledSettingDirectorySelectionPresenter resetLastSelectedFolder.
 	tempRoot := (FileLocator temp / ('StSettingPathSelectionDefaultFolderTest-' , UUID new asString36)) asFileReference.
 	tempRoot ensureCreateDirectory
 ]
@@ -52,6 +55,7 @@ StSettingPathSelectionDefaultFolderTest >> setUp [
 StSettingPathSelectionDefaultFolderTest >> tearDown [
 
 	tempRoot ifNotNil: [ tempRoot ensureDeleteAll ].
+	StLabeledSettingDirectorySelectionPresenter lastSelectedFolder: previousLastSelectedFolder.
 	StFileSystemModel restoreSharedState: sharedState.
 	super tearDown
 ]
@@ -128,4 +132,18 @@ StSettingPathSelectionDefaultFolderTest >> testRootSettingFallsBackToNonRootFold
 	self assert: dialog currentDirectory exists.
 	self assert: dialog currentDirectory isDirectory.
 	self deny: dialog currentDirectory isRoot
+]
+
+{ #category : 'tests' }
+StSettingPathSelectionDefaultFolderTest >> testSharedLastSelectedFolderIsUsedWhenSettingHasNoValidPath [
+
+	| rememberedDirectory item dialog |
+	rememberedDirectory := (tempRoot / 'remembered') ensureCreateDirectory.
+	StLabeledSettingDirectorySelectionPresenter lastSelectedFolder: rememberedDirectory.
+	pathValue := tempRoot / 'missing-parent' / 'missing-child'.
+	item := self itemForPathSetting.
+
+	dialog := item labeledPresenter newSelectionDialog.
+
+	self assert: dialog currentDirectory equals: rememberedDirectory
 ]
