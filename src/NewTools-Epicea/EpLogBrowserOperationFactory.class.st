@@ -54,19 +54,6 @@ EpLogBrowserOperationFactory >> applyRBRefactoring: aRBRefactoring [
 	self error: 'This function is currently not supported'
 ]
 
-{ #category : 'private' }
-EpLogBrowserOperationFactory >> baseBehaviorNameOf: aBehaviorName [
-
-	| name |
-	aBehaviorName ifNil: [ ^ nil ].
-	name := aBehaviorName asString.
-	(name endsWith: ' classTrait') ifTrue: [
-		^ (name allButLast: ' classTrait' size) asSymbol ].
-	(name endsWith: ' class') ifTrue: [
-		^ (name allButLast: ' class' size) asSymbol ].
-	^ aBehaviorName asSymbol
-]
-
 { #category : 'accessing' }
 EpLogBrowserOperationFactory >> entries [
 	^ entries
@@ -189,69 +176,6 @@ EpLogBrowserOperationFactory >> newRevertPreviewLog [
 	^ EpLog newWithEvents: events
 ]
 
-{ #category : 'private' }
-EpLogBrowserOperationFactory >> packageNameOf: aPackageOrString [
-
-	aPackageOrString ifNil: [ ^ nil ].
-	^ (aPackageOrString isString
-		ifTrue: [ aPackageOrString ]
-		ifFalse: [ aPackageOrString name ]) asSymbol
-]
-
-{ #category : 'private' }
-EpLogBrowserOperationFactory >> providedKeysForApplyEvent: anEvent [
-
-	(anEvent isKindOf: EpPackageAddition) ifTrue: [
-		^ (self packageNameOf: anEvent packageName)
-			ifNil: [ #(  ) ]
-			ifNotNil: [ :pkg | { { #package . pkg } } ] ].
-	((anEvent isKindOf: EpClassAddition)
-		or: [ (anEvent isKindOf: EpClassModification)
-		or: [ (anEvent isKindOf: EpTraitAddition)
-		or: [ anEvent isKindOf: EpTraitModification ] ] ]) ifTrue: [
-		^ (self baseBehaviorNameOf: anEvent behaviorAffectedName)
-			ifNil: [ #(  ) ]
-			ifNotNil: [ :name | { { #behavior . name } } ] ].
-	^ #(  )
-]
-
-{ #category : 'private' }
-EpLogBrowserOperationFactory >> requiredKeysForApplyEvent: anEvent [
-
-	| keys |
-	keys := OrderedCollection new.
-	(anEvent isKindOf: EpPackageTagAddition) ifTrue: [
-		(self packageNameOf: anEvent packageName) ifNotNil: [ :pkg | keys add: { #package . pkg } ].
-		^ keys ].
-	((anEvent isKindOf: EpClassAddition) or: [ anEvent isKindOf: EpClassModification ]) ifTrue: [
-		| behavior |
-		(self packageNameOf: anEvent affectedPackageName) ifNotNil: [ :pkg | keys add: { #package . pkg } ].
-		behavior := anEvent behaviorAffected.
-		behavior ifNotNil: [
-			(self baseBehaviorNameOf: behavior superclassName) ifNotNil: [ :superName |
-				keys add: { #behavior . superName } ].
-			(self traitNamesOf: behavior) do: [ :traitName |
-				(self baseBehaviorNameOf: traitName) ifNotNil: [ :name |
-					keys add: { #behavior . name } ] ] ].
-		^ keys ].
-	((anEvent isKindOf: EpTraitAddition) or: [ anEvent isKindOf: EpTraitModification ]) ifTrue: [
-		(self packageNameOf: anEvent affectedPackageName) ifNotNil: [ :pkg | keys add: { #package . pkg } ].
-		(self traitNamesOf: anEvent behaviorAffected) do: [ :traitName |
-			(self baseBehaviorNameOf: traitName) ifNotNil: [ :name |
-				keys add: { #behavior . name } ] ].
-		^ keys ].
-	(anEvent isEpMethodChange
-		or: [ anEvent isEpProtocolChange
-		or: [ (anEvent isKindOf: EpBehaviorCommentChange)
-		or: [ anEvent isKindOf: EpBehaviorRepackagedChange ] ] ]) ifTrue: [
-		(self baseBehaviorNameOf: anEvent behaviorAffectedName) ifNotNil: [ :name |
-			keys add: { #behavior . name } ].
-		(anEvent isKindOf: EpBehaviorRepackagedChange) ifTrue: [
-			(self packageNameOf: anEvent newPackageName) ifNotNil: [ :pkg | keys add: { #package . pkg } ] ].
-		^ keys ].
-	^ keys
-]
-
 { #category : 'public' }
 EpLogBrowserOperationFactory >> revertCodeChanges [
 
@@ -281,24 +205,28 @@ EpLogBrowserOperationFactory >> sortEventsForApply: aCollection [
 	(packages, traits, superclasses, behaviors) precede events that depend on them,
 	while preserving original chronological order among independent events."
 
-	| events count providers dependents inDegree ready sorted |
+	| events count visitor providers requiredByEvent dependents inDegree ready sorted |
 	events := aCollection asArray.
 	count := events size.
 	count <= 1 ifTrue: [ ^ aCollection ].
 
+	visitor := EpApplyDependencyVisitor new.
 	providers := Dictionary new.
+	requiredByEvent := Array new: count.
 	events withIndexDo: [ :event :index |
-		(self providedKeysForApplyEvent: event) do: [ :key |
-			providers at: key ifAbsentPut: [ index ] ] ].
+		visitor collectFor: event.
+		visitor providedKeys do: [ :key |
+			providers at: key ifAbsentPut: [ index ] ].
+		requiredByEvent at: index put: visitor requiredKeys ].
 
 	dependents := Array new: count.
 	1 to: count do: [ :i | dependents at: i put: OrderedCollection new ].
 	inDegree := Array new: count withAll: 0.
 
-	events withIndexDo: [ :event :index |
+	requiredByEvent withIndexDo: [ :requiredKeys :index |
 		| seenProviders |
 		seenProviders := Set new.
-		(self requiredKeysForApplyEvent: event) do: [ :key |
+		requiredKeys do: [ :key |
 			providers at: key ifPresent: [ :providerIndex |
 				(providerIndex ~= index and: [ (seenProviders includes: providerIndex) not ]) ifTrue: [
 					seenProviders add: providerIndex.
@@ -331,16 +259,6 @@ EpLogBrowserOperationFactory >> sortEventsForApply: aCollection [
 EpLogBrowserOperationFactory >> theLog [
 
 	^ logBrowserModel theLog
-]
-
-{ #category : 'private' }
-EpLogBrowserOperationFactory >> traitNamesOf: aBehaviorDefinition [
-
-	| source |
-	aBehaviorDefinition ifNil: [ ^ #(  ) ].
-	source := aBehaviorDefinition traitCompositionSource.
-	(source isNil or: [ source isEmpty or: [ source = '{}' ] ]) ifTrue: [ ^ #(  ) ].
-	^ aBehaviorDefinition traitNames
 ]
 
 { #category : 'private' }
