@@ -151,6 +151,8 @@ EpLogBrowserOperationFactory >> newApplyPreviewLog [
 	events := events flatCollect: [:each |
 		each previewedApplyEvents ].
 
+	events := self sortEventsForApply: events.
+
 	^ EpLog newWithEvents: events
 ]
 
@@ -168,6 +170,8 @@ EpLogBrowserOperationFactory >> newRevertPreviewLog [
 
 	events := events flatCollect: [:each |
 		each asRevertedCodeChange previewedApplyEvents ].
+
+	events := self sortEventsForApply: events.
 
 	^ EpLog newWithEvents: events
 ]
@@ -193,6 +197,62 @@ EpLogBrowserOperationFactory >> revertCodeChangesInPreviewMode [
 				self handleErrorDuring: [
 					each content applyCodeChange ]]]
 		with: self newRevertEvent
+]
+
+{ #category : 'private' }
+EpLogBrowserOperationFactory >> sortEventsForApply: aCollection [
+	"Stably topologically sort previewed apply events so that providers
+	(packages, traits, superclasses, behaviors) precede events that depend on them,
+	while preserving original chronological order among independent events."
+
+	| events count visitor providers requiredByEvent dependents inDegree ready sorted |
+	events := aCollection asArray.
+	count := events size.
+	count <= 1 ifTrue: [ ^ aCollection ].
+
+	visitor := EpApplyDependencyVisitor new.
+	providers := Dictionary new.
+	requiredByEvent := Array new: count.
+	events withIndexDo: [ :event :index |
+		visitor collectFor: event.
+		visitor providedKeys do: [ :key |
+			providers at: key ifAbsentPut: [ index ] ].
+		requiredByEvent at: index put: visitor requiredKeys ].
+
+	dependents := Array new: count.
+	1 to: count do: [ :i | dependents at: i put: OrderedCollection new ].
+	inDegree := Array new: count withAll: 0.
+
+	requiredByEvent withIndexDo: [ :requiredKeys :index |
+		| seenProviders |
+		seenProviders := Set new.
+		requiredKeys do: [ :key |
+			providers at: key ifPresent: [ :providerIndex |
+				(providerIndex ~= index and: [ (seenProviders includes: providerIndex) not ]) ifTrue: [
+					seenProviders add: providerIndex.
+					(dependents at: providerIndex) add: index.
+					inDegree at: index put: (inDegree at: index) + 1 ] ] ] ].
+
+	ready := SortedCollection new.
+	1 to: count do: [ :i |
+		(inDegree at: i) = 0 ifTrue: [ ready add: i ] ].
+
+	sorted := OrderedCollection new: count.
+	[ ready isEmpty ] whileFalse: [
+		| current |
+		current := ready removeFirst.
+		sorted add: (events at: current).
+		(dependents at: current) do: [ :dependentIndex |
+			| nextDegree |
+			nextDegree := (inDegree at: dependentIndex) - 1.
+			inDegree at: dependentIndex put: nextDegree.
+			nextDegree = 0 ifTrue: [ ready add: dependentIndex ] ] ].
+
+	sorted size < count ifTrue: [
+		1 to: count do: [ :i |
+			(inDegree at: i) > 0 ifTrue: [ sorted add: (events at: i) ] ] ].
+
+	^ sorted
 ]
 
 { #category : 'accessing' }
