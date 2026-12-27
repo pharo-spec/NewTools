@@ -29,6 +29,14 @@ SpTextPresenterDecoratorTest >> testForHighlight [
 ]
 
 { #category : 'tests' }
+SpTextPresenterDecoratorTest >> testIsClickableOnlyWithACommandClickBlock [
+
+	self deny: decorator isClickable.
+	decorator whenCommandClickedDo: [ ].
+	self assert: decorator isClickable
+]
+
+{ #category : 'tests' }
 SpTextPresenterDecoratorTest >> testStartStop [
 	decorator interval: (0 to: 10).
 	self assert: decorator start equals: 0.
