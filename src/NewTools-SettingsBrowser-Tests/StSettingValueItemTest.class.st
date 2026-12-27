@@ -12,6 +12,7 @@ Class {
 		'count',
 		'label',
 		'choice',
+		'messages',
 		'writes'
 	],
 	#category : 'NewTools-SettingsBrowser-Tests',
@@ -91,6 +92,19 @@ StSettingValueItemTest >> label: aString [
 	label := aString
 ]
 
+{ #category : 'accessing' }
+StSettingValueItemTest >> messages [
+
+	^ messages
+]
+
+{ #category : 'accessing' }
+StSettingValueItemTest >> messages: aString [
+
+	writes add: #messages.
+	messages := aString substrings
+]
+
 { #category : 'running' }
 StSettingValueItemTest >> setUp [
 
@@ -99,6 +113,7 @@ StSettingValueItemTest >> setUp [
 	count := 3.
 	label := 'initial'.
 	choice := #second.
+	messages := #( 'ifTrue:' 'ifFalse:' ).
 	writes := OrderedCollection new
 ]
 
@@ -147,6 +162,18 @@ StSettingValueItemTest >> testEditingANumberWritesIt [
 ]
 
 { #category : 'tests' }
+StSettingValueItemTest >> testEditingASequenceableCollectionWritesIt [
+
+	| item |
+	item := self itemFor: (self settingNamed: #messages).
+
+	item setterPresenter text: 'to: to:do:'.
+
+	self assert: messages equals: #( 'to:' 'to:do:' ).
+	self assert: writes asArray equals: #( #messages )
+]
+
+{ #category : 'tests' }
 StSettingValueItemTest >> testEditingATextWritesIt [
 
 	| item |
@@ -185,6 +212,16 @@ StSettingValueItemTest >> testShowingANumberDoesNotWriteIt [
 	item := self itemFor: (self settingNamed: #count).
 
 	self assert: item setterPresenter number equals: 3.
+	self assert: writes isEmpty
+]
+
+{ #category : 'tests' }
+StSettingValueItemTest >> testShowingASequenceableCollectionDoesNotWriteIt [
+
+	| item |
+	item := self itemFor: (self settingNamed: #messages).
+
+	self assert: item setterPresenter text equals: 'ifTrue: ifFalse:'.
 	self assert: writes isEmpty
 ]
 

@@ -3,7 +3,7 @@ Extension { #name : 'SequenceableCollection' }
 { #category : '*NewTools-SettingsBrowser' }
 SequenceableCollection >> asSettingPresenter: aSettingDeclaration owner: aPresenter [
 
-	^ (aPresenter instantiate: StSettingDropListPresenterItem on: aSettingDeclaration)
-		value: self;
-		yourself
+	^ (aPresenter instantiate: StSettingTextPresenterItem on: aSettingDeclaration)
+		  value: (Character space join: (self collect: #asString));
+		  yourself
 ]
