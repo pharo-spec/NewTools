@@ -5,7 +5,7 @@ SpMorphicBaseTextAdapter >> addTextSegmentDecoration: aDecorationSegment [
 
 	self widgetDo: [ :w |
 		| morph |
-		morph := (RubUnderlinedSegmentMorph from: aDecorationSegment start to: aDecorationSegment stop)
+		morph := (self newSegmentMorphFor: aDecorationSegment)
 			color: aDecorationSegment highlightColor;
 			underlineColor: aDecorationSegment underlineColor;
 			icon: aDecorationSegment icon;
@@ -14,6 +14,15 @@ SpMorphicBaseTextAdapter >> addTextSegmentDecoration: aDecorationSegment [
 			yourself.
 		w addSegment: morph.
 		w withTextSegmentIcons ]
+]
+
+{ #category : '*NewTools-SpTextPresenterDecorators' }
+SpMorphicBaseTextAdapter >> newSegmentMorphFor: aDecorationSegment [
+
+	aDecorationSegment isClickable ifFalse: [ ^ RubUnderlinedSegmentMorph from: aDecorationSegment start to: aDecorationSegment stop ].
+	^ (SpClickableTextSegmentMorph from: aDecorationSegment start to: aDecorationSegment stop)
+		  commandClickBlock: aDecorationSegment commandClickBlock;
+		  yourself
 ]
 
 { #category : '*NewTools-SpTextPresenterDecorators' }
