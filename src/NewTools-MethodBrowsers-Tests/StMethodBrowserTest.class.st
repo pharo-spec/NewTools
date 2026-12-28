@@ -41,6 +41,24 @@ StMethodBrowserTest >> testBrowseClassNameAsLiteral [
 ]
 
 { #category : 'tests' }
+StMethodBrowserTest >> testBrowseReferencesToClasses [
+
+	| refsTest refsTrait expected |
+	refsTest := StMethodBrowser referencesToClass: StMethodBrowserTest.
+	refsTrait := StMethodBrowser referencesToClass: TSendersFixture.
+	expected := (refsTest , refsTrait) asSet.
+
+	browser := StMethodBrowser browseReferencesToClasses: {
+		           StMethodBrowserTest.
+		           TSendersFixture }.
+
+	self assert: browser methods size equals: expected size.
+	self assert: (browser methods allSatisfy: [ :m | expected includes: m ]).
+	self assert: (browser title includesSubstring: StMethodBrowserTest name).
+	self assert: (browser title includesSubstring: TSendersFixture name)
+]
+
+{ #category : 'tests' }
 StMethodBrowserTest >> testBrowseReferencesToVariableInClass [
 
 	browser := StMethodBrowser browseReferencesToVariable: (StMethodBrowser slotNamed: #title) inClass: StMethodBrowser.

@@ -154,6 +154,13 @@ StMethodBrowser class >> browseReferencesToClass: aClass [
 ]
 
 { #category : 'opening' }
+StMethodBrowser class >> browseReferencesToClasses: aCollectionOfClasses [
+
+	^ (self newReferencesToClassesBrowser: aCollectionOfClasses)
+		  ifNotNil: [ :browser | StMethodBrowserGroup openNewBrowser: browser ]
+]
+
+{ #category : 'opening' }
 StMethodBrowser class >> browseReferencesToLiteral: aLiteral [
 	"Special version that sets the correct refreshing block for senders"
 
@@ -293,6 +300,23 @@ StMethodBrowser class >> newReferencesToClassBrowser: aClass [
 ]
 
 { #category : 'private - browser building' }
+StMethodBrowser class >> newReferencesToClassesBrowser: aCollectionOfClasses [
+	"Build (but do not open) a browser on all references to any class in aCollectionOfClasses.
+	 Answer a configured browser, or nil when there is no result."
+
+	| methods |
+	methods := self referencesToClasses: aCollectionOfClasses.
+	^ methods
+		  ifEmpty: [
+			  StPharoApplication current inform: 'No result found'.
+			  nil ]
+		  ifNotEmpty: [ :foundMethods |
+			  self new
+				  methods: foundMethods
+				  asReferencesToAll: (aCollectionOfClasses collect: [ :each | each binding ]) ]
+]
+
+{ #category : 'private - browser building' }
 StMethodBrowser class >> newSendersOfAllBrowser: aCollectionOfSymbols [
 	"Build (but do not open) a browser on all senders of aCollectionOfSymbols.
 	 Answer a configured browser, or nil when there is no result."
@@ -317,6 +341,12 @@ StMethodBrowser class >> referencesOf: aSymbol [
 StMethodBrowser class >> referencesToClass: aClass [
 	
 	^ SystemNavigation default allReferencesTo: aClass binding
+]
+
+{ #category : 'private' }
+StMethodBrowser class >> referencesToClasses: aCollectionOfClasses [
+
+	^ (aCollectionOfClasses flatCollectAsSet: [ :each | self referencesToClass: each ]) asArray
 ]
 
 { #category : 'private' }
@@ -850,6 +880,16 @@ StMethodBrowser >> methods: compiledMethods asReferenceTo: aClassName [
 ]
 
 { #category : 'api - instance side' }
+StMethodBrowser >> methods: compiledMethods asReferencesToAll: aCollectionOfBindings [
+
+	self
+		setRefreshingBlockForClassReferencesOfAll: aCollectionOfBindings;
+		highlight: aCollectionOfBindings;
+		methods: compiledMethods;
+		title: 'References of ' , (', ' join: (aCollectionOfBindings collect: [ :each | each key ]))
+]
+
+{ #category : 'api - instance side' }
 StMethodBrowser >> methods: compiledMethods asReferencesToVariable: aVariable inClass: aClass [
 	"Configure the browser for references to a variable/slot in a class"
 
@@ -980,6 +1020,13 @@ StMethodBrowser >> selectedClass [
 StMethodBrowser >> setRefreshingBlockForClassReferencesOf: aString [
 
 	self acceptBlock: [ :method | method hasLiteral: aString ]
+]
+
+{ #category : 'api' }
+StMethodBrowser >> setRefreshingBlockForClassReferencesOfAll: aCollectionOfBindings [
+
+	self acceptBlock: [ :method |
+		aCollectionOfBindings anySatisfy: [ :binding | method hasLiteral: binding ] ]
 ]
 
 { #category : 'api' }
