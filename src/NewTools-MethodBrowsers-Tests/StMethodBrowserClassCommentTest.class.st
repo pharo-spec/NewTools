@@ -20,6 +20,41 @@ Class {
 }
 
 { #category : 'helpers' }
+StMethodBrowserClassCommentTest >> assertEditsBelongTo: aClass [
+
+	self assert: browser selectedMethod methodClass identicalTo: aClass.
+	self assert: browser isDirty.
+	self assert: browser codeEditor text asString equals: 'I keep edited wheels'.
+
+	browser codeEditor codePresenter triggerSubmitAction.
+	self assert: aClass comment equals: 'I keep edited wheels'
+]
+
+{ #category : 'helpers' }
+StMethodBrowserClassCommentTest >> editComment [
+	"Leave unsaved edits in the text of the comment, and answer No when the browser asks to discard them"
+
+	self selectItem: comment.
+	browser root application: (StMethodBrowserGroupTestProxy new
+			 wrapped: browser application;
+			 confirmAnswer: false;
+			 yourself).
+	browser codeEditor
+		text: 'I keep edited wheels';
+		markDirty
+]
+
+{ #category : 'helpers' }
+StMethodBrowserClassCommentTest >> newClassWithPrefix: aString [
+	"Answer a class with a comment. With the prefix A or B, the browser lists it before my class"
+
+	| other |
+	other := classFactory make: [ :builder | builder name: (aString , class name) asSymbol; package: class package name ].
+	other comment: 'I keep Widgets too'.
+	^ other
+]
+
+{ #category : 'helpers' }
 StMethodBrowserClassCommentTest >> openBrowserOn: items [
 	"Keep the browser before it opens, so that tearDown closes it when opening fails"
 
@@ -60,6 +95,7 @@ StMethodBrowserClassCommentTest >> setUp [
 StMethodBrowserClassCommentTest >> tearDown [
 
 	browser ifNotNil: [
+			browser codeEditor unmarkDirty.
 			browser
 				unregisterFromAnnouncements;
 				withWindowDo: #close ].
@@ -121,6 +157,27 @@ StMethodBrowserClassCommentTest >> testFilter [
 ]
 
 { #category : 'tests' }
+StMethodBrowserClassCommentTest >> testModifyMethodKeepsUnsavedEdits [
+	"A method enters the list when its new version matches the search, and leaves it when it matches no longer"
+
+	| first |
+	first := self newClassWithPrefix: 'A'.
+	first compile: 'wheel ^ 4'.
+	self openBrowserOn: { RGCommentDefinition realClass: first. comment }.
+	browser acceptBlock: [ :item | item sourceCode includesSubstring: 'Widgets' ].
+	self editComment.
+
+	first compile: 'wheel ^ ''Widgets'''.
+	self assert: browser methods size equals: 3.
+	self assert: browser selectedMethod equals: comment.
+
+	first compile: 'wheel ^ 4'.
+	self assert: browser methods size equals: 2.
+	self assertEditsBelongTo: class.
+	self assert: first comment equals: 'I keep Widgets too'
+]
+
+{ #category : 'tests' }
 StMethodBrowserClassCommentTest >> testOpenOnComments [
 
 	self openBrowserOn: { comment }.
@@ -153,6 +210,53 @@ StMethodBrowserClassCommentTest >> testRemoveClass [
 ]
 
 { #category : 'tests' }
+StMethodBrowserClassCommentTest >> testRemoveClassKeepsSelection [
+
+	| first second |
+	first := self newClassWithPrefix: 'A'.
+	second := self newClassWithPrefix: 'B'.
+	self openBrowserOn: ({ first. second. class } collect: [ :each | RGCommentDefinition realClass: each ]).
+	self selectItem: comment.
+
+	second removeFromSystem.
+
+	self assert: browser selectedMethod equals: comment.
+	self assert: browser codeEditor text asString equals: class comment
+]
+
+{ #category : 'tests' }
+StMethodBrowserClassCommentTest >> testRemoveClassKeepsUnsavedEdits [
+
+	| first second |
+	first := self newClassWithPrefix: 'A'.
+	second := self newClassWithPrefix: 'B'.
+	self openBrowserOn: ({ first. second. class } collect: [ :each | RGCommentDefinition realClass: each ]).
+	self editComment.
+
+	second removeFromSystem.
+
+	self assertEditsBelongTo: class.
+	self assert: first comment equals: 'I keep Widgets too'
+]
+
+{ #category : 'tests' }
+StMethodBrowserClassCommentTest >> testRemoveEditedClass [
+	"The edits stay in the text, and accepting them changes no other class"
+
+	| first |
+	first := self newClassWithPrefix: 'A'.
+	self openBrowserOn: { RGCommentDefinition realClass: first. comment }.
+	self editComment.
+
+	class removeFromSystem.
+
+	self assert: browser selectedMethod isNil.
+	self assert: browser codeEditor text asString equals: 'I keep edited wheels'.
+	browser codeEditor codePresenter triggerSubmitAction.
+	self assert: first comment equals: 'I keep Widgets too'
+]
+
+{ #category : 'tests' }
 StMethodBrowserClassCommentTest >> testRenameClass [
 
 	self openBrowserOn: { comment }.
@@ -161,6 +265,34 @@ StMethodBrowserClassCommentTest >> testRenameClass [
 
 	self assert: browser methods size equals: 1.
 	self assert: browser methods first methodClass identicalTo: class
+]
+
+{ #category : 'tests' }
+StMethodBrowserClassCommentTest >> testRenameClassKeepsUnsavedEdits [
+
+	| first |
+	first := self newClassWithPrefix: 'A'.
+	self openBrowserOn: { RGCommentDefinition realClass: first. comment }.
+	self editComment.
+
+	first rename: first name , 'Renamed'.
+
+	self assertEditsBelongTo: class.
+	self assert: first comment equals: 'I keep Widgets too'
+]
+
+{ #category : 'tests' }
+StMethodBrowserClassCommentTest >> testRenameEditedClass [
+
+	| first |
+	first := self newClassWithPrefix: 'A'.
+	self openBrowserOn: { RGCommentDefinition realClass: first. comment }.
+	self editComment.
+
+	class rename: class name , 'Renamed'.
+
+	self assertEditsBelongTo: class.
+	self assert: first comment equals: 'I keep Widgets too'
 ]
 
 { #category : 'tests' }
