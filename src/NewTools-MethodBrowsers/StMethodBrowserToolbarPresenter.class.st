@@ -27,6 +27,7 @@ StMethodBrowserToolbarPresenter >> connectPresenters [
 							| match |
 							match := scopeList items detect: [ :s | s label = savedScope label ] ifNone: [ nil ].
 							match ifNotNil: [ scopeList disableSelectionDuring: [ scopeList selectItem: match ] ] ] ] ].
+	messageList whenSelectionChangedDo: [ self updateMethodButtons ].
 	scopeList items: messageList allScopes
 ]
 
@@ -88,6 +89,15 @@ StMethodBrowserToolbarPresenter >> owner: aPresenter [
 StMethodBrowserToolbarPresenter >> scopeList [
 
 	^ scopeList
+]
+
+{ #category : 'private' }
+StMethodBrowserToolbarPresenter >> updateMethodButtons [
+	"A class comment has no senders, implementors, versions or method history"
+
+	| isEnabled |
+	isEnabled := messageList selectionIncludesClassComment not.
+	{ sendersButton. implementorsButton. versionButton. historyButton } do: [ :each | each enabled: isEnabled ]
 ]
 
 { #category : 'events' }

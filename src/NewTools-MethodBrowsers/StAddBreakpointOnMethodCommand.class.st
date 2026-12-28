@@ -31,7 +31,7 @@ StAddBreakpointOnMethodCommand class >> defaultName [
 { #category : 'testing' }
 StAddBreakpointOnMethodCommand >> canBeExecuted [
 
-	^ context selectedMethod isNotNil
+	^ context selectedMethod isNotNil and: [ context selectionIncludesClassComment not ]
 ]
 
 { #category : 'executing' }

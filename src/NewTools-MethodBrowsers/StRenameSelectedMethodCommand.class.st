@@ -1,7 +1,7 @@
 "
 I invoke the rename method refactoring on the currently selected method.
 
-My context only needs to provide #selectedMethod and #allScopes.
+My context only needs to provide #selectedMethod, #selectionIncludesClassComment and #allScopes.
 "
 Class {
 	#name : 'StRenameSelectedMethodCommand',
@@ -38,7 +38,7 @@ StRenameSelectedMethodCommand class >> defaultShortcut [
 { #category : 'testing' }
 StRenameSelectedMethodCommand >> canBeExecuted [
 
-	^ context selectedMethod isNotNil
+	^ context selectedMethod isNotNil and: [ context selectionIncludesClassComment not ]
 ]
 
 { #category : 'executing' }

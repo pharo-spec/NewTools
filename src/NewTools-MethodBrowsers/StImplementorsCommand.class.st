@@ -33,6 +33,12 @@ StImplementorsCommand class >> defaultShortcut [
 	^ $m actionModifier
 ]
 
+{ #category : 'testing' }
+StImplementorsCommand >> canBeExecuted [
+
+	^ context selectionIncludesClassComment not
+]
+
 { #category : 'executing' }
 StImplementorsCommand >> execute [
 	

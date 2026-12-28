@@ -411,6 +411,7 @@ StMethodBrowser class >> usingLayout: aSymbol [
 StMethodBrowser >> accept: text notifying: notifyer [
 
 	^ self selectedMethod ifNotNil: [ :message |
+			  (methodList isClassComment: message) ifTrue: [ ^ message methodClass comment: text asString ].
 			  message methodClass
 				  compile: text
 				  classified: message protocol
@@ -491,6 +492,13 @@ StMethodBrowser >> applyCurrentScopeAndFilter [
 StMethodBrowser >> canHandleAnnouncement [
 
 	^ self isDisplayed and: [ acceptBlock isNotNil ]
+]
+
+{ #category : 'announcements' }
+StMethodBrowser >> classRemoved: anAnnouncement [
+	"this method forces the announcement to be handled in the UI process"
+	self defer: [ 
+		self handleClassRemoved: anAnnouncement ]
 ]
 
 { #category : 'announcements' }
@@ -591,10 +599,27 @@ StMethodBrowser >> flipLayout [
 ]
 
 { #category : 'announcements' }
+StMethodBrowser >> handleClassRemoved: anAnnouncement [
+	"A class comment finds its class by name, so it is of no use once the class is gone"
+
+	| orphans |
+	orphans := allMethods select: [ :item | (methodList isClassComment: item) and: [ item methodClass isNil ] ].
+	orphans ifEmpty: [ ^ self ].
+
+	allMethods removeAll: orphans.
+	self applyCurrentScopeAndFilter
+]
+
+{ #category : 'announcements' }
 StMethodBrowser >> handleClassRenamed: anAnnouncement [
 	| items selectedIndex |
 
-	items := self methods
+	"A class comment finds its class by name, so make a new one for the renamed class"
+	items := self methods collect: [ :item |
+			         ((methodList isClassComment: item) and: [ item parentName = anAnnouncement oldName ])
+				         ifTrue: [ RGCommentDefinition realClass: anAnnouncement classRenamed ]
+				         ifFalse: [ item ] ].
+	items := items
 		collect: [ :method | 
 			| interestedClassName interestedClass |
 			interestedClassName := anAnnouncement oldName.
@@ -794,8 +819,17 @@ StMethodBrowser >> intervalOf: aSelector inCode: aText of: aMethod [
 ]
 
 { #category : 'private' }
-StMethodBrowser >> intervalOf: aSelector inCommentText: aText [
-	^ self searchedString: aSelector asString in: aText
+StMethodBrowser >> intervalOf: aString inCommentText: aText [
+	"The search in class comments also finds parts of words, so do not look for whole words or keywords.
+	 It can be case-sensitive: prefer an occurrence with the same case."
+
+	| searched start |
+	searched := aString asString.
+	start := aText asString findString: searched.
+	start = 0 ifTrue: [ start := aText asString findString: searched startingAt: 1 caseSensitive: false ].
+	^ start = 0
+		  ifTrue: [ 0 to: 0 ]
+		  ifFalse: [ start to: start + searched size - 1 ]
 ]
 
 { #category : 'testing' }
@@ -953,6 +987,7 @@ StMethodBrowser >> registerToAnnouncements [
 		when: MethodAdded send: #methodAdded: to: self;
 		when: MethodModified send: #methodModified: to: self;
 		when: MethodRemoved send: #methodRemoved: to: self;
+		when: ClassRemoved send: #classRemoved: to: self;
 		when: ClassRenamed send: #classRenamed: to: self
 ]
 
