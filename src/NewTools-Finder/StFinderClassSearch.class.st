@@ -96,7 +96,7 @@ StFinderClassSearch >> searchClasses: aSelectBlock in: anEnvironment [
 	"Answer the matching classes, each associated with the selectors of its methods that belong to the packages of anEnvironment."
 
 	| packages |
-	packages := anEnvironment packages.
+	packages := anEnvironment packages asSet.
 	^ OrderedCollection streamContents: [ :stream |
 		  anEnvironment classesDo: [ :class |
 			  (aSelectBlock value: class) ifTrue: [

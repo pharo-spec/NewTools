@@ -249,12 +249,9 @@ StFinderModel >> searchTypesChanged [
 
 { #category : 'selection' }
 StFinderModel >> selectAllPackages [
-	"Selects all packages for searching."
+	"Selects all packages for searching, those created later included."
 
-	| globalEnv |
-	
-	globalEnv := RBBrowserEnvironment new.
-	searchEnvironment := globalEnv forPackages: globalEnv packages
+	searchEnvironment := RBBrowserEnvironment new
 ]
 
 { #category : 'information' }
@@ -262,7 +259,7 @@ StFinderModel >> selectedPackages [
 
 	"Returns for searching selected packages by name."
 
-	^ searchEnvironment packageNames asOrderedCollection
+	^ searchEnvironment packages collect: [ :package | package name ] as: OrderedCollection
 ]
 
 { #category : 'selection' }

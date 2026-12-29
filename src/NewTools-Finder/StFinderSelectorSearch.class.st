@@ -108,7 +108,7 @@ StFinderSelectorSearch >> searchBySubstring: aString in: anEnvironment [
 StFinderSelectorSearch >> searchMethods: aSelectBlock in: anEnvironment [
 
 	| packages |
-	packages := anEnvironment packages.
+	packages := anEnvironment packages asSet.
 	^ OrderedCollection streamContents: [ :stream | "This should just be
 		 anEnvironment methodsDo: [ :method | (aSelectBlock value: method) ifTrue: [ stream nextPut: method ] ]
 		

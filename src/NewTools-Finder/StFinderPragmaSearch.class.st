@@ -126,7 +126,7 @@ StFinderPragmaSearch >> searchPragmas: aSelectBlock in: anEnvironment [
 
 	| findings packages |
 	findings := Dictionary new.
-	packages := anEnvironment packages.
+	packages := anEnvironment packages asSet.
 
 	anEnvironment classesDo: [ :class |
 		class pragmasDo: [ :pragma |
