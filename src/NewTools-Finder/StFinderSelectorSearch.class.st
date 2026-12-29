@@ -107,10 +107,14 @@ StFinderSelectorSearch >> searchBySubstring: aString in: anEnvironment [
 { #category : 'private' }
 StFinderSelectorSearch >> searchMethods: aSelectBlock in: anEnvironment [
 
+	| packages |
+	packages := anEnvironment packages asSet.
 	^ OrderedCollection streamContents: [ :stream | "This should just be
 		 anEnvironment methodsDo: [ :method | (aSelectBlock value: method) ifTrue: [ stream nextPut: method ] ]
 		
 		But currently the code is way too slow if we do that.
+		The environment also gives the classes that its packages only extend, so the package of each method is tested.
 		"
-		  anEnvironment classesDo: [ :class | class methodsDo: [ :method | (aSelectBlock value: method) ifTrue: [ stream nextPut: method ] ] ] ]
+		  anEnvironment classesDo: [ :class | class methodsDo: [ :method |
+			  ((aSelectBlock value: method) and: [ packages includes: method package ]) ifTrue: [ stream nextPut: method ] ] ] ]
 ]
