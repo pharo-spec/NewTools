@@ -410,14 +410,7 @@ StMethodBrowser class >> usingLayout: aSymbol [
 { #category : 'private' }
 StMethodBrowser >> accept: text notifying: notifyer [
 
-	^ self selectedMethod ifNotNil: [ :message |
-			  (methodList isClassComment: message) ifTrue: [ ^ message methodClass comment: text asString ].
-			  message methodClass
-				  compile: text
-				  classified: message protocol
-				  withStamp: DateAndTime now
-				  notifying: notifyer
-				  logSource: true ]
+	^ self selectedMethod ifNotNil: [ :item | item acceptSource: text notifying: notifyer ]
 ]
 
 { #category : 'api' }
@@ -600,10 +593,10 @@ StMethodBrowser >> flipLayout [
 
 { #category : 'announcements' }
 StMethodBrowser >> handleClassRemoved: anAnnouncement [
-	"A class comment finds its class by name, so it is of no use once the class is gone"
+	"A ring definition finds its class by name, so it is of no use once the class is gone"
 
 	| orphans |
-	orphans := allMethods select: [ :item | (methodList isClassComment: item) and: [ item methodClass isNil ] ].
+	orphans := allMethods select: [ :item | item methodClass isNil ].
 	orphans ifEmpty: [ ^ self ].
 
 	allMethods removeAll: orphans.
@@ -612,24 +605,9 @@ StMethodBrowser >> handleClassRemoved: anAnnouncement [
 
 { #category : 'announcements' }
 StMethodBrowser >> handleClassRenamed: anAnnouncement [
-	| items selectedIndex |
 
-	"A class comment finds its class by name, so make a new one for the renamed class"
-	items := self methods collect: [ :item |
-			         ((methodList isClassComment: item) and: [ item parentName = anAnnouncement oldName ])
-				         ifTrue: [ RGCommentDefinition realClass: anAnnouncement classRenamed ]
-				         ifFalse: [ item ] ].
-	items := items
-		collect: [ :method | 
-			| interestedClassName interestedClass |
-			interestedClassName := anAnnouncement oldName.
-			interestedClass := anAnnouncement classRenamed.
-			method  methodClass isClassSide
-				ifTrue: [ interestedClassName := interestedClassName , ' class'.
-					interestedClass := interestedClass classSide ].
-			method methodClass name = interestedClassName
-				ifTrue: [ interestedClass >> method selector ]
-				ifFalse: [ method ] ].
+	| items selectedIndex |
+	items := self methods collect: [ :item | item afterRenamingClass: anAnnouncement classRenamed from: anAnnouncement oldName ].
 	selectedIndex := methodList selectedIndex.
 	self updateListDuring: [ self methods: items ] selecting: (items at: selectedIndex ifAbsent: [ nil ])
 ]

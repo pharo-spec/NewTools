@@ -36,7 +36,7 @@ StImplementorsCommand class >> defaultShortcut [
 { #category : 'testing' }
 StImplementorsCommand >> canBeExecuted [
 
-	^ context selectionIncludesClassComment not
+	^ context selectionHasOnlyMethods
 ]
 
 { #category : 'executing' }

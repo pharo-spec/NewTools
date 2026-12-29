@@ -93,6 +93,7 @@ StMethodBrowserClassCommentTest >> setUp [
 
 { #category : 'running' }
 StMethodBrowserClassCommentTest >> tearDown [
+	"The browser is nil when it could not be created: openBrowserOn: did not reach its block"
 
 	browser ifNotNil: [
 			browser codeEditor unmarkDirty.
@@ -111,6 +112,19 @@ StMethodBrowserClassCommentTest >> testAcceptChangesComment [
 	browser accept: 'I keep wheels' notifying: nil.
 
 	self assert: class comment equals: 'I keep wheels'
+]
+
+{ #category : 'tests' }
+StMethodBrowserClassCommentTest >> testAcceptChangesMethod [
+
+	self openBrowserOn: { comment. method }.
+	self selectItem: method.
+
+	browser accept: 'wheel ^ 5' notifying: nil.
+
+	self assert: (class >> #wheel) sourceCode equals: 'wheel ^ 5'.
+	self assert: (class >> #wheel) protocolName equals: 'accessing'.
+	self assert: class comment equals: 'I keep Widgets. For example: a wheel'
 ]
 
 { #category : 'tests' }
@@ -240,6 +254,19 @@ StMethodBrowserClassCommentTest >> testRemoveClassKeepsUnsavedEdits [
 ]
 
 { #category : 'tests' }
+StMethodBrowserClassCommentTest >> testRemoveClassOfRingMethod [
+	"A ring method finds its class by name, as a class comment does"
+
+	| otherMethod |
+	otherMethod := Object >> #printString.
+	self openBrowserOn: { method asActiveRingDefinition. otherMethod }.
+
+	class removeFromSystem.
+
+	self assertCollection: browser methods hasSameElements: { otherMethod }
+]
+
+{ #category : 'tests' }
 StMethodBrowserClassCommentTest >> testRemoveEditedClass [
 	"The edits stay in the text, and accepting them changes no other class"
 
@@ -279,6 +306,19 @@ StMethodBrowserClassCommentTest >> testRenameClassKeepsUnsavedEdits [
 
 	self assertEditsBelongTo: class.
 	self assert: first comment equals: 'I keep Widgets too'
+]
+
+{ #category : 'tests' }
+StMethodBrowserClassCommentTest >> testRenameClassOfMethods [
+	"A ring method finds its class by name, so the compiled method takes its place"
+
+	class compile: 'roll ^ 6' classified: 'accessing'.
+	class class compile: 'wheel ^ 5' classified: 'accessing'.
+	self openBrowserOn: { class >> #roll. method asActiveRingDefinition. (class class >> #wheel) asActiveRingDefinition }.
+
+	class rename: class name , 'Renamed'.
+
+	self assertCollection: browser methods hasSameElements: { class >> #roll. method. class class >> #wheel }
 ]
 
 { #category : 'tests' }

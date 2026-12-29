@@ -321,13 +321,6 @@ StMethodListPresenter >> initializePresenters [
 	listPresenter actions: self methodListActions
 ]
 
-{ #category : 'private' }
-StMethodListPresenter >> isClassComment: anItem [
-	"The items are methods, or the ring definitions that a search in class comments answers"
-
-	^ anItem isRingObject and: [ anItem isComment ]
-]
-
 { #category : 'accessing' }
 StMethodListPresenter >> listPresenter [
 
@@ -548,9 +541,10 @@ StMethodListPresenter >> selectedMethods [
 ]
 
 { #category : 'api - accessing' }
-StMethodListPresenter >> selectionIncludesClassComment [
+StMethodListPresenter >> selectionHasOnlyMethods [
+	"The list can also hold class comments, and most commands on methods make no sense for them"
 
-	^ self selectedMethods anySatisfy: [ :each | self isClassComment: each ]
+	^ self selectedMethods allSatisfy: [ :each | each isMethod ]
 ]
 
 { #category : 'accessing' }

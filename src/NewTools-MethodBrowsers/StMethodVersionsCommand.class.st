@@ -36,7 +36,7 @@ StMethodVersionsCommand class >> defaultShortcut [
 { #category : 'testing' }
 StMethodVersionsCommand >> canBeExecuted [
 
-	^ context selectionIncludesClassComment not
+	^ context selectionHasOnlyMethods
 ]
 
 { #category : 'executing' }

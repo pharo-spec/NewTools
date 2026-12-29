@@ -96,8 +96,12 @@ StMethodBrowserToolbarPresenter >> updateMethodButtons [
 	"A class comment has no senders, implementors, versions or method history"
 
 	| isEnabled |
-	isEnabled := messageList selectionIncludesClassComment not.
-	{ sendersButton. implementorsButton. versionButton. historyButton } do: [ :each | each enabled: isEnabled ]
+	isEnabled := messageList selectionHasOnlyMethods.
+	{
+		sendersButton.
+		implementorsButton.
+		versionButton.
+		historyButton } do: [ :each | each enabled: isEnabled ]
 ]
 
 { #category : 'events' }

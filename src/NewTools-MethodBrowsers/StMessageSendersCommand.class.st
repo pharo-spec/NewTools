@@ -36,7 +36,7 @@ StMessageSendersCommand class >> defaultShortcut [
 { #category : 'testing' }
 StMessageSendersCommand >> canBeExecuted [
 
-	^ context selectionIncludesClassComment not
+	^ context selectionHasOnlyMethods
 ]
 
 { #category : 'executing' }

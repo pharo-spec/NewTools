@@ -6,10 +6,5 @@ RBPackageEnvironment >> selectMessagesFrom: aCollectionOfCompiledMethod [
 	 A class comment is present when its class is defined in one of the packages."
 
 	^ self packages flatCollect: [ : aPackage | 
-		aCollectionOfCompiledMethod select: [ : cm | 
-			(cm isRingObject and: [ cm isComment ])
-				ifTrue: [ aPackage includesClass: cm methodClass ]
-				ifFalse: [ aPackage
-					includesSelector: cm selector 
-					ofClass: cm methodClass ] ] ].
+		aCollectionOfCompiledMethod select: [ : cm | cm isDefinedInPackage: aPackage ] ].
 ]
