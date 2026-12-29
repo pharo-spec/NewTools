@@ -124,17 +124,18 @@ StFinderPragmaSearch >> searchBySubstring: aString in: anEnvironment [
 { #category : 'private' }
 StFinderPragmaSearch >> searchPragmas: aSelectBlock in: anEnvironment [
 
-	| findings |
+	| findings packages |
 	findings := Dictionary new.
+	packages := anEnvironment packages.
 
 	anEnvironment classesDo: [ :class |
 		class pragmasDo: [ :pragma |
-			(aSelectBlock value: pragma) ifTrue: [
+			((aSelectBlock value: pragma) and: [ packages includes: pragma method package ]) ifTrue: [
 				(findings at: pragma ifAbsentPut: OrderedCollection new)
 					add: pragma method ] ].
 		"Include Metaclasses too, since a lot of pragmas are only found there."
 		class class pragmasDo: [ :pragma |
-			(aSelectBlock value: pragma) ifTrue: [
+			((aSelectBlock value: pragma) and: [ packages includes: pragma method package ]) ifTrue: [
 				(findings at: pragma ifAbsentPut: OrderedCollection new)
 					add: pragma method ] ] ].
 

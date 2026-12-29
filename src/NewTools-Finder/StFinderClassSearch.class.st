@@ -14,13 +14,14 @@ Class {
 }
 
 { #category : 'private' }
-StFinderClassSearch >> buildResult: aListOfClasses [
+StFinderClassSearch >> buildResult: aListOfAssociations [
+	"Each association gives a class and the selectors to show under it."
 
-	^ aListOfClasses
+	^ aListOfAssociations
 		  collect: [ :each |
 			  | newResult |
-			  newResult := StFinderClassResult new content: each; application: application.
-			  each selectors sort do: [ :selector |
+			  newResult := StFinderClassResult new content: each key; application: application.
+			  each value sort do: [ :selector |
 				 newResult addChild: (StFinderSelectorResult new content: selector) ].
 			  newResult ]
 		  as: OrderedCollection
@@ -92,8 +93,13 @@ StFinderClassSearch >> searchBySubstring: aString in: anEnvironment [
 
 { #category : 'searching' }
 StFinderClassSearch >> searchClasses: aSelectBlock in: anEnvironment [
+	"Answer the matching classes, each associated with the selectors of its methods that belong to the packages of anEnvironment."
 
+	| packages |
+	packages := anEnvironment packages.
 	^ OrderedCollection streamContents: [ :stream |
 		  anEnvironment classesDo: [ :class |
-			  (aSelectBlock value: class) ifTrue: [ stream nextPut: class ] ] ]
+			  (aSelectBlock value: class) ifTrue: [
+				  stream nextPut: class -> (class selectors select: [ :selector |
+						   packages includes: (class >> selector) package ]) ] ] ]
 ]
