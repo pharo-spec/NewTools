@@ -308,12 +308,16 @@ StMethodBrowserClassCommentTest >> testRemoveEditedClass [
 { #category : 'tests' }
 StMethodBrowserClassCommentTest >> testRenameClass [
 
+	| packageName |
 	self openBrowserOn: { comment }.
+	packageName := browser methodList packageNameOf: comment.
+	self assert: (packageName includesSubstring: class package name).
 
 	class rename: class name , 'Renamed'.
 
 	self assert: browser methods size equals: 1.
-	self assert: browser methods first methodClass identicalTo: class
+	self assert: browser methods first methodClass identicalTo: class.
+	self assert: (browser methodList packageNameOf: browser methods first) equals: packageName
 ]
 
 { #category : 'tests' }

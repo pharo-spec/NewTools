@@ -3,7 +3,7 @@ Extension { #name : 'RGElementDefinition' }
 { #category : '*NewTools-MethodBrowsers' }
 RGElementDefinition >> updateForRenamedClass: aClass from: oldName [
 	"I find my class by its name, so take the new name when aClass is my class.
-	 My parent is a ring class with the old name, or nil. Without a parent, I look for my class by the name alone."
+	 The parent is always the instance side: a ring metaclass raises an error once its class is removed."
 
 	| renamedClass |
 	self instanceSideParentName = oldName ifFalse: [ ^ self ].
@@ -11,6 +11,6 @@ RGElementDefinition >> updateForRenamedClass: aClass from: oldName [
 		                ifTrue: [ aClass classSide ]
 		                ifFalse: [ aClass ].
 	self
-		basicParent: nil;
+		basicParent: aClass asRingDefinition;
 		parentName: renamedClass name
 ]
