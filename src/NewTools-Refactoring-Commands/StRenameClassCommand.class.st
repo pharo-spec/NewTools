@@ -38,14 +38,6 @@ StRenameClassCommand class >> priority [
 	^ 2
 ]
 
-{ #category : 'testing' }
-StRenameClassCommand >> canBeExecuted [
-
-	| node |
-	node := self codePresenter selectedNode.
-	^ node isGlobalVariable and: [ node binding value isClass ]
-]
-
 { #category : 'executing' }
 StRenameClassCommand >> prepareDriver [
 
