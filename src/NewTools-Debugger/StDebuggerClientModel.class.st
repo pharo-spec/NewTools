@@ -109,12 +109,10 @@ StDebuggerClientModel >> contextPredicateFor: aContext [
 
 	| postMortem ex |
 	postMortem := self isContextPostMortem: aContext.
+	ex := self exceptionForContext: aContext.
+	ex ifNil: [ ^ self predicateFor: aContext postMortem: postMortem ].
 
-	(self contextSignalsAnException: aContext) ifFalse: [ 
-		^ self predicateFor: aContext postMortem: postMortem ].
-
-	ex := aContext receiver.
-	(ex isKindOf: TestFailure) ifTrue: [ 
+	(ex isKindOf: TestFailure) ifTrue: [
 		^ self predicateFor: aContext failure: ex postMortem: postMortem ].
 
 	^ self predicateFor: aContext exception: ex postMortem: postMortem
@@ -147,6 +145,20 @@ StDebuggerClientModel >> endSession [
 { #category : 'stack - helpers' }
 StDebuggerClientModel >> exception [
 	^ self session exception
+]
+
+{ #category : 'context' }
+StDebuggerClientModel >> exceptionForContext: aContext [
+
+	| sessionException |
+	(self contextSignalsAnException: aContext) ifTrue: [ ^ aContext receiver ].
+	aContext ifNil: [ ^ nil ].
+	sessionException := self session ifNotNil: [ :s | s exception ].
+	(sessionException isNotNil
+		and: [ (sessionException isKindOf: OupsNullException) not
+		and: [ sessionException signalContext == aContext ] ])
+		ifTrue: [ ^ sessionException ].
+	^ nil
 ]
 
 { #category : 'debug - stack' }
@@ -361,10 +373,14 @@ StDebuggerClientModel >> recompileMethodTo: aString inContext: aContext notifyin
 { #category : 'context' }
 StDebuggerClientModel >> referenceContext [
 	"The reference context is the context that we wish to see in the debugger's stack.
-	It it either the interrupted context if we are in a non-exception case,
+	It is either the interrupted context if we are in a non-exception case,
 	or the exception's signaler context in all other cases."
-	self contextPredicate contextSignalsException ifFalse:[^self interruptedContext].
-	^topContext receiver signalerContext 
+	| ex |
+	self contextPredicate contextSignalsException ifFalse: [ ^ self interruptedContext ].
+	ex := self exceptionForContext: topContext.
+	^ ex
+		ifNil: [ self interruptedContext ]
+		ifNotNil: [ ex signalerContext ]
 ]
 
 { #category : 'updating' }
