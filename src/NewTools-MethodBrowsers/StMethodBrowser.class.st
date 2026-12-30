@@ -606,10 +606,8 @@ StMethodBrowser >> handleClassRemoved: anAnnouncement [
 { #category : 'announcements' }
 StMethodBrowser >> handleClassRenamed: anAnnouncement [
 
-	| items selectedIndex |
-	items := self methods collect: [ :item | item afterRenamingClass: anAnnouncement classRenamed from: anAnnouncement oldName ].
-	selectedIndex := methodList selectedIndex.
-	self updateListDuring: [ self methods: items ] selecting: (items at: selectedIndex ifAbsent: [ nil ])
+	self methods do: [ :item | item updateForRenamedClass: anAnnouncement classRenamed from: anAnnouncement oldName ].
+	self updateListDuring: [ self methods: self methods ] selecting: self selectedMethod
 ]
 
 { #category : 'announcements' }

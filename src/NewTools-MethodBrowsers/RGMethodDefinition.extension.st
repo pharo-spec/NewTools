@@ -13,23 +13,6 @@ RGMethodDefinition >> acceptSource: aText notifying: aRequestor [
 ]
 
 { #category : '*NewTools-MethodBrowsers' }
-RGMethodDefinition >> afterRenamingClass: aClass from: oldName [
-	"Answer the item that takes my place in a list once aClass has a new name.
-	 I find my class by its name, so answer the method of the renamed class."
-
-	| renamedClass previousName |
-	renamedClass := self isMeta
-		                ifTrue: [ aClass classSide ]
-		                ifFalse: [ aClass ].
-	previousName := self isMeta
-		                ifTrue: [ oldName , ' class' ]
-		                ifFalse: [ oldName ].
-	^ self parentName = previousName
-		  ifTrue: [ renamedClass compiledMethodAt: self selector ifAbsent: [ self ] ]
-		  ifFalse: [ self ]
-]
-
-{ #category : '*NewTools-MethodBrowsers' }
 RGMethodDefinition >> displayName [
 
 	^ String streamContents: [ :aStream | 

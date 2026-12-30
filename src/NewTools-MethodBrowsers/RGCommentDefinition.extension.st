@@ -8,16 +8,6 @@ RGCommentDefinition >> acceptSource: aText notifying: aRequestor [
 ]
 
 { #category : '*NewTools-MethodBrowsers' }
-RGCommentDefinition >> afterRenamingClass: aClass from: oldName [
-	"Answer the item that takes my place in a list once aClass has a new name.
-	 I find my class by its name, so answer a new definition for the renamed class."
-
-	^ self parentName = oldName
-		  ifTrue: [ self class realClass: aClass ]
-		  ifFalse: [ self ]
-]
-
-{ #category : '*NewTools-MethodBrowsers' }
 RGCommentDefinition >> isDefinedInPackage: aPackage [
 
 	^ aPackage includesClass: self methodClass

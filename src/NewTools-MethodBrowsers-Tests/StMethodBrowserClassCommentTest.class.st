@@ -310,15 +310,24 @@ StMethodBrowserClassCommentTest >> testRenameClassKeepsUnsavedEdits [
 
 { #category : 'tests' }
 StMethodBrowserClassCommentTest >> testRenameClassOfMethods [
-	"A ring method finds its class by name, so the compiled method takes its place"
+	"A ring method finds its class by name, so it takes the new name. The method of another class stays as it is"
 
-	class compile: 'roll ^ 6' classified: 'accessing'.
+	| ringMethod classSideRingMethod otherRingMethod items |
 	class class compile: 'wheel ^ 5' classified: 'accessing'.
-	self openBrowserOn: { class >> #roll. method asActiveRingDefinition. (class class >> #wheel) asActiveRingDefinition }.
+	ringMethod := method asActiveRingDefinition.
+	classSideRingMethod := (class class >> #wheel) asActiveRingDefinition.
+	otherRingMethod := (Object >> #printString) asActiveRingDefinition.
+	items := { method. ringMethod. classSideRingMethod. otherRingMethod }.
+	self openBrowserOn: items.
 
 	class rename: class name , 'Renamed'.
 
-	self assertCollection: browser methods hasSameElements: { class >> #roll. method. class class >> #wheel }
+	self assertCollection: browser methods hasSameElements: items.
+	self assert: method methodClass identicalTo: class.
+	self assert: ringMethod methodClass identicalTo: class.
+	self assert: classSideRingMethod methodClass identicalTo: class class.
+	self assert: classSideRingMethod sourceCode equals: 'wheel ^ 5'.
+	self assert: otherRingMethod methodClass identicalTo: Object
 ]
 
 { #category : 'tests' }

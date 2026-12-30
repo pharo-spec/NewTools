@@ -13,14 +13,6 @@ CompiledMethod >> acceptSource: aText notifying: aRequestor [
 ]
 
 { #category : '*NewTools-MethodBrowsers' }
-CompiledMethod >> afterRenamingClass: aClass from: oldName [
-	"Answer the item that takes my place in a list once aClass has a new name.
-	 I know my class itself and not its name, so I stay valid."
-
-	^ self
-]
-
-{ #category : '*NewTools-MethodBrowsers' }
 CompiledMethod >> isDefinedInPackage: aPackage [
 
 	^ aPackage includesSelector: self selector ofClass: self methodClass
@@ -31,4 +23,11 @@ CompiledMethod >> isMethod [
 	"Ring definitions answer it too: a list can hold methods, ring methods and class comments"
 
 	^ true
+]
+
+{ #category : '*NewTools-MethodBrowsers' }
+CompiledMethod >> updateForRenamedClass: aClass from: oldName [
+	"Ring definitions find their class by its name and must update it. I know my class itself, so I have nothing to do."
+
+	
 ]
