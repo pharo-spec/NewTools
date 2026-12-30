@@ -59,11 +59,9 @@ EpLogNodeGraphPresenter >> initializeHiedraController [
 	hiedraColumnController pageSize: 100.
 	hiedraColumnController renderer
 		rowHeight: self rowHeight;
-		cellWidth: self rowHeight // 3;
+		cellWidth: 7;
 		arrowSize: 1.0;
-		nodeConnectionOffset: 2.5.
-
-	hiedraColumnController renderer rowHeight: FTTableMorph defaultRowHeight floor
+		nodeConnectionOffset: 2.5
 ]
 
 { #category : 'initialization' }
@@ -72,7 +70,7 @@ EpLogNodeGraphPresenter >> initializeLogNodesTable [
 
 	logNodesTable
 		beMultipleSelection;
-		addColumn: ((SpImageTableColumn evaluated: [ :item | hiedraColumnController cellMorphAtValue: item ])
+		addColumn: ((SpImageTableColumn evaluated: [ :item | (hiedraColumnController cellMorphAtValue: item) form ])
 			width: 50;
 			yourself);
 		addColumn: (SpStringTableColumn
@@ -147,8 +145,9 @@ EpLogNodeGraphPresenter >> refreshLogNodesTreePresenter [
 
 { #category : 'accessing' }
 EpLogNodeGraphPresenter >> rowHeight [
+	"The links between the logs are continuous only if I answer the height that the table gives to its rows, which depends on the default font."
 
-	^ 23
+	^ (StandardFonts defaultFont pixelSize + 7) floor
 ]
 
 { #category : 'private' }

@@ -1,34 +1,48 @@
 "
-I answer a morph for each EpEvent.
+I visit the events of an Epicea log and answer, for each one, the collection of label presenters that describes it in a row of `EpLogBrowserPresenter`.
+
+The names of behaviors are in bold, the words that describe the operation have the `dim` style, and the rest uses the default style.
+
+## Variables
+
+### Instance variables
+
+- **rowPresenter** (`EpEntryRowPresenter`): the row that owns the labels I create.
 "
 Class {
-	#name : 'EpMorphVisitor',
+	#name : 'EpLabelVisitor',
 	#superclass : 'EpEntryContentVisitor',
+	#instVars : [
+		'rowPresenter'
+	],
 	#category : 'NewTools-Epicea-Visitors',
 	#package : 'NewTools-Epicea',
 	#tag : 'Visitors'
 }
 
 { #category : 'private' }
-EpMorphVisitor >> displayBehavior: aString [
+EpLabelVisitor >> displayBehavior: aString [
 
-	^ { self morphFactory emphasizedStringFor: aString }
+	^ { (rowPresenter newLabel
+		   label: aString;
+		   displayBold: [ true ];
+		   yourself) }
 ]
 
 { #category : 'private' }
-EpMorphVisitor >> displayBehavior: aClassName method: aSelector [
+EpLabelVisitor >> displayBehavior: aClassName method: aSelector [
 
 	^ (self displayBehavior: aClassName), (self displayOperation: '»'), (self displayString: aSelector)
 ]
 
 { #category : 'private' }
-EpMorphVisitor >> displayBehaviorComment: aClassName [
+EpLabelVisitor >> displayBehaviorComment: aClassName [
 
 	^ (self displayBehavior: aClassName), (self displayOperation: 'comment')
 ]
 
 { #category : 'private' }
-EpMorphVisitor >> displayBrowserOperation: aBrowserOperationEvent [
+EpLabelVisitor >> displayBrowserOperation: aBrowserOperationEvent [
 
 	^ self displayOperation: (
 		String streamContents: [ :stream |
@@ -36,63 +50,60 @@ EpMorphVisitor >> displayBrowserOperation: aBrowserOperationEvent [
 ]
 
 { #category : 'private' }
-EpMorphVisitor >> displayClass: aClassName protocol: aProtocolName [
+EpLabelVisitor >> displayClass: aClassName protocol: aProtocolName [
 
 	^ (self displayBehavior: aClassName), (self displayOperation: 'protocol'), (self displayString: aProtocolName)
 ]
 
 { #category : 'private' }
-EpMorphVisitor >> displayOperation: aString [
+EpLabelVisitor >> displayOperation: aString [
 
-	^ self
-		displayString: aString
-		color: self morphFactory softerTextColor
+	^ { (rowPresenter newLabel
+		   label: aString;
+		   addStyle: 'dim';
+		   yourself) }
 ]
 
 { #category : 'private' }
-EpMorphVisitor >> displayPackage: aPackageName [
+EpLabelVisitor >> displayPackage: aPackageName [
 
 	^ (self displayOperation: 'Package') , (self displayString: aPackageName asString)
 ]
 
 { #category : 'private' }
-EpMorphVisitor >> displayString: aString [
+EpLabelVisitor >> displayString: aString [
 
-	^ { aString asMorph }
+	^ { (rowPresenter newLabel
+		   label: aString;
+		   yourself) }
 ]
 
 { #category : 'private' }
-EpMorphVisitor >> displayString: aString color: aColor [
-
-	^ { self morphFactory stringFor: aString color: aColor }
-]
-
-{ #category : 'private' }
-EpMorphVisitor >> displayTag: aTagName inPackage: aPackageName [
+EpLabelVisitor >> displayTag: aTagName inPackage: aPackageName [
 
 	^ (self displayOperation: 'Tag') , (self displayString: aTagName) , (self displayOperation: ' in package') , (self displayString: aPackageName)
 ]
 
-{ #category : 'private' }
-EpMorphVisitor >> morphFactory [
+{ #category : 'accessing' }
+EpLabelVisitor >> rowPresenter: aPresenter [
 
-	^ EpMorphFactory default
+	rowPresenter := aPresenter
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitBehaviorCommentChange: aChange [
+EpLabelVisitor >> visitBehaviorCommentChange: aChange [
 
 	^ self displayBehaviorComment: aChange behaviorAffectedName
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitBehaviorCopy: aClassCopy [
+EpLabelVisitor >> visitBehaviorCopy: aClassCopy [
 
 	^ (self displayBehavior: aClassCopy definition name), (self displayOperation: 'copyNamed:'), (self displayBehavior: '#', aClassCopy newName)
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitBehaviorNameChange: aClassRenamedChange [
+EpLabelVisitor >> visitBehaviorNameChange: aClassRenamedChange [
 
 	^	(self displayOperation: 'Rename'),
 		(self displayBehavior: aClassRenamedChange oldName),
@@ -101,7 +112,7 @@ EpMorphVisitor >> visitBehaviorNameChange: aClassRenamedChange [
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitBehaviorRepackagedChange: aBehaviorRepackagedChange [
+EpLabelVisitor >> visitBehaviorRepackagedChange: aBehaviorRepackagedChange [
 
 	^ (self displayOperation: 'Move ') , (self displayBehavior: aBehaviorRepackagedChange behaviorAffectedName) , (self displayOperation: 'from ')
 	  , (self displayTag: aBehaviorRepackagedChange oldTagName inPackage: aBehaviorRepackagedChange oldPackageName) , (self displayOperation: ' to ')
@@ -109,19 +120,19 @@ EpMorphVisitor >> visitBehaviorRepackagedChange: aBehaviorRepackagedChange [
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitClassChange: aChange [
+EpLabelVisitor >> visitClassChange: aChange [
 
 	^ self displayBehavior: aChange behaviorAffectedName
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitEvent: anEvent [
+EpLabelVisitor >> visitEvent: anEvent [
 
 	^ self displayString: ''
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitExpressionEvaluation: anExpressionEvaluation [
+EpLabelVisitor >> visitExpressionEvaluation: anExpressionEvaluation [
 
 	^ (self displayOperation: 'DoIt:'), (self displayString:
 		(anExpressionEvaluation expression printStringLimitedTo: 50)
@@ -129,7 +140,7 @@ EpMorphVisitor >> visitExpressionEvaluation: anExpressionEvaluation [
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitMethodAddition: aMethodCreatedChange [
+EpLabelVisitor >> visitMethodAddition: aMethodCreatedChange [
 
 	^ self
 		displayBehavior: aMethodCreatedChange behaviorAffectedName
@@ -137,7 +148,7 @@ EpMorphVisitor >> visitMethodAddition: aMethodCreatedChange [
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitMethodModification: aMethodModified [
+EpLabelVisitor >> visitMethodModification: aMethodModified [
 
 	^ self
 		displayBehavior: aMethodModified behaviorAffectedName
@@ -145,7 +156,7 @@ EpMorphVisitor >> visitMethodModification: aMethodModified [
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitMethodRemoval: aMethodRemoved [
+EpLabelVisitor >> visitMethodRemoval: aMethodRemoved [
 
 	^ self
 		displayBehavior: aMethodRemoved behaviorAffectedName
@@ -153,63 +164,63 @@ EpMorphVisitor >> visitMethodRemoval: aMethodRemoved [
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitPackageAddition: aPackageAddition [
+EpLabelVisitor >> visitPackageAddition: aPackageAddition [
 
 	^ self displayPackage: aPackageAddition packageName
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitPackageRemoval: aPackageRemoval [
+EpLabelVisitor >> visitPackageRemoval: aPackageRemoval [
 
 	^ self displayPackage: aPackageRemoval packageName
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitPackageRename: aPackageRename [
+EpLabelVisitor >> visitPackageRename: aPackageRename [
 
 	^ (self displayOperation: 'Rename package') , (self displayString: aPackageRename oldPackageName) , (self displayOperation: 'as')
 	  , (self displayString: aPackageRename newPackageName)
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitPackageTagAddition: aPackageTagAddition [
+EpLabelVisitor >> visitPackageTagAddition: aPackageTagAddition [
 
 	^ self displayTag: aPackageTagAddition tagName inPackage: aPackageTagAddition packageName
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitPackageTagRemoval: aPackageTagRemoval [
+EpLabelVisitor >> visitPackageTagRemoval: aPackageTagRemoval [
 
 	^ self displayTag: aPackageTagRemoval tagName inPackage: aPackageTagRemoval packageName
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitPackageTagRename: aPackageTagRename [
+EpLabelVisitor >> visitPackageTagRename: aPackageTagRename [
 
 	^ (self displayOperation: 'Rename tag') , (self displayString: aPackageTagRename oldTagName) , (self displayOperation: 'as')
 	  , (self displayString: aPackageTagRename newTagName) , (self displayOperation: 'in package') , (self displayString: aPackageTagRename packageName)
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitProtocolAddition: aProtocolChange [
+EpLabelVisitor >> visitProtocolAddition: aProtocolChange [
 
 	^ self displayClass: aProtocolChange behaviorAffectedName protocol: aProtocolChange protocol
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitProtocolRemoval: aProtocolChange [
+EpLabelVisitor >> visitProtocolRemoval: aProtocolChange [
 
 	^ self displayClass: aProtocolChange behaviorAffectedName protocol: aProtocolChange protocol
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitRedo: aRedoEvent [
+EpLabelVisitor >> visitRedo: aRedoEvent [
 
 	^ self displayBrowserOperation: aRedoEvent
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitRefactoring: aRefactoring [
+EpLabelVisitor >> visitRefactoring: aRefactoring [
 
 	^  (self displayOperation: 'Refactoring: '),
 		(self displayString: (String streamContents: [ :aStream |
@@ -217,34 +228,34 @@ EpMorphVisitor >> visitRefactoring: aRefactoring [
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitSessionEnd: anEvent [
+EpLabelVisitor >> visitSessionEnd: anEvent [
 
 	^ (self displayOperation: 'End:'),
 		(self displayString: anEvent imageName)
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitSessionSnapshot: anEvent [
+EpLabelVisitor >> visitSessionSnapshot: anEvent [
 
 	^ (self displayOperation: 'Snapshot:'),
 		(self displayString: anEvent imageName)
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitSessionStart: anEvent [
+EpLabelVisitor >> visitSessionStart: anEvent [
 
 	^ (self displayOperation: 'Start:'),
 		(self displayString: anEvent imageName)
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitTraitChange: aChange [
+EpLabelVisitor >> visitTraitChange: aChange [
 
 	^ self displayBehavior: aChange behaviorAffectedName
 ]
 
 { #category : 'visitor' }
-EpMorphVisitor >> visitUndo: anUndoEvent [
+EpLabelVisitor >> visitUndo: anUndoEvent [
 
 	^ self displayBrowserOperation: anUndoEvent
 ]

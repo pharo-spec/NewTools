@@ -104,7 +104,7 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-RewriterTools-Tests' with: [ spec requires: #( 'NewTools-RewriterTools' ) ];
 				"Profiler"package: 'NewTools-ProfilerUI' with: [ spec requires: #( 'NewTools-Core' 'NewTools-SpTextPresenterDecorators' ) ];
 				package: 'NewTools-ProfilerUI-Tests' with: [ spec requires: #( 'NewTools-ProfilerUI' ) ];
-				"Epicea"package: 'NewTools-Epicea' with: [ spec requires: #( 'NewTools-Core' ) ];
+				"Epicea"package: 'NewTools-Epicea' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' ) ];
 				package: 'NewTools-Epicea-Tests' with: [ spec requires: #( 'NewTools-Epicea' ) ];
 				"Scopes Editor"package: 'NewTools-Scopes';
 				package: 'NewTools-Scopes-Editor' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Scopes' ) ];
