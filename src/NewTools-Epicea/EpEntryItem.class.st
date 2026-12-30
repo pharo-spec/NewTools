@@ -32,21 +32,6 @@ EpEntryItem >> application: anApplication [
 	application := anApplication
 ]
 
-{ #category : 'converting' }
-EpEntryItem >> asMorph [
-
-	| morphs |
-	morphs := OrderedCollection new.
-	morphs addAll: self triggerMarkMorphs.
-	morphs add: self iconFormSet asMorph.
-	morphs addAll: self eventMorphs.
-	morphs add: self morphFactory smallGap.
-	morphs addAll: self timeMorphs.
-	morphs addAll: self commentMorphs.
-
-	^ self morphFactory rowWithAll: morphs
-]
-
 { #category : 'accessing' }
 EpEntryItem >> browser [
 	^ browser
@@ -55,17 +40,6 @@ EpEntryItem >> browser [
 { #category : 'accessing' }
 EpEntryItem >> browser: anObject [
 	browser := anObject
-]
-
-{ #category : 'private' }
-EpEntryItem >> commentMorphs [
-
-	browser commentsLog
-		commentAt: entry
-		ifPresent: [ :comment |
-			comment trim ifNotEmpty: [:trimmedComment |
-				^ { self morphFactory pillWith: trimmedComment } ] ].
-	^ #()
 ]
 
 { #category : 'accessing' }
@@ -90,38 +64,20 @@ EpEntryItem >> eventAccept: aVisitor [
 	^ entry content accept: aVisitor
 ]
 
-{ #category : 'private' }
-EpEntryItem >> eventMorphs [
-
-	^ self eventAccept: EpMorphVisitor new
-]
-
 { #category : 'comparing' }
 EpEntryItem >> hash [
 	^ self species hash bitXor: self entry hash
 ]
 
-{ #category : 'private' }
-EpEntryItem >> icon [
+{ #category : 'accessing' }
+EpEntryItem >> iconName [
 
-	^ self iconFormSet asForm
-]
-
-{ #category : 'private' }
-EpEntryItem >> iconFormSet [
-
-	^ self iconFormSetNamed: (self eventAccept: EpIconNameVisitor new)
+	^ self eventAccept: EpIconNameVisitor new
 ]
 
 { #category : 'accessing' }
 EpEntryItem >> log [
 	^ browser log
-]
-
-{ #category : 'private' }
-EpEntryItem >> morphFactory [
-
-	^ EpMorphFactory default
 ]
 
 { #category : 'private' }
@@ -156,14 +112,6 @@ EpEntryItem >> reference [
 	^ self log referenceTo: entry
 ]
 
-{ #category : 'private' }
-EpEntryItem >> timeMorphs [
-
-	^ self timeString
-		ifEmpty: [ #() ]
-		ifNotEmpty: [:aString | { self morphFactory secondaryStringFor: aString } ]
-]
-
 { #category : 'operations' }
 EpEntryItem >> timeString [
 	| aDateTime |
@@ -180,11 +128,4 @@ EpEntryItem >> triggerItems [
 { #category : 'accessing' }
 EpEntryItem >> triggerItems: anObject [
 	triggerItems := anObject
-]
-
-{ #category : 'private' }
-EpEntryItem >> triggerMarkMorphs [
-
-	^ self triggerItems collect: [:item |
-		self morphFactory semiTransparent: item iconFormSet ]
 ]

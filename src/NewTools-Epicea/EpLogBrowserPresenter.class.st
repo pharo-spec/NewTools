@@ -174,6 +174,14 @@ EpLogBrowserPresenter >> beRevertMode [
 	showEntryItemMenu := false
 ]
 
+{ #category : 'private' }
+EpLogBrowserPresenter >> bindRow: aRowPresenter to: entryReference [
+
+	[ aRowPresenter model: (self itemForEntryReference: entryReference) ]
+		on: NotFound
+		do: [ :error | aRowPresenter showError: error ]
+]
+
 { #category : 'menu - operations' }
 EpLogBrowserPresenter >> browseSelection [
 
@@ -576,10 +584,11 @@ EpLogBrowserPresenter >> initialize [
 { #category : 'initialization' }
 EpLogBrowserPresenter >> initializePresenters [
 
-	itemsPresenter := self newList.
+	itemsPresenter := self newListView.
 	itemsPresenter
 		beMultipleSelection;
-		display: [ :entryReference | self morphForItemAt: entryReference ];
+		setup: [ :aPresenter | aPresenter instantiate: EpEntryRowPresenter ];
+		bind: [ :rowPresenter :entryReference | self bindRow: rowPresenter to: entryReference ];
 		whenSelectionChangedDo: [ self refreshEntryContentDeferrer schedule ];
 		actions: self menuActions.
 		
@@ -687,13 +696,6 @@ EpLogBrowserPresenter >> menuActions [
 EpLogBrowserPresenter >> monitor [
 
 	^ EpMonitor current
-]
-
-{ #category : 'private' }
-EpLogBrowserPresenter >> morphForItemAt: entryReference [
-
-	^ [ (self itemForEntryReference: entryReference) asMorph ]
-			on: NotFound do: [:error | error asString asMorph ] "Enforce... remove it?"
 ]
 
 { #category : 'private' }
