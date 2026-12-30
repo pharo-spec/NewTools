@@ -16,6 +16,13 @@ Collection >> inspectionItems: aBuilder [
 			evaluated: [ :each | StObjectPrinter asTruncatedTextFrom: each ];
 			beSortable;
 			yourself);
-		items: self asOrderedCollection;
+		items: self inspectorItems;
 		yourself
+]
+
+{ #category : '*NewTools-Inspector-Extensions' }
+Collection >> inspectorItems [
+	"Answer the elements the Items view shows, in a collection that answers them by index."
+
+	^ self asOrderedCollection
 ]
