@@ -21,8 +21,9 @@ Class {
 	#instVars : [
 		'browser'
 	],
-	#category : 'NewTools-Epicea-Tests',
-	#package : 'NewTools-Epicea-Tests'
+	#category : 'NewTools-Epicea-Tests-UI',
+	#package : 'NewTools-Epicea-Tests',
+	#tag : 'UI'
 }
 
 { #category : 'running' }
