@@ -1,9 +1,10 @@
 "
-I test the method browser on class comments, as a search in the class comments opens it:
+I test the method browser on class comments, alone or in a list with methods:
 
 ```
-SystemNavigation default browseClassCommentsWithString: 'debugger' matchCase: false
+StMethodBrowser browse: { RGCommentDefinition realClass: Bag. Bag >> #add: }
 ```
+
 "
 Class {
 	#name : 'StMethodBrowserClassCommentTest',
@@ -221,6 +222,27 @@ StMethodBrowserClassCommentTest >> testRemoveClass [
 
 	self assertCollection: browser methods hasSameElements: { otherMethod }.
 	self assertCollection: browser allMethods hasSameElements: { otherMethod }
+]
+
+{ #category : 'tests' }
+StMethodBrowserClassCommentTest >> testRemoveClassAfterRename [
+	"Ring definitions still find out that their class is gone, and the browser still follows other methods"
+
+	| other otherMethod |
+	other := self newClassWithPrefix: 'A'.
+	other compile: 'wheel ^ 4' classified: 'accessing'.
+	otherMethod := other >> #wheel.
+	class class compile: 'wheel ^ 5' classified: 'accessing'.
+	self openBrowserOn: { comment. method asActiveRingDefinition. (class class >> #wheel) asActiveRingDefinition. otherMethod }.
+	browser acceptBlock: [ :item | item selector = #roll ].
+
+	class rename: class name , 'Renamed'.
+	self assert: browser methods size equals: 4.
+	class removeFromSystem.
+	self assertCollection: browser methods hasSameElements: { otherMethod }.
+
+	other compile: 'roll ^ 6' classified: 'accessing'.
+	self assertCollection: browser methods hasSameElements: { otherMethod. other >> #roll }
 ]
 
 { #category : 'tests' }
