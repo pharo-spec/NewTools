@@ -223,7 +223,13 @@ StMethodFinderSend >> printOn: aStream [
 { #category : 'accessing' }
 StMethodFinderSend >> profile [
 
-	self shouldBeImplemented
+	^ self class environment
+		at: #StProfilerPresenter
+		ifPresent: [ :profilerClass |
+			profilerClass new
+				open;
+				profileBlock: [ self evaluate ] displayCode: self printString ]
+		ifAbsent: [ TimeProfiler spyOn: [ self evaluate ] ]
 ]
 
 { #category : 'accessing' }
