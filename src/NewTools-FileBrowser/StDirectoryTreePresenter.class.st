@@ -85,41 +85,12 @@ StDirectoryTreePresenter >> directoryTreePresenter [
 
 { #category : 'accessing' }
 StDirectoryTreePresenter >> expandPath: aFileLocator [
-	"Expand the receiver's tree to aFileLocator reference"
+	"Expand the receiver's tree to aFileLocator reference. If the tree does not list it, it may have been created since the folders were listed: list them again."
 
-	| path aPathForSpec currentNode isCaseSensitive |
-	path := aFileLocator absolutePath segments asOrderedCollection.
-	isCaseSensitive := aFileLocator asFileReference fileSystem isCaseSensitive.
-	aPathForSpec := OrderedCollection new.
-
-	OSPlatform current isWindows
-		ifTrue: [
-			| drivePart |
-			path ifEmpty: [ ^ self ].
-			drivePart := path removeFirst.
-			currentNode := nil.
-			directoryTreePresenter roots doWithIndex: [ :root :index |
-				(currentNode isNil and: [ root asFileReference basename sameAs: drivePart ]) ifTrue: [
-					currentNode := root.
-					aPathForSpec add: index ] ].
-			currentNode ifNil: [ ^ self ] ]
-		ifFalse: [
-			directoryTreePresenter roots ifEmpty: [ ^ self ].
-			aPathForSpec add: 1.
-			currentNode := directoryTreePresenter roots first ].
-
-	path do: [ :aPart |
-			| subdirs |
-			subdirs := currentNode subdirectories.
-			currentNode := nil.
-			subdirs doWithIndex: [ :subdir :index |
-					(currentNode isNil and: [
-						 isCaseSensitive
-							 ifTrue: [ subdir asFileReference basename = aPart ]
-							 ifFalse: [ subdir asFileReference basename sameAs: aPart ] ]) ifTrue: [
-							currentNode := subdir.
-							aPathForSpec add: index ] ].
-			currentNode ifNil: [ ^ self ] ].
+	| aPathForSpec |
+	aPathForSpec := (self pathIndexesOf: aFileLocator) ifNil: [
+		                directoryTreePresenter roots: StFileSystemItemWrapper roots.
+		                (self pathIndexesOf: aFileLocator) ifNil: [ ^ self ] ].
 
 	directoryTreePresenter selectPath: aPathForSpec scrollToSelection: true. "The Morphic `configureScrolling` is executed **AFTER** the desired scroll was configured from the `StDirectoryTreePresenter`. Furthermore, the `configureScrolling` uses the `desiredVisibleRow` which is always set to 1. This statement updates the desired visible row to the last visible index of whatever the selection is pointing to."
 
@@ -156,6 +127,47 @@ StDirectoryTreePresenter >> openFolder: aFolder [
 	"Open aFolder in my owner, which records it in the history. StFileBrowserRemoveCommand sends it to move to the parent of a folder removed from my context menu."
 
 	self owner openFolder: aFolder
+]
+
+{ #category : 'private' }
+StDirectoryTreePresenter >> pathIndexesOf: aFileLocator [
+	"Answer the indexes leading to aFileLocator in the tree, or nil when the tree does not list it"
+
+	| path aPathForSpec currentNode isCaseSensitive |
+	path := aFileLocator absolutePath segments asOrderedCollection.
+	isCaseSensitive := aFileLocator asFileReference fileSystem isCaseSensitive.
+	aPathForSpec := OrderedCollection new.
+
+	OSPlatform current isWindows
+		ifTrue: [
+			| drivePart |
+			path ifEmpty: [ ^ nil ].
+			drivePart := path removeFirst.
+			currentNode := nil.
+			directoryTreePresenter roots doWithIndex: [ :root :index |
+				(currentNode isNil and: [ root asFileReference basename sameAs: drivePart ]) ifTrue: [
+					currentNode := root.
+					aPathForSpec add: index ] ].
+			currentNode ifNil: [ ^ nil ] ]
+		ifFalse: [
+			directoryTreePresenter roots ifEmpty: [ ^ nil ].
+			aPathForSpec add: 1.
+			currentNode := directoryTreePresenter roots first ].
+
+	path do: [ :aPart |
+			| subdirs |
+			subdirs := currentNode subdirectories.
+			currentNode := nil.
+			subdirs doWithIndex: [ :subdir :index |
+					(currentNode isNil and: [
+						 isCaseSensitive
+							 ifTrue: [ subdir asFileReference basename = aPart ]
+							 ifFalse: [ subdir asFileReference basename sameAs: aPart ] ]) ifTrue: [
+							currentNode := subdir.
+							aPathForSpec add: index ] ].
+			currentNode ifNil: [ ^ nil ] ].
+
+	^ aPathForSpec
 ]
 
 { #category : 'accessing' }
