@@ -42,3 +42,16 @@ SpTextPresenterDecoratorTest >> testStartStop [
 	self assert: decorator start equals: 0.
 	self assert: decorator stop equals: 10.
 ]
+
+{ #category : 'tests' }
+SpTextPresenterDecoratorTest >> testDiffPresenterIgnoresTextSegmentDecorations [
+
+	| diffPresenter |
+	diffPresenter := SpDiffPresenter new.
+	self
+		shouldnt: [ diffPresenter addTextSegmentDecoration: decorator ]
+		raise: MessageNotUnderstood.
+	self
+		shouldnt: [ diffPresenter removeAllTextSegmentDecorations ]
+		raise: MessageNotUnderstood
+]
