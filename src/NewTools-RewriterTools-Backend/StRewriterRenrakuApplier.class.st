@@ -14,21 +14,22 @@ Class {
 { #category : 'api' }
 StRewriterRenrakuApplier class >> calculateAllChangesForRules: aRulesCollection [
 
-	| allSystemMethods |
-	allSystemMethods := (self packageOrganizer packages flatCollect: [:each | each classes])
-		flatCollect: [ :each | each methods] as: Set.
+	| allSystemClasses |
+	allSystemClasses := self packageOrganizer packages
+		flatCollect: [ :each | each classes ] as: Set.
 
-	^ self calculateChangesForClasses: allSystemMethods asSet transformationRules: aRulesCollection
+	^ self calculateChangesForClasses: allSystemClasses transformationRules: aRulesCollection
 ]
 
 { #category : 'api' }
-StRewriterRenrakuApplier class >> calculateChangesForClasses: methods transformationRules: rules [
+StRewriterRenrakuApplier class >> calculateChangesForClasses: classes transformationRules: rules [
 
-	| critiques changes |
+	| methods critiques changes |
+	methods := classes flatCollect: [ :each | each instanceSide methods , each classSide methods ] as: Set.
 	critiques := self obtainCritiquesOf: methods forRules: rules.
 	"At this point you have a collection of critiques. Each critique can tell you which rule created it, and which target it criticizes.
 	As the critiques are 'smart', the type you have here (node replace critiques) can give you change compatible with the StChangesBrowserPresenter or StRewriteCritiqueChangesBrowserPresenter."
-	changes := critiques collect: [: each | each change].
+	changes := critiques collect: [ :each | each change ].
 	^ changes
 ]
 
