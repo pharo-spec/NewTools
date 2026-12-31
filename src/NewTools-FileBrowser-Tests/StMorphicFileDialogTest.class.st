@@ -75,3 +75,17 @@ StMorphicFileDialogTest >> testSavedFileIsAnswered [
 
 	self assert: (backend executeSaveFileDialog: SpFileDialog new beSaveFile) equals: file
 ]
+
+{ #category : 'tests' }
+StMorphicFileDialogTest >> testCancelledOpenDirectoryDialogAnswersNil [
+
+	| result |
+	result := SpWindowSimulateOpenModal
+		value: [ :window | window beCancel ]
+		during: [
+			SpMorphicBackend new executeOpenDirectoryDialog: (SpFileDialog new
+				 beOpenDirectory;
+				 path: FileSystem memory root;
+				 yourself) ].
+	self assert: result isNil
+]
