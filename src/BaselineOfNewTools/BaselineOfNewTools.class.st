@@ -28,15 +28,14 @@ BaselineOfNewTools >> baseline: spec [
 				"Basic tools (inherited from Spec)"package: 'NewTools-Refactoring-Commands' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Refactoring-Commands-Tests' with: [ spec requires: #( 'NewTools-Refactoring-Commands' ) ];
 				package: 'NewTools-MethodBrowsers'
-				with: [ spec requires: #( 'NewTools-Core' 'NewTools-SpTextPresenterDecorators' 'NewTools-Refactoring-Commands' ) ];
+				with: [ spec requires: #( 'NewTools-Core' 'NewTools-Refactoring-Commands' ) ];
 				package: 'NewTools-MethodBrowsers-Tests' with: [ spec requires: #( 'NewTools-MethodBrowsers' ) ];
 				"inspector"package: 'NewTools-Inspector' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector-Extensions' ) ];
 				package: 'NewTools-Inspector-Extensions' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Inspector-Tests' with: [ spec requires: #( 'NewTools-Inspector' ) ];
 				"debugger"package: 'NewTools-Debugger' with: [
 						spec requires:
-								#( 'NewTools-Core' 'NewTools-Inspector' 'NewTools-Debugger-Commands' 'NewTools-Debugger-Extensions'
-								   'NewTools-SpTextPresenterDecorators' ) ];
+								#( 'NewTools-Core' 'NewTools-Inspector' 'NewTools-Debugger-Commands' 'NewTools-Debugger-Extensions' ) ];
 				package: 'NewTools-Debugger-Commands';
 				package: 'NewTools-Debugger-Extensions';
 				package: 'NewTools-Debugger-Morphic';
@@ -76,9 +75,8 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-FlagBrowser-Tests' with: [ spec requires: #( 'NewTools-FlagBrowser' ) ];
 				package: 'NewTools-FontChooser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FontChooser-Tests' with: [ spec requires: #( 'NewTools-FontChooser' ) ];
-				package: 'NewTools-SpTextPresenterDecorators';
 				"Debug points"package: 'NewTools-DebugPointsBrowser'
-				with: [ spec requires: #( 'NewTools-Core' 'NewTools-SpTextPresenterDecorators' ) ];
+				with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-DebugPointsBrowser-Tests' with: [ spec requires: #( 'NewTools-DebugPointsBrowser' ) ];
 				package: 'NewTools-ObjectCentricDebugPoints'
 				with: [ spec requires: #( 'NewTools-DebugPointsBrowser' 'NewTools-Inspector' 'NewTools-Debugger' ) ];
@@ -89,8 +87,7 @@ BaselineOfNewTools >> baseline: spec [
 						   'Sindarin' ) ];
 				package: 'NewTools-Sindarin-Tools' with: [ spec requires: #( 'NewTools-Sindarin-Commands' 'Sindarin' ) ];
 				"package: 'NewTools-Sindarin-ProcessInspector' with: [ spec requires: #('NewTools-Sindarin-Commands' 'Sindarin') ];""Debugger Selector"
-				package: 'NewTools-DebuggerSelector'
-				with: [ spec requires: #( 'NewTools-SpTextPresenterDecorators' ) ];
+				package: 'NewTools-DebuggerSelector';
 				package: 'NewTools-DebuggerSelector-Tests' with: [ spec requires: #( 'NewTools-DebuggerSelector' ) ];
 				"CritiqueBrowser"package: 'NewTools-CodeCritiques' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-CodeCritiques-Tests';
@@ -102,7 +99,7 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-RewriterTools' with: [ spec requires: #( 'NewTools-Core' 'NewTools-RewriterTools-Backend' ) ];
 				package: 'NewTools-RewriterTools-Backend-Tests' with: [ spec requires: #( 'NewTools-RewriterTools-Backend' ) ];
 				package: 'NewTools-RewriterTools-Tests' with: [ spec requires: #( 'NewTools-RewriterTools' ) ];
-				"Profiler"package: 'NewTools-ProfilerUI' with: [ spec requires: #( 'NewTools-Core' 'NewTools-SpTextPresenterDecorators' ) ];
+				"Profiler"package: 'NewTools-ProfilerUI' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ProfilerUI-Tests' with: [ spec requires: #( 'NewTools-ProfilerUI' ) ];
 				"Epicea"package: 'NewTools-Epicea' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' ) ];
 				package: 'NewTools-Epicea-Tests' with: [ spec requires: #( 'NewTools-Epicea' ) ];
@@ -154,7 +151,7 @@ BaselineOfNewTools >> baseline: spec [
 					   'NewTools-Spotter-Tests' 'NewTools-Spotter-Processors-Tests' );
 				group: 'SystemReporter' with: #( 'Core' 'NewTools-SystemReporter' );
 				group: 'Methods'
-				with: #( 'Core' 'NewTools-SpTextPresenterDecorators' 'NewTools-MethodBrowsers' 'NewTools-MethodBrowsers-Tests' );
+				with: #( 'Core' 'NewTools-MethodBrowsers' 'NewTools-MethodBrowsers-Tests' );
 				"Not in the image for the moment, we need a pass on them"group: 'Commands'
 				with: #( 'Core' 'NewTools-Refactoring-Commands' 'NewTools-Refactoring-Commands-Tests' );
 				group: 'CritiqueBrowser' with: #( 'NewTools-CodeCritiques' 'NewTools-CodeCritiques-Tests' );
