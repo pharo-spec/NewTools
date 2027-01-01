@@ -11,12 +11,15 @@ SpApplicationBackend >> executeFileDialog: aFileDialog [
 
 { #category : '*NewTools-FileBrowser' }
 SpApplicationBackend >> executeOpenDirectoryDialog: aFileDialog [
+	"StFileDialogPresenter>>#openModal answers the selected entries, or nil when cancelled"
 
-	^ (StOpenDirectoryPresenter newApplication: aFileDialog application)
-		  defaultFolder: (aFileDialog path ifNil: [ StFileSystemModel defaultDirectory ]);
-		  title: (aFileDialog title ifNil: [ 'Choose Directory' ]);
-		  openModal;
-		  selectedEntry
+	| presenter |
+	presenter := (StOpenDirectoryPresenter newApplication: aFileDialog application)
+		             defaultFolder: (aFileDialog path ifNil: [ StFileSystemModel defaultDirectory ]);
+		             title: (aFileDialog title ifNil: [ 'Choose Directory' ]);
+		             yourself.
+	presenter openModal ifNil: [ ^ nil ].
+	^ presenter selectedEntry
 ]
 
 { #category : '*NewTools-FileBrowser' }
