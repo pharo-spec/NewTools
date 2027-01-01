@@ -18,5 +18,9 @@ StRewriterEnvironmentCreator class >> scopeEnvironmentForAllPackages [
 { #category : 'api' }
 StRewriterEnvironmentCreator class >> scopeEnvironmentForClasses: classes [
 
-	^ RBClassEnvironment classes: classes
+	| classesWithClassSides |
+	classesWithClassSides := classes
+		flatCollect: [ :each | { each instanceSide. each classSide } ]
+		as: Set.
+	^ RBClassEnvironment classes: classesWithClassSides
 ]
