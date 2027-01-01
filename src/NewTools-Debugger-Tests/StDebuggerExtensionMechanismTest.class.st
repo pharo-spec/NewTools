@@ -93,7 +93,8 @@ StDebuggerExtensionMechanismTest >> tearDown [
 	StDebuggerExtensionTestClass showInDebugger: false.
 	StDummyDebuggerPresenter showInDebugger: false.
 	self disableTStDebuggerExtensionTestClassAsExtension.
-	self makeTStDebuggerExtensionTestClassAcceptPredicate.
+	"Some tests compile this method over the one of the trait"
+	(StDebuggerExtensionTestClass class includesLocalSelector: #acceptsPredicate:) ifTrue: [ StDebuggerExtensionTestClass class removeSelector: #acceptsPredicate: ].
 	self hideTStDebuggerExtensionTestClass.
 	super tearDown
 ]
