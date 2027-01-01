@@ -439,16 +439,14 @@ StVersionBrowserPresenter >> updateDiff: content [
 StVersionBrowserPresenter >> updateDiffLine: content [
 
 	(content isText or: [ content isString ])
-		ifTrue: [ 
-			sourcePresenter 
-				patchFrom: '' 
+		ifTrue: [
+			sourcePresenter
+				patchFrom: ''
 				to: content asString ]
-		ifFalse: [ 
-			sourcePresenter 
+		ifFalse: [
+			sourcePresenter
 				patchFrom: content first asString
-				to: content second asString ].
-			
-	self installIconStylerFor: self textConverter method
+				to: content second asString ]
 ]
 
 { #category : 'initialization' }
