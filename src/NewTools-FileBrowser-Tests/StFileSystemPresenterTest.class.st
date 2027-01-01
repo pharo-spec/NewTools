@@ -14,12 +14,22 @@ Class {
 	#name : 'StFileSystemPresenterTest',
 	#superclass : 'StFileBrowserSharedStateTestCase',
 	#instVars : [
-		'browser'
+		'browser',
+		'directory'
 	],
 	#category : 'NewTools-FileBrowser-Tests-UI',
 	#package : 'NewTools-FileBrowser-Tests',
 	#tag : 'UI'
 }
+
+{ #category : 'helpers' }
+StFileSystemPresenterTest >> directoryWithFolders: aCollectionOfNames [
+	"Answer a temporary folder, deleted by tearDown, holding the folders named in aCollectionOfNames."
+
+	directory := FileReference newTempFilePrefix: 'StFileSystemPresenterTest' suffix: ''.
+	aCollectionOfNames do: [ :name | (directory / name) ensureCreateDirectory ].
+	^ directory
+]
 
 { #category : 'running' }
 StFileSystemPresenterTest >> setUp [
@@ -32,6 +42,7 @@ StFileSystemPresenterTest >> setUp [
 StFileSystemPresenterTest >> tearDown [
 
 	browser withWindowDo: [ :window | window close ].
+	directory ifNotNil: [ directory ensureDeleteAll ].
 	super tearDown
 ]
 
@@ -104,6 +115,33 @@ StFileSystemPresenterTest >> testOpenedBrowserTreeShowsTheCurrentDirectory [
 	browser open.
 	self assert: browser treeNavigationSystem directoryTreePresenter selectedItem isNotNil.
 	self assert: browser treeNavigationSystem selectedEntry equals: browser currentDirectory
+]
+
+{ #category : 'tests' }
+StFileSystemPresenterTest >> testOpeningAFolderAfterASiblingIsCreatedShowsIt [
+	"The tree listed the folders before the creation of alpha, which shifts the indexes of the others."
+
+	| parent |
+	parent := self directoryWithFolders: #( 'beta' 'gamma' 'omega' ).
+	browser open.
+	browser openFolder: parent / 'omega'.
+	(parent / 'alpha') ensureCreateDirectory.
+	browser openFolder: parent / 'beta'.
+	self assert: browser currentDirectory equals: parent / 'beta'.
+	self assert: browser treeNavigationSystem selectedEntry equals: parent / 'beta'
+]
+
+{ #category : 'tests' }
+StFileSystemPresenterTest >> testOpeningAFolderCreatedAfterTheTreeListedItsParentShowsIt [
+
+	| parent |
+	parent := self directoryWithFolders: #( 'beta' 'omega' ).
+	browser open.
+	browser openFolder: parent / 'omega'.
+	(parent / 'gamma') ensureCreateDirectory.
+	browser openFolder: parent / 'gamma'.
+	self assert: browser currentDirectory equals: parent / 'gamma'.
+	self assert: browser treeNavigationSystem selectedEntry equals: parent / 'gamma'
 ]
 
 { #category : 'tests' }

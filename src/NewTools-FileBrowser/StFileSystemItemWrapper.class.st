@@ -41,12 +41,14 @@ It opens a tree of wrappers starting at the working directory, rather than at th
 ## Internal Representation
 
 - `fileReference`: the wrapped `FileReference`.
+- `subdirectories`: the wrapped subdirectories, listed once so that the directory tree and `StDirectoryTreePresenter>>expandPath:` use the same children.
 "
 Class {
 	#name : 'StFileSystemItemWrapper',
 	#superclass : 'Object',
 	#instVars : [
-		'fileReference'
+		'fileReference',
+		'subdirectories'
 	],
 	#category : 'NewTools-FileBrowser-Wrappers',
 	#package : 'NewTools-FileBrowser',
@@ -228,7 +230,8 @@ StFileSystemItemWrapper >> size [
 ]
 
 { #category : 'accessing' }
-StFileSystemItemWrapper >> subdirectories [ 
-	
-	^ self directories collect: [:each | StDirectoryWrapper on: each ] 
+StFileSystemItemWrapper >> subdirectories [
+	"I keep my subdirectories because the directory tree selects a folder by its indexes: a folder created or removed on the disk must not shift them. New roots are needed to list the disk again."
+
+	^ subdirectories ifNil: [ subdirectories := self directories collect: [ :directory | StDirectoryWrapper on: directory ] ]
 ]
