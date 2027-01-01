@@ -1,6 +1,6 @@
 Class {
 	#name : 'StPulseTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'pulse'
 	],

@@ -3,7 +3,7 @@ A StCritiqueToolbarPresenterTest is a test class for testing the behaivor of StC
 "
 Class {
 	#name : 'StCritiqueToolbarPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'critiqueToolbar'
 	],

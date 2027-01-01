@@ -3,7 +3,7 @@ A StCritiquePackageSelectorPresenterTest is a test class for testing the behaivo
 "
 Class {
 	#name : 'StCritiquePackageSelectorPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#category : 'NewTools-CodeCritiques-Tests',
 	#package : 'NewTools-CodeCritiques-Tests'
 }

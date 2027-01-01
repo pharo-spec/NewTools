@@ -3,7 +3,7 @@ A CStCritiqueRuleSelectorPresenterTest is a test class for testing the behaivor 
 "
 Class {
 	#name : 'StCritiqueRuleSelectorPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'rulesSelectorPresenter',
 		'rules',
