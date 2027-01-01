@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'textConverter',
 		'toolbarPresenter',
-		'methodList'
+		'methodList',
+		'browsingGroup'
 	],
 	#category : 'NewTools-MethodBrowsers-Base',
 	#package : 'NewTools-MethodBrowsers',
@@ -17,12 +18,24 @@ Class {
 { #category : 'accessing' }
 StAbstractMethodCentricBrowserPresenter class >> defaultPreferredExtent [
 
-	^ 900 @ 600
+	^ 1150 @ 620 
 ]
 
 { #category : 'testing' }
 StAbstractMethodCentricBrowserPresenter class >> isAbstract [ 
 	 ^self name = #StAbstractMethodCentricBrowserPresenter
+]
+
+{ #category : 'accessing - browsing context' }
+StAbstractMethodCentricBrowserPresenter >> browsingGroup [
+
+	^ browsingGroup
+]
+
+{ #category : 'accessing - browsing context' }
+StAbstractMethodCentricBrowserPresenter >> browsingGroup: aStMethodBrowserGroup [
+
+	browsingGroup := aStMethodBrowserGroup
 ]
 
 { #category : 'initialization' }

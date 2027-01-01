@@ -79,7 +79,8 @@ StSindarinDebuggerScriptingPresenter >> defaultLayout [
 
 { #category : 'accessing' }
 StSindarinDebuggerScriptingPresenter >> defaultScriptRepository [
-	^ StSindarinDebuggerScriptRepository
+
+	^ SindarinDefaultScriptRepository
 ]
 
 { #category : 'actions' }
@@ -95,8 +96,6 @@ StSindarinDebuggerScriptingPresenter >> executeScript [
 			          source: stream;
 			          context: evaluationContext;
 			          receiver: receiver;
-			          requestor: model;
-			          failBlock: [ nil ];
 			          evaluate.
 		resultInspection model: result.
 		resultInspection update ]

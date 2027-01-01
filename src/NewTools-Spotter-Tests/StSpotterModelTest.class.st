@@ -27,20 +27,23 @@ StSpotterModelTest >> testAnnounceQueryEndedIsSentOnce [
 { #category : 'tests' }
 StSpotterModelTest >> testSpotterModelShouldWaitToPerformActualSearch [
 
-	| model started |
+	| model started semaphore |
 	model := StSpotterModel new.
 	started := false.
-	
-	model whenQueryStartedDo: [ started := true ].
-	
-	[ model processSearch: 'Object' on: StSpotter new ] fork.
+	semaphore := Semaphore new.
 
-	self deny: started.
-	
-	5 timesRepeat: [
-		50 milliSeconds wait.
-		self deny: started ].
-	
-	300 milliSeconds wait.
-	self assert: started
+	[
+		model whenQueryStartedDo: [
+			started := true.
+			semaphore signal ].
+
+		model processSearch: 'Object' on: StSpotter new.
+
+		self deny: started.
+		self assert: (semaphore waitTimeoutMilliseconds: 100).
+		self deny: started.
+
+		self deny: (semaphore waitTimeoutSeconds: 5).
+		self assert: started ]
+		ensure: [ model stopProcessing ]
 ]

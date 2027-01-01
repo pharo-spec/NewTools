@@ -48,30 +48,44 @@ StDirectoryTreePresenter >> directoryTreePresenter [
 StDirectoryTreePresenter >> expandPath: aFileLocator [
 	"Expand the receiver's tree to aFileLocator reference"
 
-	| path aPathForSpec currentNode |
+	| path aPathForSpec currentNode isCaseSensitive |
 	path := aFileLocator absolutePath segments asOrderedCollection.
-	aPathForSpec := OrderedCollection with: 1.
+	isCaseSensitive := aFileLocator asFileReference fileSystem isCaseSensitive.
+	aPathForSpec := OrderedCollection new.
 
-	currentNode := directoryTreePresenter roots anyOne.
-	OSPlatform current isWindows ifTrue: [
-			currentNode := currentNode asFileReference parent.
-			aPathForSpec := OrderedCollection new ]. "This code is (a certainly wrong) way to ensure the treeNavigationPresenter widget points to the right fileSystem (that could be a MemoryStore) as it search for roots of the disk and doesn't allow to check in a MemoryStore " "(currentNode fileReference fileSystem = aFileLocator fileSystem)
-        ifFalse: [ directoryTreePresenter roots: { StRootDirectoryWrapper on: aFileLocator fileSystem root }.
-                    currentNode fileReference: aFileLocator ]."
+	OSPlatform current isWindows
+		ifTrue: [
+			| drivePart |
+			path ifEmpty: [ ^ self ].
+			drivePart := path removeFirst.
+			currentNode := nil.
+			directoryTreePresenter roots doWithIndex: [ :root :index |
+				(currentNode isNil and: [ root asFileReference basename sameAs: drivePart ]) ifTrue: [
+					currentNode := root.
+					aPathForSpec add: index ] ].
+			currentNode ifNil: [ ^ self ] ]
+		ifFalse: [
+			directoryTreePresenter roots ifEmpty: [ ^ self ].
+			aPathForSpec add: 1.
+			currentNode := directoryTreePresenter roots first ].
 
 	path do: [ :aPart |
 			| subdirs |
-			subdirs := currentNode directories sorted: [ :a :b | a basename caseInsensitiveLessOrEqual: b basename ].
+			subdirs := currentNode subdirectories.
 			currentNode := nil.
 			subdirs doWithIndex: [ :subdir :index |
-					(currentNode isNil and: [ subdir basename = aPart ]) ifTrue: [
+					(currentNode isNil and: [
+						 isCaseSensitive
+							 ifTrue: [ subdir asFileReference basename = aPart ]
+							 ifFalse: [ subdir asFileReference basename sameAs: aPart ] ]) ifTrue: [
 							currentNode := subdir.
 							aPathForSpec add: index ] ].
 			currentNode ifNil: [ ^ self ] ].
 
 	directoryTreePresenter selectPath: aPathForSpec scrollToSelection: true. "The Morphic `configureScrolling` is executed **AFTER** the desired scroll was configured from the `StDirectoryTreePresenter`. Furthermore, the `configureScrolling` uses the `desiredVisibleRow` which is always set to 1. This statement updates the desired visible row to the last visible index of whatever the selection is pointing to."
 
-	directoryTreePresenter verticalAlignment lastVisibleRowIndex ifNotNil: [ :index | directoryTreePresenter verticalAlignment desiredVisibleRow: index ]
+	directoryTreePresenter verticalAlignment lastVisibleRowIndex ifNotNil: [ :index |
+		directoryTreePresenter verticalAlignment desiredVisibleRow: index ]
 ]
 
 { #category : 'initialization' }

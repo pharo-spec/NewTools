@@ -12,17 +12,19 @@ SpMorphicBackend >> executeOpenDirectoryDialog: aFileDialog [
 
 { #category : '*NewTools-FileBrowser-Morphic' }
 SpMorphicBackend >> executeOpenFileDialog: aFileDialog [
-	| dialog |
+	"StFileDialogPresenter>>#openModal answers the selected entries, or nil when cancelled"
 
-	dialog := self newFileDialogFor: aFileDialog.
-	^ dialog openModal answer 
-		ifNotNil: [ :aString | aString asFileReference ]
+	| entries |
+	entries := (self newFileDialogFor: aFileDialog) openModal.
+	entries isEmptyOrNil ifTrue: [ ^ nil ].
+	^ entries first asFileReference
 ]
 
 { #category : '*NewTools-FileBrowser-Morphic' }
 SpMorphicBackend >> executeSaveFileDialog: aFileDialog [
+	
+	<ignoreNotImplementedSelectors: #( answerSaveFile )>
 	| dialog |
-
 	dialog := self newFileDialogFor: aFileDialog.
 	dialog answerSaveFile.
 	^ dialog openModal answer 
@@ -41,7 +43,7 @@ SpMorphicBackend >> newFileDialogFor: aFileDialog [
 	aFileDialog path ifNotNil: [ :folder | dialog openFolder: folder ].
 	aFileDialog filters ifNotEmpty: [ :filters |
 		dialog fileNavigationSystem 
-			filter: (StCustomExtensionsFilter extensions: { filters }) ].
+			filter: (StCustomExtensionsFilter extensions: filters) ].
 
 	^ dialog
 ]

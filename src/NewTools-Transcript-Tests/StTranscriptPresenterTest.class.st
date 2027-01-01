@@ -24,6 +24,7 @@ StTranscriptPresenterTest >> tearDown [
 
 	presenter reset.
 	presenter withWindowDo: #close.
+	transcript ifNotNil: [ transcript stopWorker ].
 	super tearDown
 ]
 
@@ -117,6 +118,13 @@ StTranscriptPresenterTest >> testSmoke [
 	[ self shouldnt: [ window := StTranscriptPresenter exampleNonGlobalTranscript ] raise: Error ] ensure: [ window ifNotNil: [ window close ] ].
 
 	[ self shouldnt: [ window := presenter openDialog ] raise: Error ] ensure: [ window ifNotNil: [ window close ] ]
+]
+
+{ #category : 'tests' }
+StTranscriptPresenterTest >> testUnregisterDoesNotStartServiceWhenUnused [
+
+	presenter unregister.
+	self assert: presenter service isNil
 ]
 
 { #category : 'running' }

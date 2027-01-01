@@ -33,12 +33,6 @@ StPulseLoadingPresenter >> iconAt: aNumber [
 ]
 
 { #category : 'initialization' }
-StPulseLoadingPresenter >> initializePresenters [ 
-
-	"self addStyle: 'stPulseLoadingSpinner'"
-]
-
-{ #category : 'initialization' }
 StPulseLoadingPresenter >> newStepImage: step [
 
 	^ self newImage 

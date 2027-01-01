@@ -259,6 +259,12 @@ StTranscriptPresenter >> reset [
 	self clear
 ]
 
+{ #category : 'private' }
+StTranscriptPresenter >> service [
+
+	^ service
+]
+
 { #category : 'accessing' }
 StTranscriptPresenter >> textPresenter [
 
@@ -273,9 +279,11 @@ StTranscriptPresenter >> transcript: aTranscript [
 
 { #category : 'registration' }
 StTranscriptPresenter >> unregister [
+	"Unsubscribe first so no incoming announcement can restart the service while we stop it."
 
-	self ensureTranscriptService stop.
-	SystemAnnouncer uniqueInstance unsubscribe: self
+	SystemAnnouncer uniqueInstance unsubscribe: self.
+	service ifNotNil: [
+		service isRunning ifTrue: [ service stop ] ]
 ]
 
 { #category : 'private' }

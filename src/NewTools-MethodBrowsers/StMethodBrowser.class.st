@@ -15,9 +15,12 @@ Class {
 	#superclass : 'StAbstractMethodCentricBrowserPresenter',
 	#instVars : [
 		'title',
-		'refreshingBlock',
 		'textPresenter',
-		'highlight'
+		'highlight',
+		'filterPresenter',
+		'allMethods',
+		'titleChangedCallbacks',
+		'acceptBlock'
 	],
 	#classVars : [
 		'UsingLayout'
@@ -36,82 +39,118 @@ StMethodBrowser class >> beDefaultBrowser [
 
 { #category : 'opening - old' }
 StMethodBrowser class >> browse: aCollection [
+	"Basic version. Opens a browser on the given collection of methods without setting a title or refreshing block."
 
-	^ (self methods: aCollection) open
+	^ self browse: aCollection withInitializationBlock: [ :browser | browser methods: aCollection ]
 ]
 
 { #category : 'opening explicit' }
-StMethodBrowser class >> browse: compiledMethods asImplementorsOf: aSymbol [
-	"Specialized version for better UX feedback"
+StMethodBrowser class >> browse: aCollection asImplementorsOf: aSymbol [
 
-	^ self new
-		  methods: compiledMethods asImplementorsOf: aSymbol;
-		  open
+	^ self browse: aCollection asImplementorsOfAll: { aSymbol }
 ]
 
 { #category : 'opening explicit' }
-StMethodBrowser class >> browse: compiledMethods asReferencesToClass: aClass [
+StMethodBrowser class >> browse: aCollection asImplementorsOfAll: aCollectionOfSymbols [
+
+	^ self
+		  browse: aCollection
+		  withInitializationBlock: [ :browser | browser methods: aCollection asImplementorsOfAll: aCollectionOfSymbols ]
+]
+
+{ #category : 'opening explicit' }
+StMethodBrowser class >> browse: aCollection asReferencesToClass: aCallerClass [
 	"Specialized version for better UX feedback for class references and explicit list of methods"
 
-	^ (self new methods: compiledMethods asReferenceTo: aClass binding) open
+	^ self
+		browse: aCollection
+		withInitializationBlock: [ :browser | browser methods: aCollection asReferenceTo: aCallerClass binding ]
 ]
 
 { #category : 'opening explicit' }
-StMethodBrowser class >> browse: compiledMethods asReferencesToLiteral: aLiteral [
+StMethodBrowser class >> browse: aCollection asReferencesToLiteral: aLiteral [
 	"Specialized version for better UX feedback for class references and explicit list of methods"
 
-	^ (self new methods: compiledMethods asReferenceTo: aLiteral) open
+	^ self browse: aCollection withInitializationBlock: [ :browser | browser methods: aCollection asReferenceTo: aLiteral ]
+]
+
+{ #category : 'opening explicit' }
+StMethodBrowser class >> browse: aCollection asReferencesToVariable: aVariable inClass: aClass [
+	"Specialized version for better UX feedback for class references and explicit list of methods"
+
+	^ self
+		browse: aCollection
+		withInitializationBlock: [ :browser | browser methods: aCollection asReferencesToVariable: aVariable inClass: aClass binding ]
 ]
 
 { #category : 'opening explicit' }
 StMethodBrowser class >> browse: compiledMethods asSendersOf: aSymbol [
 	"Specialized version for better UX feedback for senders and explicit list of methods"
 
-	^ self new
-		  methods: compiledMethods asSendersOf: aSymbol;
-		  open
+	^ self
+		browse: compiledMethods
+		withInitializationBlock: [ :browser | browser methods: compiledMethods asSendersOfAll: { aSymbol } ]
+]
+
+{ #category : 'opening explicit' }
+StMethodBrowser class >> browse: aCollection asSendersOfAll: aCollectionOfSymbols [
+	"Specialized version for better UX feedback for senders of all given selectors."
+
+	^ self
+		browse: aCollection
+		withInitializationBlock: [ :browser | browser methods: aCollection asSendersOfAll: aCollectionOfSymbols ]
 ]
 
 { #category : 'opening - old' }
-StMethodBrowser class >> browse: aCollection title: aString [
+StMethodBrowser class >> browse: aCollection title: aString from: aClass [
 	"Basic version with limited UX feedback. Use only if you cannot use the other methods."
 
-	^ self new
-		  methods: aCollection;
-		  title: aString;
-		  open
+	^ self
+		browse: aCollection
+		withInitializationBlock: [ :browser |
+				browser
+					methods: aCollection;
+					title: aString ]
 ]
 
-{ #category : 'opening - old' }
-StMethodBrowser class >> browse: aCollection title: aString highlight: aSelectString [
-	"Special Version that sets the correct refreshing Block for Implentors Browser"
-	
-	^ self new
-		methods: aCollection;
-		title: aString;
-		highlight: aSelectString;
-		open
+{ #category : 'opening explicit' }
+StMethodBrowser class >> browse: compiledMethods withInitializationBlock: aBlock [
+
+	| browser |
+	browser := self new.
+	aBlock value: browser.
+	browser allMethods ifEmpty: [
+			StPharoApplication current inform: 'No result found'.
+			^ nil ].
+	^ StMethodBrowserGroup openNewBrowser: browser
 ]
 
 { #category : 'opening' }
-StMethodBrowser class >> browseImplementorsOf: aSymbol [ 
-	"Special Version that sets the correct refreshing Block for Implentors Browser"
-	
+StMethodBrowser class >> browseImplementorsOf: aSymbol [
+	"Opens a browser on all implementors of aSymbol. Sets the refreshing block to keep the list up to date."
+
 	^ self browse: (self implementorsOf: aSymbol) asImplementorsOf: aSymbol
 ]
 
 { #category : 'opening' }
-StMethodBrowser class >> browseReferencesOf: aClassName [
-	"Special version that sets the correct refreshing block for senders"
+StMethodBrowser class >> browseImplementorsOfAll: aCollectionOfSymbols [
 
-	^ self browse: (self referencesOf: aClassName) asReferencesToClass: aClassName
+	^ (self newImplementorsOfAllBrowser: aCollectionOfSymbols)
+		  ifNotNil: [ :browser | StMethodBrowserGroup openNewBrowser: browser ]
+]
+
+{ #category : 'opening' }
+StMethodBrowser class >> browseMethodsWithSourceString: aString [
+
+	SystemNavigation default browseMethodsWithSourceString: aString matchCase: false
 ]
 
 { #category : 'opening' }
 StMethodBrowser class >> browseReferencesToClass: aClass [
 	"Special version that sets the correct refreshing block for senders"
 
-	^ self browse: (self referencesToClass: aClass) asReferencesToClass: aClass
+	^ (self newReferencesToClassBrowser: aClass)
+		  ifNotNil: [ :browser | StMethodBrowserGroup openNewBrowser: browser ]
 ]
 
 { #category : 'opening' }
@@ -122,63 +161,175 @@ StMethodBrowser class >> browseReferencesToLiteral: aLiteral [
 ]
 
 { #category : 'opening' }
+StMethodBrowser class >> browseReferencesToVariable: aVariable inClass: aClass [
+
+
+	^ self browse: (self referencesToVariable: aVariable inClass: aClass) asReferencesToVariable: aVariable inClass: aClass 
+]
+
+{ #category : 'opening' }
+StMethodBrowser class >> browseReferencesToVariables: variables [
+
+	| methods |
+	methods := SystemNavigation default allMethods select: [ :m | variables anySatisfy: [ :var | var isAccessedIn: m ] ].
+
+	^ self
+		browse: methods
+		withInitializationBlock: [ :browser |
+				browser
+					methods: methods asArray;
+					title: 'References to ' , (', ' join: (variables collect: [ :v | v name ])) ]
+]
+
+{ #category : 'opening' }
 StMethodBrowser class >> browseSendersOf: aSymbol [
 	"Special version that sets the correct refreshing block for senders"
 
 	^ self browse: (self sendersOf: aSymbol) asSendersOf: aSymbol
 ]
 
+{ #category : 'opening' }
+StMethodBrowser class >> browseSendersOfAll: aCollectionOfSymbols [
+
+	^ (self newSendersOfAllBrowser: aCollectionOfSymbols)
+		  ifNotNil: [ :browser | StMethodBrowserGroup openNewBrowser: browser ]
+]
+
+{ #category : 'opening' }
+StMethodBrowser class >> browseUsersOfSharedPool: aPoolClass [
+
+	| methods classes poolVarNames |
+	classes := aPoolClass poolUsers.
+	poolVarNames := aPoolClass classVarNames.
+
+	methods := classes flatCollect: [ :cls |
+		           cls methods select: [ :m | poolVarNames anySatisfy: [ :varName | m ast references: varName ] ] ].
+
+	^ self
+		browse: methods
+		withInitializationBlock: [ :browser |
+				browser
+					methods: methods asArray;
+					title: 'Users of pool ' , aPoolClass name ]
+]
+
+{ #category : 'opening' }
+StMethodBrowser class >> browseUsersOfTrait: aTrait [
+
+	| methods classes |
+	classes := aTrait traitUsers.
+	methods := classes flatCollect: [ :cls | cls methods select: [ :m | m origin = aTrait ] ].
+
+	^ self
+		browse: methods
+		withInitializationBlock: [ :browser |
+				browser
+					methods: methods asArray;
+					title: 'Users of trait ' , aTrait name ]
+]
+
+{ #category : 'opening' }
+StMethodBrowser class >> browseWritersOfVariables: variables [
+
+	| methods |
+	methods := SystemNavigation default allMethods select: [ :m | variables anySatisfy: [ :var | var isWrittenIn: m ] ].
+
+	^ self
+		browse: methods
+		withInitializationBlock: [ :browser |
+				browser
+					methods: methods asArray;
+					title: 'Writers to ' , (', ' join: (variables collect: [ :v | v name ])) ]
+]
+
 { #category : 'private' }
 StMethodBrowser class >> implementorsOf: aSymbol [
 	"Do not use aSymbol implementors because it is a disguised global"
-	
-	^ SystemNavigation new allImplementorsOf: aSymbol 
+
+	^ (SystemNavigation default allImplementorsOf: aSymbol) reject: [ :m | m isFromTrait ]
+]
+
+{ #category : 'private' }
+StMethodBrowser class >> implementorsOfAll: aCollectionOfSymbols [
+
+	^ aCollectionOfSymbols flatCollect: [ :symbol | self implementorsOf: symbol ]
 ]
 
 { #category : 'instance creation' }
 StMethodBrowser class >> methods: methods [
 	"Create a method browser on the methods argument. Do not open it."
 	
-	^ self new
+	^ self new 
 		  methods: methods;
 		  yourself
 ]
 
-{ #category : 'opening - old' }
-StMethodBrowser class >> openMessageList: messageList name: aString autoSelect: aSelector refreshingBlockSelector: aRefreshingBlockSelector [
-	
-	| browser |
-	browser := self new
-		methods: messageList;
-		title: aString;
-		autoSelect: aSelector;
-		yourself.
-		
-	aRefreshingBlockSelector ifNotNil:[(browser perform: aRefreshingBlockSelector with: aSelector)].
-	^browser open
-	
-				
+{ #category : 'private - browser building' }
+StMethodBrowser class >> newImplementorsOfAllBrowser: aCollectionOfSymbols [
+	"Build (but do not open) a browser on all implementors of aCollectionOfSymbols.
+	 Answer a configured browser, or nil when there is no result."
 
+	| methods |
+	methods := self implementorsOfAll: aCollectionOfSymbols.
+	^ methods
+		  ifEmpty: [
+			  StPharoApplication current inform: 'No result found'.
+			  nil ]
+		  ifNotEmpty: [ :foundMethods | self new methods: foundMethods asImplementorsOfAll: aCollectionOfSymbols ]
+]
+
+{ #category : 'private - browser building' }
+StMethodBrowser class >> newReferencesToClassBrowser: aClass [
+	"Build (but do not open) a browser on all references to aClass.
+	 Answer a configured browser, or nil when there is no result."
+
+	| methods |
+	methods := self referencesToClass: aClass.
+	^ methods
+		  ifEmpty: [
+			  StPharoApplication current inform: 'No result found'.
+			  nil ]
+		  ifNotEmpty: [ :foundMethods | self new methods: foundMethods asReferenceTo: aClass binding ]
+]
+
+{ #category : 'private - browser building' }
+StMethodBrowser class >> newSendersOfAllBrowser: aCollectionOfSymbols [
+	"Build (but do not open) a browser on all senders of aCollectionOfSymbols.
+	 Answer a configured browser, or nil when there is no result."
+
+	| methods |
+	methods := self sendersOfAll: aCollectionOfSymbols.
+	^ methods
+		  ifEmpty: [
+			  StPharoApplication current inform: 'No result found'.
+			  nil ]
+		  ifNotEmpty: [ :foundMethods | self new methods: foundMethods asSendersOfAll: aCollectionOfSymbols ]
 ]
 
 { #category : 'private' }
 StMethodBrowser class >> referencesOf: aSymbol [
 	"Do not use aSymbol implementors because it is a disguised global"
 	
-	^ SystemNavigation new allReferencesTo: aSymbol 
+	^ SystemNavigation default allReferencesTo: aSymbol 
 ]
 
 { #category : 'private' }
 StMethodBrowser class >> referencesToClass: aClass [
 	
-	^ SystemNavigation new allReferencesTo: aClass binding
+	^ SystemNavigation default allReferencesTo: aClass binding
 ]
 
 { #category : 'private' }
 StMethodBrowser class >> referencesToLiteral: aLiteral [
 	"Do not use aSymbol implementors because it is a disguised global"
 
-	^ SystemNavigation new allReferencesTo: aLiteral
+	^ SystemNavigation default allReferencesTo: aLiteral
+]
+
+{ #category : 'private' }
+StMethodBrowser class >> referencesToVariable: aVariable inClass: aClass [
+
+	^ aClass allMethodsAccessingSlot: aVariable
 ]
 
 { #category : 'tool registration' }
@@ -190,10 +341,21 @@ StMethodBrowser class >> registerToolsOn: registry [
 
 { #category : 'private' }
 StMethodBrowser class >> sendersOf: aSymbol [
-	"Do not use aSymbol senders because it is a disguised global"
+	"Do not use aSymbol senders because it is a disguised global.
+	When browsing senders of a trait method we only want to have the method trait itself.
+Therefore, we need both checks here because if we just put isFromTrait, we wouldn't have any methods coming from a Trait.
+And the second check allows to know whether the method is coming from a trait OR used from a trait."
 
-	^ SystemNavigation default allSendersOf: aSymbol
-	
+	| allSenders |
+	allSenders := SystemNavigation default allSendersOf: aSymbol.
+
+	^ allSenders reject: [ :sender | sender isFromTrait and: [ sender origin ~= sender methodClass ] ]
+]
+
+{ #category : 'private' }
+StMethodBrowser class >> sendersOfAll: aCollectionOfSymbols [
+
+	^ aCollectionOfSymbols flatCollect: [ :symbol | self sendersOf: symbol ]
 ]
 
 { #category : 'icons' }
@@ -218,33 +380,87 @@ StMethodBrowser class >> usingLayout: aSymbol [
 { #category : 'private' }
 StMethodBrowser >> accept: text notifying: notifyer [
 
-	^ self selectedMethod ifNotNil: [ :message | 
-		message methodClass 
-			compile: text 
-			classified: message protocol
-			notifying: notifyer ]
+	^ self selectedMethod ifNotNil: [ :message |
+			  message methodClass
+				  compile: text
+				  classified: message protocol
+				  withStamp: DateAndTime now
+				  notifying: notifyer
+				  logSource: true ]
+]
+
+{ #category : 'api' }
+StMethodBrowser >> acceptBlock [
+
+	^ acceptBlock
+]
+
+{ #category : 'api' }
+StMethodBrowser >> acceptBlock: aBlock [
+	acceptBlock := aBlock
+]
+
+{ #category : 'announcements' }
+StMethodBrowser >> acceptsItem: item fromAnnouncement: anAnnouncement [
+	"The acceptBlock checks if the argument should be accepted on the browser list"
+
+	^ acceptBlock cull: item cull: anAnnouncement cull: self
 ]
 
 { #category : 'private' }
 StMethodBrowser >> addHighlightedSegments [
-	| message highlightInterval |
 
+	| message highlightInterval highlights |
 	message := self selectedMethod.
 	message ifNil: [ ^ self ].
-	
-	highlightInterval := (self isMethodDefinition: message)
-		ifFalse: [ self intervalOf: highlight inCommentText: textPresenter text ] 
-		ifTrue: [ self intervalOf: highlight inCode: textPresenter text of: message ].
-		
-	textPresenter addTextSegmentDecoration: (SpTextPresenterDecorator forHighlight 
-		interval: (highlightInterval first to: highlightInterval last + 1);
-		yourself)
+
+	highlights := (highlight isCollection and: [ highlight isString not ])
+		              ifTrue: [ highlight ]
+		              ifFalse: [ { highlight } ].
+
+	highlights asArray do: [ :each |
+			highlightInterval := (self isMethodDefinition: message)
+				                     ifFalse: [ self intervalOf: each inCommentText: textPresenter text ]
+				                     ifTrue: [ self intervalOf: each inCode: textPresenter text of: message ].
+
+			textPresenter codePresenter selectionInterval: highlightInterval ]
 ]
 
-{ #category : 'to remove' }
-StMethodBrowser >> autoSelect: aString [
-	"this is just to absorb system navigation for now"
-	"once we remove the old message browser we should remove this empty method."
+{ #category : 'accessing' }
+StMethodBrowser >> allMethods [
+
+	^ allMethods
+]
+
+{ #category : 'private - scopes' }
+StMethodBrowser >> allScopes [ 
+	
+	^ methodList allScopes
+]
+
+{ #category : 'private - scopes' }
+StMethodBrowser >> applyCurrentScopeAndFilter [
+
+	| scopedMethods currentFilter currentScope |
+	currentScope := toolbarPresenter currentScope.
+
+	scopedMethods := currentScope ifNil: [ allMethods ] ifNotNil: [ :scope |
+			                 | scoped |
+			                 scoped := (scope selectMessagesFrom: allMethods) asOrderedCollection.
+			                 allMethods select: [ :m | scoped includes: m ] ].
+	currentFilter := filterPresenter filterText.
+	filterPresenter unfilteredItems: scopedMethods.
+	currentFilter isEmpty
+		ifTrue: [ methodList methods: scopedMethods ]
+		ifFalse: [ filterPresenter applyFilter: currentFilter ].
+
+	self selectIndex: 1
+]
+
+{ #category : 'api - private' }
+StMethodBrowser >> canHandleAnnouncement [
+
+	^ self isDisplayed and: [ acceptBlock isNotNil ]
 ]
 
 { #category : 'announcements' }
@@ -254,16 +470,53 @@ StMethodBrowser >> classRenamed: anAnnouncement [
 		self handleClassRenamed: anAnnouncement ]
 ]
 
+{ #category : 'accessing' }
+StMethodBrowser >> codeEditor [
+
+	^ textPresenter
+]
+
+{ #category : 'tools support' }
+StMethodBrowser >> confirmDiscardChanges [
+
+	textPresenter isDirty ifFalse: [ ^ true ].
+
+	^ self application confirm: 'Changes have not been saved. Is it OK to discard changes?'
+]
+
 { #category : 'initialization' }
 StMethodBrowser >> connectPresenters [
-	
+
+	| isReverting |
+	isReverting := false.
+
 	methodList
-		whenSelectionChangedDo: [ :selection | self selectItem: selection selectedItem ];
+		whenSelectionChangedDo: [ :selection |
+				isReverting ifFalse: [
+							self confirmDiscardChanges
+								ifTrue: [ self selectItem: selection selectedItem ]
+								ifFalse: [
+										| oldIndex |
+										oldIndex := self methods indexOf: self codeEditor codePresenter selectedMethod.
+										isReverting := true.
+										self defer: [
+													[
+														methodList unselectAll.
+														self selectIndex: oldIndex ] ensure: [ isReverting := false ] ] ] ] ];
 		whenModelChangedDo: [ self updateTitle ].
-		
-	textPresenter 
-		whenSubmitDo: [ :text | self accept: text notifying: nil ];
-		whenResetDo: [ self selectItem: methodList selectedMethod ]	
+
+	textPresenter
+		whenSubmitDo: [ :text | self accept: text notifying: textPresenter interactionModel ];
+		whenResetDo: [ self selectItem: methodList selectedMethod ].
+	filterPresenter filterInputPresenter whenTextChangedDo: [ :text |
+			| currentScope scopedMethods filtered |
+			currentScope := toolbarPresenter currentScope.
+			scopedMethods := currentScope
+				                 ifNil: [ allMethods ]
+				                 ifNotNil: [ :scope | (scope selectMessagesFrom: allMethods) asOrderedCollection ].
+			text ifEmpty: [ methodList methods: scopedMethods ] ifNotEmpty: [
+					filtered := scopedMethods select: [ :m | (filterPresenter display value: m) asLowercase includesSubstring: text asLowercase ].
+					methodList methods: filtered ] ]
 ]
 
 { #category : 'api - focus' }
@@ -276,6 +529,12 @@ StMethodBrowser >> defaultKeyboardFocus [
 StMethodBrowser >> defaultLayout [
 
 	^ self perform: self class usingLayout
+]
+
+{ #category : 'accessing' }
+StMethodBrowser >> filterPresenter [
+
+	^ filterPresenter
 ]
 
 { #category : 'text selection' }
@@ -322,79 +581,101 @@ StMethodBrowser >> handleClassRenamed: anAnnouncement [
 
 { #category : 'announcements' }
 StMethodBrowser >> handleMethodAdded: anAnnouncement [
-	| item sel text boolean |
 
-	self isDisplayed ifFalse: [ ^ self ].
-	refreshingBlock ifNil: [ ^ self ].
-	
-	item := anAnnouncement method.
-	
-	(self shouldRefreshItem: item fromAnnouncement: anAnnouncement) ifFalse: [ ^ self ].
-	((item methodClass isNotNil) and:[item methodClass isObsolete not]) ifFalse: [ ^ self ].
-	
-	boolean := textPresenter hasUnacceptedEdits.
-	boolean ifTrue: [ text := textPresenter pendingText ].
-	
-	sel := self selectedMethod.
-	self methods: (self methods add: item asFullRingDefinition; yourself).
-	self selectedMessage: sel.
-	
-	boolean ifTrue: [ textPresenter pendingText: text ]
+	| addedMethod previouslySelectedMethod previousEditedText |
+	self canHandleAnnouncement ifFalse: [ ^ self ].
+	addedMethod := anAnnouncement method.
+	(self acceptsItem: addedMethod fromAnnouncement: anAnnouncement) ifFalse: [ ^ self ].
+	(addedMethod methodClass isNotNil and: [ addedMethod methodClass isObsolete not ]) ifFalse: [ ^ self ].
+
+	previousEditedText := textPresenter isDirty ifTrue: [ textPresenter text ].
+	previouslySelectedMethod := self selectedMethod.
+
+	(self itemMatching: addedMethod) ifNil: [ allMethods add: addedMethod ].
+
+	self applyCurrentScopeAndFilter.
+
+	self defer: [
+			methodList unselectAll.
+			self selectIndex: (self methods indexOf: previouslySelectedMethod ifAbsent: [ 1 ]) ].
+
+	previousEditedText ifNotNil: [
+			textPresenter text: previousEditedText.
+			textPresenter markDirty ]
 ]
 
 { #category : 'announcements' }
 StMethodBrowser >> handleMethodModified: anAnnouncement [
-	| item oldItem sel index text list edits |
+	| newCompiledMethod oldCompiledMethod existingItem existingItemIndex previousSelectionIndex previousEditedText |
 	
-	self isDisplayed ifFalse: [ ^ self ].
-	
-	refreshingBlock ifNil: [ ^ self ].
-	item := anAnnouncement newMethod.
-	oldItem := anAnnouncement oldMethod.
-	sel := self selectedMethod.
-	sel ifNil: [ ^ self ].
-	(sel methodClass = oldItem methodClass
-		and: [ sel selector = oldItem selector ])
-		ifFalse: [ ^ self ].
-	(self shouldRefreshItem: item fromAnnouncement: anAnnouncement)
-		ifFalse: [ ^ self ].
-	
-	edits := textPresenter hasUnacceptedEdits.
-	edits ifTrue: [ 
-		text := textPresenter pendingText ].
-	index := methodList selectedIndex.
-	list := self methods
-		remove: sel ifAbsent: [  ];
-		add: item asFullRingDefinition;
-		"to ensure it's still a RGMethod"
-			yourself.
-	self methods: list.
-	self selectIndex: index.
-	edits ifFalse: [ ^ self ].
-	
-	textPresenter pendingText: text.
-	textPresenter hasEditingConflicts: true
+	self canHandleAnnouncement ifFalse: [ ^ self ].
+
+	newCompiledMethod := anAnnouncement newMethod.
+	oldCompiledMethod := anAnnouncement oldMethod.
+
+	methodList listPresenter disableSelectionDuring: [
+
+		existingItem := self itemMatching: oldCompiledMethod.
+
+		existingItem ifNil: [
+			"Case 1, it's a new method => add it!"
+			(self acceptsItem: newCompiledMethod fromAnnouncement: anAnnouncement) ifTrue: [
+					allMethods add: newCompiledMethod.
+					self applyCurrentScopeAndFilter ].
+			^ self ].
+
+		previousEditedText := textPresenter isDirty ifTrue: [ textPresenter text ].
+		previousSelectionIndex := methodList selectedIndex.
+
+		existingItemIndex := allMethods indexOf: existingItem .
+
+		"Case 2, the new version of the method is not valid anymore => remove it!"
+		(self acceptsItem: newCompiledMethod fromAnnouncement: anAnnouncement) ifFalse: [
+			existingItemIndex > 0 ifTrue: [ allMethods removeIndex: existingItemIndex ].
+			self applyCurrentScopeAndFilter.
+			self defer: [
+				methodList unselectAll.
+				self selectIndex: (previousSelectionIndex min: self methods size) ].
+				^ self ].
+
+		"Case 2, the new version of the method is valid => update it!"
+		existingItemIndex > 0
+			ifTrue: [ allMethods at: existingItemIndex put: newCompiledMethod ]
+			ifFalse: [ allMethods add: newCompiledMethod ].
+		self applyCurrentScopeAndFilter.
+		self defer: [
+				methodList unselectAll.
+				self selectIndex: previousSelectionIndex ].
+
+		previousEditedText ifNotNil: [
+				textPresenter text: previousEditedText.
+				textPresenter markConflict ] ]
 ]
 
 { #category : 'announcements' }
 StMethodBrowser >> handleMethodRemoved: anAnnouncement [
-	| item selection removeItem |
 
-	self isDisplayed ifFalse: [ ^ self ].
-	refreshingBlock ifNil: [ ^ self ].
+	| removedCompiledMethod removedItem previouslySelectedMethod previousSelectionIndex |
+	self canHandleAnnouncement ifFalse: [ ^ self ].
 	self okToChange ifFalse: [ ^ self ].
 
-	"Item is a compiled methed, where the list is populated with RGMethod"
-	item := anAnnouncement method.
-	(item methodClass isNotNil and: [ item methodClass isObsolete not ])
-		ifFalse: [ ^ self ].
-	selection := methodList selectedIndex.
-	removeItem := self selectedMethod.
+	removedCompiledMethod := anAnnouncement method.
+	(removedCompiledMethod methodClass isNotNil and: [ removedCompiledMethod methodClass isObsolete not ]) ifFalse: [ ^ self ].
 
-	self methods: (self methods
-		remove: item ifAbsent: [ nil ];
-		yourself).
-	self selectIndex: (selection min: self methods size)
+	removedItem := self itemMatching: removedCompiledMethod.
+	removedItem ifNil: [ ^ self ].
+
+	previouslySelectedMethod := self selectedMethod.
+	previousSelectionIndex := methodList selectedIndex.
+
+	allMethods remove: removedItem ifAbsent: [ ].
+	self applyCurrentScopeAndFilter.
+
+	self defer: [
+			methodList unselectAll.
+			previouslySelectedMethod = removedItem
+				ifTrue: [ self selectIndex: (previousSelectionIndex min: self methods size) ]
+				ifFalse: [ self selectIndex: (self methods indexOf: previouslySelectedMethod) ] ]
 ]
 
 { #category : 'text selection' }
@@ -409,14 +690,17 @@ StMethodBrowser >> highlight: aSelector [
 StMethodBrowser >> horizontalLayout [
 
 	^ SpBoxLayout newTopToBottom
-		add: toolbarPresenter expand: false;
-		add: (SpPanedLayout newLeftToRight
-			add: methodList;
-			add: (SpBoxLayout newTopToBottom
-				add: textPresenter;
-				yourself);
-			yourself);
-		yourself
+		  add: toolbarPresenter expand: false;
+		  add: (SpPanedLayout newLeftToRight
+				   add: (SpBoxLayout newTopToBottom
+						    add: methodList;
+						    add: filterPresenter filterInputPresenter expand: false;
+						    yourself);
+				   add: (SpBoxLayout newTopToBottom
+						    add: textPresenter;
+						    yourself);
+				   yourself);
+		  yourself
 ]
 
 { #category : 'initialization' }
@@ -427,35 +711,48 @@ StMethodBrowser >> initialize [
 ]
 
 { #category : 'initialization' }
-StMethodBrowser >> initializeDropList [
+StMethodBrowser >> initializePresenters [
 
-	toolbarPresenter 
-		addItemLabeled: 'Source' do: [ self textConverter: SourceMethodConverter new ];
-		addItemLabeled: 'Time stamp' do: [ self textConverter: TimeStampMethodConverter new ]
+	| methodCodePresenter |
+	super initializePresenters.
+
+
+	methodCodePresenter := self instantiate: StMethodCodePresenter.
+	methodCodePresenter methodBrowser: self.
+
+	allMethods := OrderedCollection new.
+	textPresenter := self newCodeEditor.
+	textPresenter codePresenter: methodCodePresenter.
+	methodCodePresenter whenTextChangedDo: [ :aString | textPresenter markDirty ].
+	acceptBlock := [ :item | true ].
+	filterPresenter := self instantiate: SpFilteringListPresenter.
+	filterPresenter matchSubstring.
+	filterPresenter display: [ :m | (self methodClassNameForItem: m) , ' >> ' , m selector ]
 ]
 
 { #category : 'initialization' }
-StMethodBrowser >> initializePresenters [
+StMethodBrowser >> initializeWindow: aWindowPresenter [
 
-	super initializePresenters.
-
-	textPresenter := self newCode.
-	refreshingBlock := [ :item | true ].
-
-	self initializeDropList
+	super initializeWindow: aWindowPresenter.
+	aWindowPresenter whenWillCloseDo: [ :ann |
+			textPresenter isDirty ifTrue: [
+					(self application confirm: 'Changes have not been saved.
+Is it OK to discard changes?') ifFalse: [ ann denyClose ] ] ].
+	aWindowPresenter whenClosedDo: [ 
+    TestCase historyAnnouncer unsubscribe: methodList.
+    self class codeChangeAnnouncer unsubscribe: self ]
 ]
 
 { #category : 'private' }
 StMethodBrowser >> installIconStylerFor: anItem [
-	"icons styler are only supported for method definitions (not nil / not for comment definitions    
-	 (those may occure for comment or general string searches))"
+	"Icons styler are only supported for method definitions (not nil / not for comment definitions    
+     (those may occure for comment or general string searches))"
 
-	(self isMethodDefinition: anItem)
-		ifFalse: [ ^ self ].
-	
-	IconStyler withStaticStylers 
-		styleText: textPresenter 
-		withAst: anItem ast.
+	(self isMethodDefinition: anItem) ifFalse: [ ^ self ].
+
+	IconStyler withSpecStaticStyler 
+		styleText: textPresenter codePresenter 
+		withAst: anItem ast
 ]
 
 { #category : 'private' }
@@ -469,6 +766,20 @@ StMethodBrowser >> intervalOf: aSelector inCode: aText of: aMethod [
 { #category : 'private' }
 StMethodBrowser >> intervalOf: aSelector inCommentText: aText [
 	^ self searchedString: aSelector asString in: aText
+]
+
+{ #category : 'testing' }
+StMethodBrowser >> isDirty [
+
+	^ textPresenter isDirty
+]
+
+{ #category : 'api - private' }
+StMethodBrowser >> itemMatching: aCompiledMethod [
+
+	^ allMethods
+		  detect: [ :method | method methodClass = aCompiledMethod methodClass and: [ method selector = aCompiledMethod selector ] ]
+		  ifNone: [ nil ]
 ]
 
 { #category : 'announcements' }
@@ -505,23 +816,31 @@ StMethodBrowser >> methods [
 { #category : 'api' }
 StMethodBrowser >> methods: aCollection [
 
-	methodList methods: aCollection.
+	| currentFilter |
+	allMethods := aCollection asOrderedCollection.
+	currentFilter := filterPresenter filterText.
+	filterPresenter unfilteredItems: allMethods.
+	methodList methods: allMethods.
+	
+	"Select the first index when the list is set for the first time"
+	self selectIndex: 1.
+	
 	self toolbarPresenter updatePresenter.
+	currentFilter isEmpty ifFalse: [ filterPresenter applyFilter: currentFilter ]
 ]
 
 { #category : 'api - instance side' }
-StMethodBrowser >> methods: compiledMethods asImplementorsOf: aSymbol [
-	"Create without opening it a method browsers for the implementors of a Symbol"
+StMethodBrowser >> methods: compiledMethods asImplementorsOfAll: aCollectionOfSymbols [
 
 	self
-		setRefreshingBlockForImplementorsOf: aSymbol;
+		setRefreshingBlockForImplementorsOfAll: aCollectionOfSymbols;
+		highlight: aCollectionOfSymbols;
 		methods: compiledMethods;
-		title: 'Implementors of ' , aSymbol
+		title: 'Implementors of ' , (', ' join: aCollectionOfSymbols)
 ]
 
 { #category : 'api - instance side' }
 StMethodBrowser >> methods: compiledMethods asReferenceTo: aClassName [
-	"Create without opening it a method browsers for the implementors of a Symbol"
 
 	self
 		setRefreshingBlockForClassReferencesOf: aClassName;
@@ -531,14 +850,24 @@ StMethodBrowser >> methods: compiledMethods asReferenceTo: aClassName [
 ]
 
 { #category : 'api - instance side' }
-StMethodBrowser >> methods: compiledMethods asSendersOf: aSymbol [
-	"Create without opening it a method browsers for the reference to a class "
+StMethodBrowser >> methods: compiledMethods asReferencesToVariable: aVariable inClass: aClass [
+	"Configure the browser for references to a variable/slot in a class"
 
 	self
-		setRefreshingBlockForSendersOf: aSymbol;
-		highlight: aSymbol;
+		setRefreshingBlockForReferencesToSlot: aVariable;
+		highlight: aVariable name;
 		methods: compiledMethods;
-		title: 'Senders of ' , aSymbol
+		title: 'References to ' , aVariable name , ' in ' , aClass name
+]
+
+{ #category : 'api - instance side' }
+StMethodBrowser >> methods: compiledMethods asSendersOfAll: aCollectionOfSymbols [
+
+	self
+		setRefreshingBlockForSendersOfAll: aCollectionOfSymbols;
+		highlight: aCollectionOfSymbols;
+		methods: compiledMethods;
+		title: 'Senders of ' , (', ' join: aCollectionOfSymbols)
 ]
 
 { #category : 'initialization' }
@@ -555,14 +884,26 @@ StMethodBrowser >> numberOfElements [
 	^ methodList ifNil: [ 0 ] ifNotNil: [ methodList numberOfElements ]
 ]
 
+{ #category : 'enumerating' }
+StMethodBrowser >> onTitleChangedDo: aBlock [
+
+	titleChangedCallbacks ifNil: [ titleChangedCallbacks := OrderedCollection new ].
+	titleChangedCallbacks add: aBlock
+]
+
 { #category : 'private' }
 StMethodBrowser >> packageNameForItem: anItem [
 	^ anItem package ifNil: [ '' ] ifNotNil: [ :package | package name ]
 ]
 
-{ #category : 'api' }
-StMethodBrowser >> refreshingBlock: aBlock [
-	refreshingBlock := aBlock
+{ #category : 'accessing' }
+StMethodBrowser >> refreshingBlock: aFullBlockClosure [ 
+	
+	self
+		deprecated: 'Use acceptBlock: instead'
+		transformWith: '`@rcv refreshingBlock: `@arg' -> '`@rcv acceptBlock: `@arg'.
+
+	self acceptBlock: aFullBlockClosure 
 ]
 
 { #category : 'announcements - registration' }
@@ -579,33 +920,32 @@ StMethodBrowser >> registerToAnnouncements [
 StMethodBrowser >> searchedString: searchedString in: aString [
 	"Return the interval that corresponds to the portion of aString "
 	"This method takes care of finding complete match to searchedString. "
-	| string interval firstIndex |
-	
+
+	| string interval firstIndex lowerString lowerSearch |
 	searchedString ifNil: [ ^ 0 to: 0 ].
-	aString isEmptyOrNil ifTrue: [ ^0 to: 0 ].
+	aString isEmptyOrNil ifTrue: [ ^ 0 to: 0 ].
 	string := aString asString.
+	lowerString := string asLowercase.
+	lowerSearch := searchedString asLowercase.
 	interval := 0 to: 0.
-	
-	(searchedString includes: $:)
-		ifTrue: [ | list |
-			list := searchedString substrings: ':'.
-			list size = 1
-				ifTrue: [" binary selector "
-					firstIndex := self findFirstOccurrenceOf: searchedString in: string.
-					firstIndex isZero
-						ifFalse: [ interval := firstIndex to: (firstIndex+searchedString size-1) ] ] 
-					
-				ifFalse: [
-					| lastIndex |
-					firstIndex := self findFirstOccurrenceOf: list first, ':' in: string. 
-					firstIndex >0 ifTrue: [ 
-								lastIndex := string findString: list last,':' startingAt: firstIndex+ (list first size -1).
-								interval := firstIndex to: (lastIndex + list last size) ] ] ]
+
+	(lowerSearch includes: $:)
+		ifTrue: [
+				| list |
+				list := lowerSearch substrings: ':'.
+				list size = 1
+					ifTrue: [
+							firstIndex := self findFirstOccurrenceOf: lowerSearch in: lowerString.
+							firstIndex isZero ifFalse: [ interval := firstIndex to: firstIndex + searchedString size - 1 ] ]
+					ifFalse: [
+							| lastIndex |
+							firstIndex := self findFirstOccurrenceOf: list first , ':' in: lowerString.
+							firstIndex > 0 ifTrue: [
+									lastIndex := lowerString findString: list last , ':' startingAt: firstIndex + (list first size - 1).
+									interval := firstIndex to: lastIndex + list last size ] ] ]
 		ifFalse: [
-			" unary selector "
-			firstIndex := self findFirstOccurrenceOf: searchedString in: string.
-			 firstIndex > 0
-						ifTrue: [ interval := firstIndex to: (firstIndex+searchedString size - 1) ] ].
+				firstIndex := self findFirstOccurrenceOf: lowerSearch in: lowerString.
+				firstIndex > 0 ifTrue: [ interval := firstIndex to: firstIndex + searchedString size - 1 ] ].
 	^ interval
 ]
 
@@ -619,7 +959,8 @@ StMethodBrowser >> selectItem: item [
 	| text |
 
 	toolbarPresenter method: item.
-	textPresenter beForMethod: item.
+
+	textPresenter codePresenter beForMethod: item.
 	text := (self textConverter
 		method: item;
 		getText).
@@ -636,46 +977,31 @@ StMethodBrowser >> selectedClass [
 ]
 
 { #category : 'api' }
-StMethodBrowser >> selectedMessage: aMessage [
-	methodList updateVisitedScopesFrom: aMessage
-]
-
-{ #category : 'accessing' }
-StMethodBrowser >> selectedMethod [
-	^ methodList selectedMethod
-]
-
-{ #category : 'api' }
 StMethodBrowser >> setRefreshingBlockForClassReferencesOf: aString [
-	
-	self refreshingBlock: [ :method | 
-		method accessesRef: (self class environment at: aString asSymbol) ]
+
+	self acceptBlock: [ :method | method hasLiteral: aString ]
 ]
 
 { #category : 'api' }
-StMethodBrowser >> setRefreshingBlockForImplementorsOf: aSelector [
+StMethodBrowser >> setRefreshingBlockForImplementorsOfAll: aCollectionOfSymbols [
 
-	self refreshingBlock: [ :message | message selector = aSelector ]
+	self acceptBlock: [ :message | aCollectionOfSymbols anySatisfy: [ :sel | message selector = sel ] ]
 ]
 
 { #category : 'api' }
-StMethodBrowser >> setRefreshingBlockForSendersOf: aSelector [
-	"Refresh the list of senders taking into account the selectors that are not stored in the literal frame."
-	
-	| specialIndex |
-	specialIndex := Smalltalk specialSelectorIndexOrNil: aSelector.
-	self refreshingBlock: [:method | 
-		method hasSelector: aSelector specialSelectorIndex: specialIndex ]
+StMethodBrowser >> setRefreshingBlockForReferencesToSlot: aSlot [
+
+	self acceptBlock: [ :method | method accessesSlot: aSlot ]
 ]
 
-{ #category : 'announcements' }
-StMethodBrowser >> shouldRefreshItem: item fromAnnouncement: anAnnouncement [
-	"The refreshing block contains a block that accepts an item of the list, the received announcement and the message browser.
-	It will anwer a boolean indicating if the modified item should be refreshed.
-	
-	Concretely, this is used to know if the contents of the selected message should be refreshed"
+{ #category : 'api' }
+StMethodBrowser >> setRefreshingBlockForSendersOfAll: aCollectionOfSymbols [
 
-	^ refreshingBlock cull: item cull: anAnnouncement cull: self
+	self acceptBlock: [ :method |
+			aCollectionOfSymbols anySatisfy: [ :sym |
+					| specialIndex |
+					specialIndex := Smalltalk specialSelectorIndexOrNil: sym.
+					method hasSelector: sym specialSelectorIndex: specialIndex ] ]
 ]
 
 { #category : 'api' }
@@ -696,6 +1022,12 @@ StMethodBrowser >> textConverter: aTextConverter [
 	super textConverter: aTextConverter.
 	textPresenter syntaxHighlight: self textConverter shouldShout .
 	textPresenter text: self textConverter getText.
+]
+
+{ #category : 'accessing' }
+StMethodBrowser >> textPresenter [
+
+	^ textPresenter
 ]
 
 { #category : 'accessing' }
@@ -721,23 +1053,37 @@ StMethodBrowser >> topologicSort: aBoolean [
 	^ methodList topologicSort: aBoolean
 ]
 
+{ #category : 'system annoucements' }
+StMethodBrowser >> unregisterFromAnnouncements [
+
+	TestCase historyAnnouncer unsubscribe: methodList.
+	self class codeChangeAnnouncer unsubscribe: self
+]
+
 { #category : 'api' }
 StMethodBrowser >> updateTitle [
-	self withWindowDo: [ :window | window title: self title ]
+    | newTitle |
+    newTitle := self windowTitle.
+    self withWindowDo: [ :window | window title: newTitle ].
+    titleChangedCallbacks ifNotNil: [
+        titleChangedCallbacks do: [ :callback | callback value: newTitle ] ]
 ]
 
 { #category : 'layout' }
 StMethodBrowser >> verticalLayout [
 
 	^ SpBoxLayout newTopToBottom
-		add: toolbarPresenter expand: false;
-		add: (SpPanedLayout newTopToBottom
-			add: methodList;
-			add: (SpBoxLayout newTopToBottom
-				add: textPresenter;
-				yourself);
-			yourself);
-		yourself
+		  add: toolbarPresenter expand: false;
+		  add: (SpPanedLayout newTopToBottom
+				   add: (SpBoxLayout newTopToBottom
+						    add: methodList;
+						    add: filterPresenter filterInputPresenter expand: false;
+						    yourself);
+				   add: (SpBoxLayout newTopToBottom
+						    add: textPresenter;
+						    yourself);
+				   yourself);
+		  yourself
 ]
 
 { #category : 'api - events' }
@@ -752,17 +1098,16 @@ StMethodBrowser >> windowIcon [
 		
 ]
 
-{ #category : 'private' }
-StMethodBrowser >> windowIsClosing [
-
-	self class codeChangeAnnouncer unsubscribe: self
-]
-
-{ #category : 'private' }
+{ #category : 'accessing' }
 StMethodBrowser >> windowTitle [
 
-	| msg |
-	msg := methodList ifNil: [ '' ] ifNotNil: [ ' [' , methodList numberOfElements printString , ']' ].
-	^ (title ifNil: [ 'Message Browser' ]), msg 
-	
+	| msg total |
+	(filterPresenter isNil or: [ methodList isNil ]) ifTrue: [ ^ title ifNil: [ 'Message Browser' ] ].
+  
+	total := allMethods size.
+	msg := methodList ifNil: [ '' ] ifNotNil: [
+			       (filterPresenter filterText isEmpty or: [ methodList numberOfElements = total ])
+				       ifTrue: [ ' [' , total printString , ']' ]
+				       ifFalse: [ ' [' , methodList numberOfElements printString , '/' , total printString , ']' ] ].
+	^ (title ifNil: [ 'Message Browser' ]) , msg
 ]

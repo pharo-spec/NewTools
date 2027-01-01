@@ -11,7 +11,8 @@ Class {
 	#instVars : [
 		'setterPresenter',
 		'model',
-		'labeledPresenter'
+		'labeledPresenter',
+		'pagePresenter'
 	],
 	#category : 'NewTools-SettingsBrowser-Widgets',
 	#package : 'NewTools-SettingsBrowser',
@@ -26,25 +27,38 @@ StSettingPresenterItem >> defaultLayout [
 		yourself
 ]
 
+{ #category : 'setting value' }
+StSettingPresenterItem >> hasTarget [
+	
+	^ self model target isNotNil
+]
+
+{ #category : 'accessing' }
+StSettingPresenterItem >> headerStyle [
+
+	^ 'header', (self settingStyle allButFirst: 4) "remove 'item'"
+]
+
 { #category : 'accessing' }
 StSettingPresenterItem >> help: aString [ 
 
 	"To update the pop-up help"
 	self setterPresenter help: aString.
 	"To update the 'documentation' pane"
-	self owner help: aString.
+	"self pagePresenter hovering: aString"
 ]
 
 { #category : 'initialization' }
 StSettingPresenterItem >> initializePresenters [
 	"Set a label and description presenters as baseline for every setting"
 
+	self addStyle: self settingStyle.
+
 	labeledPresenter := (self instantiate: self labeledPresenterClass on: self) 
 		label: self model label;
 		input: self setterPresenter;
 		description: self model description;
-		yourself.
-
+		yourself
 ]
 
 { #category : 'initialization' }
@@ -60,10 +74,30 @@ StSettingPresenterItem >> model [
 	^ model
 ]
 
+{ #category : 'accessing' }
+StSettingPresenterItem >> pagePresenter [
+
+	^ pagePresenter
+]
+
+{ #category : 'accessing' }
+StSettingPresenterItem >> pagePresenter: aPresenter [
+
+	pagePresenter := aPresenter
+]
+
 { #category : 'accessing - model' }
 StSettingPresenterItem >> setModelBeforeInitialization: aModel [
 
 	model := aModel
+]
+
+{ #category : 'setting value' }
+StSettingPresenterItem >> setSelector [
+
+	^ self model setSelector
+
+	
 ]
 
 { #category : 'accessing' }
@@ -76,6 +110,26 @@ StSettingPresenterItem >> setterPresenter [
 StSettingPresenterItem >> setterPresenter: anObject [
 
 	setterPresenter := anObject
+]
+
+{ #category : 'setting value' }
+StSettingPresenterItem >> settingReceiver [
+
+	^ self model targetSelector 
+		ifNil: [ self model target ] 
+		ifNotNil: [ self model target perform: self model targetSelector ]
+]
+
+{ #category : 'accessing' }
+StSettingPresenterItem >> settingStyle [
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'setting value' }
+StSettingPresenterItem >> updateSetting: anObject [
+
+	self settingReceiver perform: self setSelector with: anObject
 ]
 
 { #category : 'accessing' }
