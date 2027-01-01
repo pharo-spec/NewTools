@@ -10,10 +10,10 @@ StVersionBrowserPresenterTest >> testDiffModeWithHaltOnceDoesNotSignalDNU [
 
 	| method browser converter |
 	[
-		StMethodBrowserDummyClass compile: 'tmpHaltOnceMethod
+		self class compile: 'tmpHaltOnceMethod
 	self haltOnce.
 	^ 42'.
-		method := StMethodBrowserDummyClass >> #tmpHaltOnceMethod.
+		method := self class >> #tmpHaltOnceMethod.
 		browser := StVersionBrowserPresenter on: method asRingDefinition.
 		converter := DiffLineChangeRecordConverter
 			methodReference: method asRingDefinition
@@ -24,6 +24,6 @@ StVersionBrowserPresenterTest >> testDiffModeWithHaltOnceDoesNotSignalDNU [
 			shouldnt: [ browser updateDiffLine: { 'tmpHaltOnceMethod ^ 1'. method sourceCode } ]
 			raise: MessageNotUnderstood ]
 		ensure: [
-			(StMethodBrowserDummyClass includesSelector: #tmpHaltOnceMethod) ifTrue: [
-				StMethodBrowserDummyClass removeSelector: #tmpHaltOnceMethod ] ]
+			(self class includesSelector: #tmpHaltOnceMethod) ifTrue: [
+				self class removeSelector: #tmpHaltOnceMethod ] ]
 ]
