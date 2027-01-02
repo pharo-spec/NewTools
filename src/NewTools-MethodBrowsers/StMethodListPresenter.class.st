@@ -493,7 +493,9 @@ StMethodListPresenter >> packageOf: aCompiledMethod [
 { #category : 'private' }
 StMethodListPresenter >> protocolNameForItem: anItem [
 
-	^ anItem protocolName ifNil: [ '' ]
+	^ (anItem respondsTo: #protocolName)
+		ifTrue: [ anItem protocolName ifNil: [ '' ] ]
+		ifFalse: [ '' ]
 ]
 
 { #category : 'initialization' }

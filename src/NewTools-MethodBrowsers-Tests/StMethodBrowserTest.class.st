@@ -363,3 +363,14 @@ StMethodBrowserTest >> testWindowTitleWithFilterRatio [
 	self assert: filtered < total.
 	self assert: (browser windowTitle includesSubstring: filtered asString , '/' , total asString)
 ]
+
+{ #category : 'tests' }
+StMethodBrowserTest >> testProtocolNameForItemWithCommentDefinition [
+
+	| presenter comment |
+	presenter := StMethodListPresenter new.
+	comment := RGCommentDefinition new parent: Object asRingDefinition; yourself.
+
+	self assert: (presenter protocolNameForItem: comment) equals: ''.
+	self assert: (presenter protocolNameForItem: Object >> #printString) equals: (Object >> #printString) protocolName
+]
