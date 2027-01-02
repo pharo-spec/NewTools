@@ -36,7 +36,7 @@ StRemoveMethodsCommand class >> defaultShortcut [
 { #category : 'testing' }
 StRemoveMethodsCommand >> canBeExecuted [
 
-	^ context selectedMethod isNotNil
+	^ context selectedMethod isNotNil and: [ context selectionHasOnlyMethods ]
 ]
 
 { #category : 'executing' }

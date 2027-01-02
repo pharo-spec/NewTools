@@ -33,6 +33,12 @@ StMethodVersionsCommand class >> defaultShortcut [
 	^ $v actionModifier
 ]
 
+{ #category : 'testing' }
+StMethodVersionsCommand >> canBeExecuted [
+
+	^ context selectionHasOnlyMethods
+]
+
 { #category : 'executing' }
 StMethodVersionsCommand >> execute [
 	

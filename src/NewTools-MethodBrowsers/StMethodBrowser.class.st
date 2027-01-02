@@ -410,13 +410,7 @@ StMethodBrowser class >> usingLayout: aSymbol [
 { #category : 'private' }
 StMethodBrowser >> accept: text notifying: notifyer [
 
-	^ self selectedMethod ifNotNil: [ :message |
-			  message methodClass
-				  compile: text
-				  classified: message protocol
-				  withStamp: DateAndTime now
-				  notifying: notifyer
-				  logSource: true ]
+	^ self selectedMethod ifNotNil: [ :item | item acceptSource: text notifying: notifyer ]
 ]
 
 { #category : 'api' }
@@ -491,6 +485,13 @@ StMethodBrowser >> applyCurrentScopeAndFilter [
 StMethodBrowser >> canHandleAnnouncement [
 
 	^ self isDisplayed and: [ acceptBlock isNotNil ]
+]
+
+{ #category : 'announcements' }
+StMethodBrowser >> classRemoved: anAnnouncement [
+	"this method forces the announcement to be handled in the UI process"
+	self defer: [ 
+		self handleClassRemoved: anAnnouncement ]
 ]
 
 { #category : 'announcements' }
@@ -591,22 +592,22 @@ StMethodBrowser >> flipLayout [
 ]
 
 { #category : 'announcements' }
-StMethodBrowser >> handleClassRenamed: anAnnouncement [
-	| items selectedIndex |
+StMethodBrowser >> handleClassRemoved: anAnnouncement [
+	"A ring definition finds its class by name, so it is of no use once the class is gone"
 
-	items := self methods
-		collect: [ :method | 
-			| interestedClassName interestedClass |
-			interestedClassName := anAnnouncement oldName.
-			interestedClass := anAnnouncement classRenamed.
-			method  methodClass isClassSide
-				ifTrue: [ interestedClassName := interestedClassName , ' class'.
-					interestedClass := interestedClass classSide ].
-			method methodClass name = interestedClassName
-				ifTrue: [ interestedClass >> method selector ]
-				ifFalse: [ method ] ].
-	selectedIndex := methodList selectedIndex.
-	self methods: items
+	| orphans |
+	orphans := allMethods select: [ :item | item methodClass isNil ].
+	orphans ifEmpty: [ ^ self ].
+
+	allMethods removeAll: orphans.
+	self updateListDuring: [ self applyCurrentScopeAndFilter ] selecting: self selectedMethod
+]
+
+{ #category : 'announcements' }
+StMethodBrowser >> handleClassRenamed: anAnnouncement [
+
+	self methods do: [ :item | item updateForRenamedClass: anAnnouncement classRenamed from: anAnnouncement oldName ].
+	self updateListDuring: [ self methods: self methods ] selecting: self selectedMethod
 ]
 
 { #category : 'announcements' }
@@ -643,30 +644,27 @@ StMethodBrowser >> handleMethodModified: anAnnouncement [
 	newCompiledMethod := anAnnouncement newMethod.
 	oldCompiledMethod := anAnnouncement oldMethod.
 
+	existingItem := self itemMatching: oldCompiledMethod.
+
+	existingItem ifNil: [
+		"Case 1, it's a new method => add it!"
+		(self acceptsItem: newCompiledMethod fromAnnouncement: anAnnouncement) ifTrue: [
+				allMethods add: newCompiledMethod.
+				self updateListDuring: [ self applyCurrentScopeAndFilter ] selecting: self selectedMethod ].
+		^ self ].
+
+	existingItemIndex := allMethods indexOf: existingItem .
+
+	"Case 2, the new version of the method is not valid anymore => remove it!"
+	(self acceptsItem: newCompiledMethod fromAnnouncement: anAnnouncement) ifFalse: [
+		existingItemIndex > 0 ifTrue: [ allMethods removeIndex: existingItemIndex ].
+		self updateListDuring: [ self applyCurrentScopeAndFilter ] selecting: self selectedMethod.
+		^ self ].
+
 	methodList listPresenter disableSelectionDuring: [
-
-		existingItem := self itemMatching: oldCompiledMethod.
-
-		existingItem ifNil: [
-			"Case 1, it's a new method => add it!"
-			(self acceptsItem: newCompiledMethod fromAnnouncement: anAnnouncement) ifTrue: [
-					allMethods add: newCompiledMethod.
-					self applyCurrentScopeAndFilter ].
-			^ self ].
 
 		previousEditedText := textPresenter isDirty ifTrue: [ textPresenter text ].
 		previousSelectionIndex := methodList selectedIndex.
-
-		existingItemIndex := allMethods indexOf: existingItem .
-
-		"Case 2, the new version of the method is not valid anymore => remove it!"
-		(self acceptsItem: newCompiledMethod fromAnnouncement: anAnnouncement) ifFalse: [
-			existingItemIndex > 0 ifTrue: [ allMethods removeIndex: existingItemIndex ].
-			self applyCurrentScopeAndFilter.
-			self defer: [
-				methodList unselectAll.
-				self selectIndex: (previousSelectionIndex min: self methods size) ].
-				^ self ].
 
 		"Case 2, the new version of the method is valid => update it!"
 		existingItemIndex > 0
@@ -794,8 +792,17 @@ StMethodBrowser >> intervalOf: aSelector inCode: aText of: aMethod [
 ]
 
 { #category : 'private' }
-StMethodBrowser >> intervalOf: aSelector inCommentText: aText [
-	^ self searchedString: aSelector asString in: aText
+StMethodBrowser >> intervalOf: aString inCommentText: aText [
+	"The search in class comments also finds parts of words, so do not look for whole words or keywords.
+	 It can be case-sensitive: prefer an occurrence with the same case."
+
+	| searched start |
+	searched := aString asString.
+	start := aText asString findString: searched.
+	start = 0 ifTrue: [ start := aText asString findString: searched startingAt: 1 caseSensitive: false ].
+	^ start = 0
+		  ifTrue: [ 0 to: 0 ]
+		  ifFalse: [ start to: start + searched size - 1 ]
 ]
 
 { #category : 'testing' }
@@ -953,6 +960,7 @@ StMethodBrowser >> registerToAnnouncements [
 		when: MethodAdded send: #methodAdded: to: self;
 		when: MethodModified send: #methodModified: to: self;
 		when: MethodRemoved send: #methodRemoved: to: self;
+		when: ClassRemoved send: #classRemoved: to: self;
 		when: ClassRenamed send: #classRenamed: to: self
 ]
 
@@ -1105,6 +1113,28 @@ StMethodBrowser >> unregisterFromAnnouncements [
 
 	TestCase historyAnnouncer unsubscribe: methodList.
 	self class codeChangeAnnouncer unsubscribe: self
+]
+
+{ #category : 'private' }
+StMethodBrowser >> updateListDuring: aBlock selecting: anItem [
+	"Select anItem again after an update of the list, and keep unsaved edits with it.
+	 When anItem is gone, keep the unsaved edits with no selection, so that they are not accepted into another item."
+
+	| editedText previousIndex index |
+	editedText := (textPresenter isDirty or: [ textPresenter isConflict ]) ifTrue: [ textPresenter text ].
+	previousIndex := methodList selectedIndex.
+
+	"The edits are safe here, so do not ask whether to discard them"
+	textPresenter unmarkDirty.
+	aBlock value.
+	methodList unselectAll.
+	index := self methods indexOf: anItem.
+	(index = 0 and: [ editedText isNil ]) ifTrue: [ index := previousIndex min: self methods size ].
+	self selectIndex: index.
+
+	editedText ifNotNil: [
+			textPresenter text: editedText.
+			textPresenter markDirty ]
 ]
 
 { #category : 'api' }

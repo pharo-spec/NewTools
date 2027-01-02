@@ -540,6 +540,13 @@ StMethodListPresenter >> selectedMethods [
 	^ listPresenter selection selectedItems
 ]
 
+{ #category : 'api - accessing' }
+StMethodListPresenter >> selectionHasOnlyMethods [
+	"The list can also hold class comments, and most commands on methods make no sense for them"
+
+	^ self selectedMethods allSatisfy: [ :each | each isMethod ]
+]
+
 { #category : 'accessing' }
 StMethodListPresenter >> selectorOf: anItem [
 

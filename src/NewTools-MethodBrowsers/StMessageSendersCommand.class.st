@@ -33,6 +33,12 @@ StMessageSendersCommand class >> defaultShortcut [
 	^ $n actionModifier
 ]
 
+{ #category : 'testing' }
+StMessageSendersCommand >> canBeExecuted [
+
+	^ context selectionHasOnlyMethods
+]
+
 { #category : 'executing' }
 StMessageSendersCommand >> execute [
 	
