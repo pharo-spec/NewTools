@@ -89,7 +89,7 @@ StShortcutsBrowserPresenter >> defaultLayout [
 		  expand: false;
 		  add: inputPresenter expand: false;
 		  add: shortcutTable;
-		  add: actionBar withConstraints: [ :c | c height: 25 ];
+		  add: actionBar expand: false;
 		  yourself
 ]
 
