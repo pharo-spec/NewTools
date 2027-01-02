@@ -128,3 +128,11 @@ StCritiqueRuleSelectorPresenterTest >> testRemoveSelectedRule [
 	rulesSelectorPresenter removeButton click.
 	self assert: rulesSelectorPresenter selectedRules isEmpty
 ]
+
+{ #category : 'tests' }
+StCritiqueRuleSelectorPresenterTest >> testUseTheApplicationOfTheTools [
+
+	| application |
+	application := StPharoApplication new.
+	SpToolCurrentApplication value: application during: [ self assert: StCritiqueRuleSelectorPresenter new application identicalTo: application ]
+]

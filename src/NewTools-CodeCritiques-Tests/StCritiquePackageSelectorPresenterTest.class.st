@@ -30,3 +30,11 @@ StCritiquePackageSelectorPresenterTest >> testOpen [
 	self assert: window isBuilt.
 	window close
 ]
+
+{ #category : 'tests' }
+StCritiquePackageSelectorPresenterTest >> testUseTheApplicationOfTheTools [
+
+	| application |
+	application := StPharoApplication new.
+	SpToolCurrentApplication value: application during: [ self assert: StCritiquePackageSelectorPresenter new application identicalTo: application ]
+]

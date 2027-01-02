@@ -9,7 +9,7 @@ You can open me whit:
 "
 Class {
 	#name : 'StResetWindowPresenter',
-	#superclass : 'SpPresenter',
+	#superclass : 'StPresenter',
 	#instVars : [
 		'resetModel',
 		'currentConfigurationModel'

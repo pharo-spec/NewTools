@@ -11,7 +11,7 @@ You can open me whit:
 "
 Class {
 	#name : 'StCritiqueBrowserPresenter',
-	#superclass : 'SpPresenter',
+	#superclass : 'StPresenter',
 	#instVars : [
 		'critiqueModel',
 		'rulesModel',

@@ -11,7 +11,7 @@ You can open me whit:
 "
 Class {
 	#name : 'StCritiquePackageSelectorPresenter',
-	#superclass : 'SpPresenter',
+	#superclass : 'StPresenter',
 	#instVars : [
 		'nextButton',
 		'chooserPackages'
