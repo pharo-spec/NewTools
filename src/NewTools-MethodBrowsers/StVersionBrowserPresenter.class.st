@@ -239,18 +239,6 @@ StVersionBrowserPresenter >> initializeWindow: aWindowPresenter [
 	aWindowPresenter title: 'Recent versions of ' , rgMethod displayName
 ]
 
-{ #category : 'private' }
-StVersionBrowserPresenter >> installIconStylerFor: anItem [
-	"Icons styler are only supported for method definitions (not nil / not for comment definitions    
-     (those may occure for comment or general string searches)) and in the case the source presenter is not a diff"
-
-	(self isMethodDefinition: anItem) ifFalse: [ ^ self ].
-
-	IconStyler withSpecStaticStyler 
-		styleText: sourcePresenter 
-		withAst: anItem ast
-]
-
 { #category : 'accessing' }
 StVersionBrowserPresenter >> messageListMenu [
 
@@ -439,16 +427,14 @@ StVersionBrowserPresenter >> updateDiff: content [
 StVersionBrowserPresenter >> updateDiffLine: content [
 
 	(content isText or: [ content isString ])
-		ifTrue: [ 
-			sourcePresenter 
-				patchFrom: '' 
+		ifTrue: [
+			sourcePresenter
+				patchFrom: ''
 				to: content asString ]
-		ifFalse: [ 
-			sourcePresenter 
+		ifFalse: [
+			sourcePresenter
 				patchFrom: content first asString
-				to: content second asString ].
-			
-	self installIconStylerFor: self textConverter method
+				to: content second asString ]
 ]
 
 { #category : 'initialization' }
