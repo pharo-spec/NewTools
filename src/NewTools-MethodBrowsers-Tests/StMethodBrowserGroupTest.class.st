@@ -76,6 +76,22 @@ StMethodBrowserGroupTest >> testBrowsingGroupWhenBrowserHostedReturnsItsGroup [
 ]
 
 { #category : 'tests' }
+StMethodBrowserGroupTest >> testCloseShortcutClosesOnlyTheCurrentTab [
+
+	| browser1 browser2 group |
+	browser1 := self registerBrowser: (StMethodBrowser browseImplementorsOf: #browseImplementorsOf:).
+	group := self browsingGroupOf: browser1.
+	browser2 := self registerBrowser: (StMethodBrowser methods: { (StMethodBrowserTest >> #testExplicitBrowseSenders) }).
+	group addBrowser: browser2.
+
+	(group window adapter widget kmDispatcher keymapForShortcut: $w meta) action value.
+
+	self assert: group notebook pages size equals: 1.
+	self assert: group notebook selectedPage activePresenter identicalTo: browser1.
+	self assert: group isDisplayed
+]
+
+{ #category : 'tests' }
 StMethodBrowserGroupTest >> testClosingWindowClosesTheWholeGroupWindow [
 
 	| browser1 browser2 group |

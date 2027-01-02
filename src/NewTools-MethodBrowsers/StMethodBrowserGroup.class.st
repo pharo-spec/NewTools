@@ -58,11 +58,10 @@ StMethodBrowserGroup >> addTab: aMethodBrowser [
 
 { #category : 'private' }
 StMethodBrowserGroup >> bindWindowCloseShortcut [
+	"The window of Morphic has the same shortcut to close itself with all its tabs."
 
-	| windowMorph |
-	windowMorph := self window adapter widget.
-	windowMorph kmDispatcher removeKeyCombination: $w meta.
-	windowMorph bindKeyCombination: $w meta toAction: [ self closeCurrentTab ]
+	self application backend name = #Morphic ifTrue: [ self window adapter widget kmDispatcher removeKeyCombination: $w meta ].
+	self window adapter bindKeyCombination: $w meta toAction: [ self closeCurrentTab ]
 ]
 
 { #category : 'actions' }
