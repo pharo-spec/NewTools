@@ -14,22 +14,40 @@ Class {
 { #category : 'api' }
 StRewriterRenrakuApplier class >> calculateAllChangesForRules: aRulesCollection [
 
-	| allSystemMethods |
-	allSystemMethods := (self packageOrganizer packages flatCollect: [:each | each classes])
-		flatCollect: [ :each | each methods] as: Set.
+	| allSystemClasses |
+	allSystemClasses := self packageOrganizer packages
+		flatCollect: [ :each | each classes ] as: Set.
 
-	^ self calculateChangesForClasses: allSystemMethods asSet transformationRules: aRulesCollection
+	^ self calculateChangesForClasses: allSystemClasses transformationRules: aRulesCollection
 ]
 
 { #category : 'api' }
-StRewriterRenrakuApplier class >> calculateChangesForClasses: methods transformationRules: rules [
+StRewriterRenrakuApplier class >> calculateChangesForClasses: classes transformationRules: rules [
 
-	| critiques changes |
+	| methods critiques critiquesByMethod rewriter |
+	methods := classes
+		flatCollect: [ :each | each instanceSide localMethods , each classSide localMethods ]
+		as: Set.
 	critiques := self obtainCritiquesOf: methods forRules: rules.
-	"At this point you have a collection of critiques. Each critique can tell you which rule created it, and which target it criticizes.
-	As the critiques are 'smart', the type you have here (node replace critiques) can give you change compatible with the StChangesBrowserPresenter or StRewriteCritiqueChangesBrowserPresenter."
-	changes := critiques collect: [: each | each change].
-	^ changes
+	critiquesByMethod := OrderedDictionary new.
+	critiques do: [ :each |
+		(critiquesByMethod at: each sourceAnchor entity ifAbsentPut: [ OrderedCollection new ])
+			add: each ].
+	rewriter := nil.
+	^ critiquesByMethod associations collect: [ :assoc |
+		| method methodCritiques |
+		method := assoc key.
+		methodCritiques := assoc value.
+		methodCritiques size = 1
+			ifTrue: [ methodCritiques first change ]
+			ifFalse: [
+				| tree |
+				rewriter ifNil: [ rewriter := self rewriterFor: rules ].
+				tree := method parseTree.
+				rewriter executeTree: tree.
+				ReChangeFactory instance
+					addMethodSource: rewriter tree formattedCode
+					in: method methodClass ] ]
 ]
 
 { #category : 'private' }
@@ -69,6 +87,18 @@ StRewriterRenrakuApplier class >> obtainCritiquesOfAllMethodsForRules: ruleHolde
 
 	| methods |
 	methods := (self packageOrganizer packages flatCollect: #classes)
-		           flatCollect: [ :each | each methods , each class methods ].
+		           flatCollect: [ :each | each localMethods , each class localMethods ].
 	^ self obtainCritiquesOf: methods forRules: ruleHolderCollection
+]
+
+{ #category : 'private' }
+StRewriterRenrakuApplier class >> rewriterFor: ruleHolderCollection [
+
+	| rewriter |
+	rewriter := OCParseTreeRewriter new.
+	ruleHolderCollection do: [ :ruleHolder |
+		ruleHolder isRuleForMethod
+			ifTrue: [ rewriter replaceMethod: ruleHolder lhs with: ruleHolder rhs ]
+			ifFalse: [ rewriter replace: ruleHolder lhs with: ruleHolder rhs ] ].
+	^ rewriter
 ]
