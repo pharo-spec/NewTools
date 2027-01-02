@@ -43,5 +43,5 @@ StMoveMethodToClassSideCommand >> canBeExecuted [
 { #category : 'executing' }
 StMoveMethodToClassSideCommand >> prepareDriver [
 
-	^ ReMoveMethodsToClassSideDriver scopes: context allScopes methods: { self codePresenter selectedMethod }
+	^ (ReMoveMethodsToClassSideDriver newApplication: self application) scopes: context allScopes methods: { self codePresenter selectedMethod }
 ]

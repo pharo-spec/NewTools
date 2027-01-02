@@ -44,8 +44,8 @@ StRenameVariableCommand >> prepareDriver [
 	variable := self codePresenter selectedNode.
 
 	driver := variable isClassVariable
-		          ifFalse: [ ReRenameInstanceVariableDriver new ]
-		          ifTrue: [ ReRenameSharedVariableDriver new ].
+		          ifFalse: [ ReRenameInstanceVariableDriver newApplication: self application ]
+		          ifTrue: [ ReRenameSharedVariableDriver newApplication: self application ].
 
 	^ driver scopes: context allScopes variable: variable name for: self codePresenter behavior
 ]

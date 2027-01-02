@@ -42,6 +42,7 @@ StRenameClassCommand class >> priority [
 StRenameClassCommand >> prepareDriver [
 
 	^ (ReRenameClassDriver rename: self codePresenter selectedNode name)
+		  application: self application;
 		  model: (RBNamespace onEnvironment: context allScopes first);
 		  scopes: context allScopes
 ]

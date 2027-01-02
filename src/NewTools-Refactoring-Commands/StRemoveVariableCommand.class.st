@@ -39,12 +39,12 @@ StRemoveVariableCommand >> prepareDriver [
 
 	self codePresenter selectedNode variable isClassVariable
 		ifFalse: [
-				^ ReRemoveInstanceVariablesDriver new
+				^ (ReRemoveInstanceVariablesDriver newApplication: self application)
 					  scopes: context allScopes
 					  variables: { self codePresenter selectedNode variable name }
 					  for: self codePresenter behavior ]
 		ifTrue: [
-				^ ReRemoveSharedVariablesDriver new
+				^ (ReRemoveSharedVariablesDriver newApplication: self application)
 					  scopes: context allScopes
 					  variables: { self codePresenter selectedNode variable name }
 					  for: self codePresenter behavior ]

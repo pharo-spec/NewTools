@@ -38,7 +38,7 @@ StExtractMethodCommand >> prepareDriver [
 	| selectedInterval |
 	selectedInterval := self codePresenter selectionInterval ifEmpty: [ self codePresenter selectedNode sourceInterval ].
 
-	^ ReExtractMethodDriver new
+	^ (ReExtractMethodDriver newApplication: self application)
 		  scopes: context allScopes;
 		  model: (RBNamespace onEnvironment: context allScopes first);
 		  extract: (self codePresenter interactionModel method sourceCode copyFrom: selectedInterval first to: selectedInterval last)
