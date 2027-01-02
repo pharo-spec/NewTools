@@ -65,6 +65,7 @@ StRewriterExpressionFinderPresenter >> defaultLayout [
 	^ SpPanedLayout newLeftToRight
 		add: patternCodePresenter;
 		add: (SpBoxLayout newTopToBottom
+			spacing: 5;
 			add: cheatSheet expand: true;
 			add: searchButton expand: false;
 			add: searchOnAllClassesButton expand: false;

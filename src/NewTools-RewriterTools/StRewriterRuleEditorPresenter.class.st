@@ -75,6 +75,7 @@ StRewriterRuleEditorPresenter >> defaultLayout [
 			add: replaceWithEditor;
 			yourself);
 		add: (SpBoxLayout newTopToBottom
+			spacing: 5;
 			add: isForMethodCheckbox expand: false;
 			add: cheatSheet expand: true;
 			add: transformAllClassesButton expand: false;

@@ -83,6 +83,7 @@ StShortcutsBrowserPresenter >> defaultLayout [
 	^ SpBoxLayout newTopToBottom
 		  spacing: 6;
 		  add: (SpBoxLayout newLeftToRight
+				   spacing: 5;
 				   add: 'Filter scopes' expand: false;
 				   add: categoryList;
 				   yourself)
