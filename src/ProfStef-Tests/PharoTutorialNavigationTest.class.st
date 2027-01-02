@@ -3,7 +3,7 @@ SUnit tests for tutorial navigation
 "
 Class {
 	#name : 'PharoTutorialNavigationTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'prof',
 		'mockView'

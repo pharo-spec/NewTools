@@ -1,6 +1,6 @@
 Class {
 	#name : 'StInspectionTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'inspectionClass',
 		'presenter'

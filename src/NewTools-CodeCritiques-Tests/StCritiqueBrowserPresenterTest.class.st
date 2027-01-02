@@ -3,7 +3,7 @@ A StCritiqueBrowserTest is a test class for testing the behaivor of StCritiqueBr
 "
 Class {
 	#name : 'StCritiqueBrowserPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'critiqueBrowser',
 		'rules'

@@ -19,7 +19,7 @@ I test that the inspector prints the values of its nodes once, instead of once f
 "
 Class {
 	#name : 'StInspectorNodeStringValueTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'printCounterClass'
 	],

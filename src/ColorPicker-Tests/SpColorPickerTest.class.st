@@ -1,6 +1,6 @@
 Class {
 	#name : 'SpColorPickerTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'colorPickerPresenter'
 	],

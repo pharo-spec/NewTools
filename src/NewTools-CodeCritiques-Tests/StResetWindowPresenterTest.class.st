@@ -3,7 +3,7 @@ A StResetWindowPresenterTest is a test class for testing the behaivor of StReset
 "
 Class {
 	#name : 'StResetWindowPresenterTest',
-	#superclass : 'TestCase',
+	#superclass : 'SpBaseTest',
 	#instVars : [
 		'resetWindow'
 	],
