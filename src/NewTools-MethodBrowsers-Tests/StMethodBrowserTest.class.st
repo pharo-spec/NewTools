@@ -367,7 +367,7 @@ StMethodBrowserTest >> testWindowTitleWithFilterRatio [
 { #category : 'tests' }
 StMethodBrowserTest >> testSearchedStringWithColonInSourceExpression [
 
-	| browser source |
+	| source |
 	browser := StMethodBrowser new.
 	source := 'foo ^ col at: i'.
 	self assert: (browser searchedString: 'col at: i' in: source) equals: (7 to: 15).
@@ -377,7 +377,6 @@ StMethodBrowserTest >> testSearchedStringWithColonInSourceExpression [
 { #category : 'tests' }
 StMethodBrowserTest >> testSearchedStringMultiKeywordSelector [
 
-	| browser |
 	browser := StMethodBrowser new.
 	self assert: (browser searchedString: 'at:put:' in: 'foo ^ col at: 1 put: 2') equals: (11 to: 20).
 	self assert: (browser searchedString: 'at:missing:' in: 'foo ^ col at: 1') equals: (0 to: 0)
