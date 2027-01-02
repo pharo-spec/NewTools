@@ -4,8 +4,8 @@ I wrap a StPackageEntry entry name, then later use PackageOrganizer to look for 
 Class {
 	#name : 'StHistoryPackageEntry',
 	#superclass : 'StHistoryEntry',
-	#category : 'NewTools-Spotter-Entries',
-	#package : 'NewTools-Spotter',
+	#category : 'NewTools-Spotter-Processors-Entries',
+	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Entries'
 }
 

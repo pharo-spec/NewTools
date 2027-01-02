@@ -9,6 +9,12 @@ Class {
 	#tag : 'Pulse'
 }
 
+{ #category : 'accessing' }
+StPulseTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
 { #category : 'private' }
 StPulseTest >> candidatesFor: aString in: aPage [
 
@@ -92,15 +98,15 @@ StPulseTest >> testFilterAppliesToTheNextResults [
 	| entries |
 	entries := self entriesOn: {
 		           Point.
-		           Rectangle }.
+		           StPulse }.
 	pulse updateResultListWith: entries copy.
-	pulse filterPresenter text: 'rect'.
-	entries add: (StClassEntry on: RectangleTest).
+	pulse filterPresenter text: 'pulse'.
+	entries add: (StClassEntry on: StPulseTest).
 	pulse extendResultListWith: entries.
 
 	self assert: (pulse listPresenter items collect: [ :each | each content ] as: Array) equals: {
-		Rectangle.
-		RectangleTest }
+		StPulse.
+		StPulseTest }
 ]
 
 { #category : 'tests - filter' }
@@ -119,12 +125,12 @@ StPulseTest >> testFilterKeepsTheSelectedEntry [
 
 	pulse updateResultListWith: (self entriesOn: {
 		 Point.
-		 RectangleTest.
-		 Rectangle }).
+		 StPulseTest.
+		 StPulse }).
 	pulse listPresenter selectIndex: 3.
-	pulse filterPresenter text: 'rect'.
+	pulse filterPresenter text: 'pulse'.
 
-	self assert: pulse listPresenter selectedItem content equals: Rectangle
+	self assert: pulse listPresenter selectedItem content equals: StPulse
 ]
 
 { #category : 'tests' }
@@ -229,8 +235,9 @@ StPulseTest >> testPreviousPageStopsAtTheFirstResult [
 { #category : 'running' }
 StPulseTest >> testSearchingAllTypeOfCandidates [
 
-	| window candidates |
+	| otherWindow window candidates |
 	[
+		otherWindow := SpLabelPresenter new open.
 		window := pulse open.
 		candidates := self candidatesFor: 'Test' in: pulse environmentContext.
 		self assert: candidates first categoryLabel equals: 'class'.
@@ -245,7 +252,9 @@ StPulseTest >> testSearchingAllTypeOfCandidates [
 		self assert: candidates first categoryLabel equals: 'window'.
 
 		candidates := self candidatesFor: '' in: pulse toolsContext.
-		self assert: candidates first categoryLabel equals: 'menu' ] ensure: [ window close ]
+		self assert: candidates first categoryLabel equals: 'menu' ] ensure: [
+		window close.
+		otherWindow close ]
 ]
 
 { #category : 'tests' }

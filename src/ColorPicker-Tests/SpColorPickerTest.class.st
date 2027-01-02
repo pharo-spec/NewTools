@@ -8,6 +8,12 @@ Class {
 	#package : 'ColorPicker-Tests'
 }
 
+{ #category : 'accessing' }
+SpColorPickerTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
 { #category : 'running' }
 SpColorPickerTest >> setUp [
 

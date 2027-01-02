@@ -191,7 +191,7 @@ StSpotter class >> openWithText: aText [
 		spotter isVisible ifTrue: [
 			searchText := spotter searchText text.
 			self reset.
-			^ StFinderPresenter openWithText: searchText ] ].
+			^ (self currentApplication toolNamed: #finder) openWithText: searchText ] ].
 	
 	spotter := self newWithText: aText.
 	^ spotter openModal
@@ -663,7 +663,7 @@ StSpotter >> nextSelectablePresenter: selectedPresenter oldPresenters: oldPresen
 StSpotter >> openFinder [
 
 	self window close.
-	StFinderPresenter open. 
+	(self application toolNamed: #finder) open
 ]
 
 { #category : 'private' }

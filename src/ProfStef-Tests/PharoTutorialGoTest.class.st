@@ -9,6 +9,12 @@ Class {
 	#tag : 'Tests'
 }
 
+{ #category : 'accessing' }
+PharoTutorialGoTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
 { #category : 'running' }
 PharoTutorialGoTest >> tearDown [
 	ProfStef default close.

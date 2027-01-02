@@ -1,6 +1,6 @@
 Extension { #name : 'Date' }
 
-{ #category : '*NewTools-Epicea' }
+{ #category : '*NewTools-Core' }
 Date >> epiceaBrowsersAsString [
 
 	| numberOfDaysAgo |

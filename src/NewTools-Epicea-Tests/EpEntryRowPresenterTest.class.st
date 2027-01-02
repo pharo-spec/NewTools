@@ -11,6 +11,12 @@ Class {
 }
 
 { #category : 'accessing' }
+EpEntryRowPresenterTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
+{ #category : 'accessing' }
 EpEntryRowPresenterTest >> headRow [
 	"Answer the row of the last logged event."
 

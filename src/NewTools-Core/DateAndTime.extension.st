@@ -1,6 +1,6 @@
 Extension { #name : 'DateAndTime' }
 
-{ #category : '*NewTools-Epicea' }
+{ #category : '*NewTools-Core' }
 DateAndTime >> epiceaBrowsersAsString [
 
 	^ String streamContents: [ :stream |

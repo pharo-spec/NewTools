@@ -150,7 +150,7 @@ EpDashboardPresenter >> monitor: anEpMonitor [
 { #category : 'actions' }
 EpDashboardPresenter >> openSettingsBrowser [
 
-	(StSettingsBrowser newApplication: self application)
+	((self application toolNamed: #settingsBrowser) newApplication: self application)
 		selectPath: #( tools epicea );
 		open
 ]

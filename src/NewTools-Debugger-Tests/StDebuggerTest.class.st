@@ -683,19 +683,19 @@ StDebuggerTest >> testDynamicVariableEvaluation [
 	self assert: activeProcess isActive.
 		
 	"The debugged process holds the dynamic variable value"
-	self assert: (debuggedProcess psValueAt: TestDynamicVariable soleInstance index) equals: 42.
+	self assert: (debuggedProcess psValueAt: StDynamicVariableForTests soleInstance index) equals: 42.
 		
 	"The standard code presenters evaluates code from the active process"	
 	self
 		assert: (SpCodePresenter basicNew
-				 evaluate: 'TestDynamicVariable value'
+				 evaluate: 'StDynamicVariableForTests value'
 				 onCompileError: [  ]
 				 onError: [ :e |  ])
 		equals: nil.
 	"The debugger code presenters evaluates code from the debugged process"
 	self
 		assert: (debugger code
-				 evaluate: 'TestDynamicVariable value'
+				 evaluate: 'StDynamicVariableForTests value'
 				 onCompileError: [  ]
 				 onError: [ :e |  ])
 		equals: 42

@@ -9,6 +9,12 @@ Class {
 	#tag : 'Tests'
 }
 
+{ #category : 'accessing' }
+PharoTutorialGoOnMockTutorialTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
 { #category : 'running' }
 PharoTutorialGoOnMockTutorialTest >> setUp [
 	super setUp.

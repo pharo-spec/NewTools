@@ -162,7 +162,7 @@ StFileBrowserSettings class >> scriptOpenSettings [
 	"Opens the settings browser on the File Browser settings, as the settings button of the file dialogs does."
 
 	<example>
-	^ (StSettingsBrowser newApplication: StPharoApplication current)
+	^ ((StPharoApplication current toolNamed: #settingsBrowser) newApplication: StPharoApplication current)
 		  selectPath: #( tools fileBrowser );
 		  open
 ]

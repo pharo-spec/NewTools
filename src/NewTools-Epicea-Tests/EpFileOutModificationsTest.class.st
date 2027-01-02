@@ -13,6 +13,12 @@ Class {
 }
 
 { #category : 'accessing' }
+EpFileOutModificationsTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
+{ #category : 'accessing' }
 EpFileOutModificationsTest >> chunkExporter [
 
 	^ chunkExporter

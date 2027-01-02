@@ -10,6 +10,12 @@ Class {
 	#package : 'NewTools-WindowManager-Tests'
 }
 
+{ #category : 'accessing' }
+SpClosedWindowListPresenterTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
 { #category : 'running' }
 SpClosedWindowListPresenterTest >> setUp [
 

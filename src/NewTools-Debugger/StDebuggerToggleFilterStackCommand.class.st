@@ -4,8 +4,9 @@ I toggle the stack filtering in the debugger on and off, and I trigger a debugge
 Class {
 	#name : 'StDebuggerToggleFilterStackCommand',
 	#superclass : 'StDebuggerCommand',
-	#category : 'NewTools-Debugger-Commands',
-	#package : 'NewTools-Debugger-Commands'
+	#category : 'NewTools-Debugger-Model',
+	#package : 'NewTools-Debugger',
+	#tag : 'Model'
 }
 
 { #category : 'default' }

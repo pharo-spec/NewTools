@@ -1,8 +1,8 @@
 Class {
 	#name : 'StMorphicDebugSessionTest',
 	#superclass : 'TestCase',
-	#category : 'NewTools-Debugger-Morphic',
-	#package : 'NewTools-Debugger-Morphic'
+	#category : 'NewTools-Debugger-Tests',
+	#package : 'NewTools-Debugger-Tests'
 }
 
 { #category : 'utilities' }

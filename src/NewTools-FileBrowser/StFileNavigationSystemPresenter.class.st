@@ -122,7 +122,7 @@ StFileNavigationSystemPresenter >> columns: aCollectionOfColumns [
 StFileNavigationSystemPresenter >> configButtonAction [
 
 	configButton action: [
-		(StSettingsBrowser newApplication: self application)
+		((self application toolNamed: #settingsBrowser) newApplication: self application)
 			selectPath: #(tools fileBrowser);
 			open ]
 ]

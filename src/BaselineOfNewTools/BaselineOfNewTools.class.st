@@ -16,97 +16,122 @@ BaselineOfNewTools >> baseline: spec [
 			spec preLoadDoIt: #preload:package:.
 			spec postLoadDoIt: #postload:package:.
 
+			spec
+				baseline: 'Compiler' with: [ spec loads: #( 'UI' ) ];
+				baseline: 'EpiceaCore' with: [
+						spec
+							className: #BaselineOfEpicea;
+							loads: #( 'Epicea' 'Hiedra' ) ];
+				baseline: 'EpiceaTests' with: [
+						spec
+							className: #BaselineOfEpicea;
+							loads: #( 'Epicea-Tests' ) ];
+				baseline: 'Compression' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'FileSystem' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'UnifiedFFI' with: [ spec loads: #( 'default' ) ];
+				baseline: 'FreeType';
+				baseline: 'Settings' with: [ spec loads: #( 'default' ) ];
+				baseline: 'Debugging' with: [ spec loads: #( 'Core' 'Utils' ) ];
+				baseline: 'DebuggingTests' with: [
+						spec
+							className: #BaselineOfDebugging;
+							loads: #( 'Tests' ) ];
+				baseline: 'DebugPoints' with: [ spec loads: #( 'Tools' ) ];
+				baseline: 'Fuel' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'HeuristicCompletion' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'Monticello' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'Manifest' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'Fonts';
+				baseline: 'Beacon' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'TaskIt' with: [ spec loads: #( 'TaskIt' ) ];
+				baseline: 'Reflectivity';
+				baseline: 'ZincHTTP' with: [ spec loads: #( 'Core' ) ].
+
+			self spec2: spec.
 			self sindarin: spec.
+			self roassal: spec.
 			self chest: spec.
 			self graphAlgorithms: spec.
 			self scopes: spec.
 
 			spec
-				package: 'NewTools-Core';
-				package: 'NewTools-Core-Tests' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'NewTools-Morphic';
+				package: 'NewTools-Core' with: [ spec requires: #( 'Spec2' ) ];
+				package: 'NewTools-Core-Tests' with: [ spec requires: #( 'NewTools-Core' 'Spec2Tests' ) ];
+				package: 'NewTools-Morphic' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Gtk';
 				"Basic tools (inherited from Spec)"package: 'NewTools-Refactoring-Commands' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Refactoring-Commands-Tests' with: [ spec requires: #( 'NewTools-Refactoring-Commands' ) ];
 				package: 'NewTools-MethodBrowsers'
-				with: [ spec requires: #( 'NewTools-Core' 'NewTools-SpTextPresenterDecorators' 'NewTools-Refactoring-Commands' 'Scopes' ) ];
+				with: [ spec requires: #( 'NewTools-Core' 'NewTools-Refactoring-Commands' 'Scopes' ) ];
 				package: 'NewTools-MethodBrowsers-Tests' with: [ spec requires: #( 'NewTools-MethodBrowsers' ) ];
-				"inspector"package: 'NewTools-Inspector' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector-Extensions' ) ];
-				package: 'NewTools-Inspector-Extensions' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'NewTools-Inspector-Tests' with: [ spec requires: #( 'NewTools-Inspector' ) ];
-				"debugger"package: 'NewTools-Debugger' with: [
-						spec requires:
-								#( 'NewTools-Core' 'NewTools-Inspector' 'NewTools-Debugger-Commands' 'NewTools-Debugger-Extensions'
-								   'NewTools-SpTextPresenterDecorators' ) ];
-				package: 'NewTools-Debugger-Commands';
-				package: 'NewTools-Debugger-Extensions';
-				package: 'NewTools-Debugger-Morphic';
-				package: 'NewTools-Debugger-Tests' with: [ spec requires: #( 'NewTools-Debugger' ) ];
-				"playground"package: 'NewTools-Playground' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
-				package: 'NewTools-Playground-Tests' with: [ spec requires: #( 'NewTools-Playground' ) ];
-				"profStef"package: 'ProfStef-Core' with: [ spec requires: #( 'NewTools-Playground' ) ];
-				package: 'ProfStef-Tests' with: [ spec requires: #( 'ProfStef-Core' ) ];
-				"closed windows"package: 'NewTools-WindowManager';
-				package: 'NewTools-WindowManager-Tests' with: [ spec requires: #( 'NewTools-Core' 'NewTools-WindowManager' ) ];
-				"browser"package: 'NewTools-SystemBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
-				"system reporter"package: 'NewTools-SystemReporter' with: [ spec requires: #( 'NewTools-Core' ) ];
-				"spotter"package: 'NewTools-Spotter-Processors';
-				package: 'NewTools-Spotter' with: [
+				"inspector"package: 'NewTools-Inspector' with: [
 						spec
-							requires: #( 'NewTools-Core' 'NewTools-Spotter-Processors' );
-							includes: #( 'NewTools-Spotter-Compleshion' ) ];
-				package: 'NewTools-Spotter-Extensions' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-SettingsBrowser' ) ];
-				package: 'NewTools-Spotter-Processors-Tests' with: [ spec requires: #( 'NewTools-Spotter-Processors' ) ];
-				package: 'NewTools-Spotter-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Compleshion' ) ];
-				"Uses HeuristicCompletion-Model, which is part of Pharo"package: 'NewTools-Spotter-Compleshion'
-				with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Processors' ) ];
-				package: 'NewTools-Spotter-Compleshion-Tests'
-				with: [ spec requires: #( 'NewTools-Spotter-Compleshion' 'NewTools-Spotter-Processors-Tests' ) ];
-				package: 'NewTools-Morphic-Spotter' with: [ spec requires: #( 'NewTools-Morphic' ) ];
-				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
+							requires: #( 'NewTools-Core' 'Fonts' 'TaskIt' );
+							includes: #( 'NewTools-Inspector-Extensions' ) ];
+				package: 'NewTools-Inspector-Extensions' with: [ spec requires: #( 'NewTools-Inspector' 'Compiler' 'Fonts' 'Reflectivity' 'ZincHTTP' ) ];
+				package: 'NewTools-Inspector-Tests' with: [ spec requires: #( 'NewTools-Inspector' 'Spec2Tests' ) ];
+				"debugger"package: 'NewTools-Debugger' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'NewTools-Morphic' 'NewTools-Debugger-Commands' 'NewTools-Debugger-Extensions' 'Compiler' 'DebugPoints' 'Debugging' ) ];
+				package: 'NewTools-Debugger-Commands' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Debugger-Extensions' ) ];
+				package: 'NewTools-Debugger-Extensions' with: [ spec requires: #( 'Debugging' 'Spec2' ) ];
+				package: 'NewTools-Debugger-Morphic' with: [ spec requires: #( 'NewTools-Debugger' ) ];
+				package: 'NewTools-Debugger-Tests' with: [ spec requires: #( 'NewTools-Debugger' 'NewTools-Debugger-Morphic' 'DebuggingTests' 'Spec2Tests' ) ];
+				"playground"package: 'NewTools-Playground' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'EpiceaCore' 'ZincHTTP' ) ];
+				package: 'NewTools-Playground-Tests' with: [ spec requires: #( 'NewTools-Playground' 'Spec2Tests' ) ];
+				"profStef"package: 'ProfStef-Core' with: [ spec requires: #( 'NewTools-Playground' ) ];
+				package: 'ProfStef-Tests' with: [ spec requires: #( 'ProfStef-Core' 'Spec2Tests' ) ];
+				"closed windows"package: 'NewTools-WindowManager' with: [ spec requires: #( 'NewTools-Core' ) ];
+				package: 'NewTools-WindowManager-Tests' with: [ spec requires: #( 'NewTools-WindowManager' 'Spec2Tests' ) ];
+				"browser"package: 'NewTools-SystemBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
+				"system reporter"package: 'NewTools-SystemReporter' with: [ spec requires: #( 'NewTools-Core' 'Fonts' ) ];
+				"spotter"package: 'NewTools-Spotter-Processors' with: [ spec requires: #( 'NewTools-Core' 'HeuristicCompletion' ) ];
+				package: 'NewTools-Spotter' with: [ spec requires: #( 'NewTools-Morphic' 'NewTools-Spotter-Processors' 'NewTools-Spotter-Compleshion' 'TaskIt' ) ];
+				package: 'NewTools-Spotter-Extensions' with: [ spec requires: #( 'NewTools-Spotter' 'FileSystem' 'Monticello' ) ];
+				package: 'NewTools-Spotter-Processors-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'Spec2Tests' ) ];
+				package: 'NewTools-Spotter-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'Spec2Tests' ) ];
+				"Uses HeuristicCompletion-Model, which is part of Pharo"package: 'NewTools-Spotter-Compleshion' with: [ spec requires: #( 'NewTools-Spotter-Processors' 'HeuristicCompletion' ) ];
+				package: 'NewTools-Spotter-Compleshion-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Processors-Tests' ) ];
+				package: 'NewTools-Morphic-Spotter' with: [ spec requires: #( 'NewTools-Morphic' 'Fonts' ) ];
+				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'Compression' 'FileSystem' 'UnifiedFFI' 'ZincHTTP' ) ];
 				package: 'NewTools-FileBrowser-Morphic' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
-				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' ) ];
-				"dependency analyser"package: 'NewTools-DependencyAnalyser' with: [ spec requires: #( 'AIGraphAlgorithms' ) ];
+				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' 'Spec2Tests' ) ];
+				"dependency analyser"package: 'NewTools-DependencyAnalyser' with: [ spec requires: #( 'AIGraphAlgorithms' 'Fuel' ) ];
 				package: 'NewTools-DependencyAnalyser-Tests'
 				with: [ spec requires: #( 'NewTools-DependencyAnalyser' 'NewTools-DependencyAnalyser-Tests-Data' ) ];
 				package: 'NewTools-DependencyAnalyser-Tests-Data';
-				package: 'NewTools-DependencyAnalyser-UI' with: [ spec requires: #( 'NewTools-Core' 'NewTools-DependencyAnalyser' ) ];
-				package: 'NewTools-DependencyAnalyser-UI-Tests' with: [ spec requires: #( 'NewTools-DependencyAnalyser-UI' ) ];
+				package: 'NewTools-DependencyAnalyser-UI' with: [ spec requires: #( 'NewTools-Core' 'NewTools-DependencyAnalyser' 'FileSystem' 'Fuel' 'Manifest' ) ];
+				package: 'NewTools-DependencyAnalyser-UI-Tests' with: [ spec requires: #( 'NewTools-DependencyAnalyser-UI' 'Spec2Tests' ) ];
 				"extras"package: 'HelpCenter' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FlagBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FlagBrowser-Tests' with: [ spec requires: #( 'NewTools-FlagBrowser' ) ];
-				package: 'NewTools-FontChooser' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'NewTools-FontChooser-Tests' with: [ spec requires: #( 'NewTools-FontChooser' ) ];
-				package: 'NewTools-SpTextPresenterDecorators';
+				package: 'NewTools-FontChooser' with: [ spec requires: #( 'NewTools-Core' 'Fonts' 'FreeType' 'Settings' ) ];
+				package: 'NewTools-FontChooser-Tests' with: [ spec requires: #( 'NewTools-FontChooser' 'Spec2Tests' ) ];
 				"Debug points"package: 'NewTools-DebugPointsBrowser'
-				with: [ spec requires: #( 'NewTools-Core' 'NewTools-SpTextPresenterDecorators' ) ];
+				with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-DebugPointsBrowser-Tests' with: [ spec requires: #( 'NewTools-DebugPointsBrowser' ) ];
 				package: 'NewTools-ObjectCentricDebugPoints'
 				with: [ spec requires: #( 'NewTools-DebugPointsBrowser' 'NewTools-Inspector' 'NewTools-Debugger' ) ];
 				package: 'NewTools-ProjectLoader' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ProjectLoader-Microdown';
-				"Sindarin"package: 'NewTools-Sindarin-Commands';
-				package: 'NewTools-Sindarin-Commands-Tests' with: [ spec requires: #( 'NewTools-Sindarin-Commands'
-						   'Sindarin' ) ];
-				package: 'NewTools-Sindarin-Tools' with: [ spec requires: #( 'NewTools-Sindarin-Commands' 'Sindarin' ) ];
+				"Sindarin"package: 'NewTools-Sindarin-Commands' with: [ spec requires: #( 'NewTools-Debugger' ) ];
+				package: 'NewTools-Sindarin-Commands-Tests' with: [ spec requires: #( 'NewTools-Sindarin-Commands' 'NewTools-Debugger-Tests' 'Sindarin' ) ];
+				package: 'NewTools-Sindarin-Tools' with: [ spec requires: #( 'NewTools-Debugger' 'NewTools-Sindarin-Commands' 'Sindarin' ) ];
 				"package: 'NewTools-Sindarin-ProcessInspector' with: [ spec requires: #('NewTools-Sindarin-Commands' 'Sindarin') ];""Debugger Selector"
-				package: 'NewTools-DebuggerSelector'
-				with: [ spec requires: #( 'NewTools-SpTextPresenterDecorators' ) ];
+				package: 'NewTools-DebuggerSelector';
 				package: 'NewTools-DebuggerSelector-Tests' with: [ spec requires: #( 'NewTools-DebuggerSelector' ) ];
 				"CritiqueBrowser"package: 'NewTools-CodeCritiques' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-CodeCritiques-Tests';
 				"Window Profile"package: 'NewTools-Window-Profiles' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Window-Profiles-Tests' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Window-Profiles' ) ];
-				"Fuel"package: 'NewTools-Debugger-Fuel';
-				package: 'NewTools-Debugger-Fuel-Tests' with: [ spec requires: #( 'NewTools-Debugger-Fuel' ) ];
+				"Fuel"package: 'NewTools-Debugger-Fuel' with: [ spec requires: #( 'NewTools-Debugger' 'Fuel' ) ];
+				package: 'NewTools-Debugger-Fuel-Tests' with: [ spec requires: #( 'NewTools-Debugger-Fuel' 'NewTools-Debugger-Tests' ) ];
 				"Rewriter Tools"package: 'NewTools-RewriterTools-Backend';
 				package: 'NewTools-RewriterTools' with: [ spec requires: #( 'NewTools-Core' 'NewTools-RewriterTools-Backend' ) ];
 				package: 'NewTools-RewriterTools-Backend-Tests' with: [ spec requires: #( 'NewTools-RewriterTools-Backend' ) ];
 				package: 'NewTools-RewriterTools-Tests' with: [ spec requires: #( 'NewTools-RewriterTools' ) ];
-				"Profiler"package: 'NewTools-ProfilerUI' with: [ spec requires: #( 'NewTools-Core' 'NewTools-SpTextPresenterDecorators' ) ];
+				"Profiler"package: 'NewTools-ProfilerUI' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ProfilerUI-Tests' with: [ spec requires: #( 'NewTools-ProfilerUI' ) ];
-				"Epicea"package: 'NewTools-Epicea' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' ) ];
-				package: 'NewTools-Epicea-Tests' with: [ spec requires: #( 'NewTools-Epicea' ) ];
+				"Epicea"package: 'NewTools-Epicea' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' 'NewTools-FileBrowser' 'EpiceaCore' 'Fonts' ) ];
+				package: 'NewTools-Epicea-Tests' with: [ spec requires: #( 'NewTools-Epicea' 'EpiceaTests' 'Compiler' 'Spec2Tests' ) ];
 				"Scopes Editor"package: 'NewTools-Scopes-Editor' with: [ spec requires: #( 'NewTools-Core' 'Scopes' ) ];
 				package: 'NewTools-Scopes-Tests' with: [ spec requires: #( 'NewTools-Scopes-Editor' 'NewTools-MethodBrowsers' ) ];
 				"Finder"package: 'NewTools-Finder' with: [ spec requires: #( 'NewTools-Core' ) ];
@@ -114,17 +139,22 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-SettingsBrowser' with: [ spec requires: #( 'ColorPicker' ) ];
 				package: 'NewTools-SettingsBrowser-Tests' with: [ spec requires: #( 'NewTools-SettingsBrowser' ) ];
 				package: 'NewTools-Utils' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
-				package: 'NewTools-WelcomeBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' ) ];
-				package: 'NewTools-WelcomeBrowser-Tests' with: [ spec requires: #( 'NewTools-WelcomeBrowser' ) ];
+				package: 'NewTools-WelcomeBrowser' with: [
+						spec
+							requires: #( 'NewTools-Core' 'NewTools-Morphic' );
+							postLoadDoIt: #loadThemeImages:package: ];
+				package: 'NewTools-WelcomeBrowser-Tests' with: [ spec requires: #( 'NewTools-WelcomeBrowser' 'Spec2Tests' ) ];
 				package: 'NewTools-ShortcutsBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ShortcutsBrowser-Tests' with: [ spec requires: #( 'NewTools-ShortcutsBrowser' ) ];
-				package: 'NewTools-Transcript' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'NewTools-Transcript-Tests' with: [ spec requires: #( 'NewTools-Transcript' ) ];
+				package: 'NewTools-Transcript' with: [
+						spec
+							requires: #( 'NewTools-Core' 'NewTools-Inspector' 'Beacon' 'TaskIt' );
+							postLoadDoIt: #installTranscript:package: ];
+				package: 'NewTools-Transcript-Tests' with: [ spec requires: #( 'NewTools-Transcript' 'Spec2Tests' ) ];
 				"Shout UI"
 				package: 'NewTools-Shout-UI' with: [ spec requires: #( 'NewTools-Core' ) ];
-				"Houston we have a bug, ColorPicker depends on roassal! "
-				package: 'ColorPicker' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'ColorPicker-Tests' with: [ spec requires: #( ColorPicker ) ];
+				package: 'ColorPicker' with: [ spec requires: #( 'NewTools-Core' 'Roassal' ) ];
+				package: 'ColorPicker-Tests' with: [ spec requires: #( 'ColorPicker' 'Spec2Tests' ) ];
 				package: 'NewTools-ProcessBrowser' with: [ spec requires: #( 'NewTools-Core' ) ].
 
 			spec
@@ -147,7 +177,7 @@ BaselineOfNewTools >> baseline: spec [
 					   'NewTools-Spotter-Tests' 'NewTools-Spotter-Processors-Tests' );
 				group: 'SystemReporter' with: #( 'Core' 'NewTools-SystemReporter' );
 				group: 'Methods'
-				with: #( 'Core' 'NewTools-SpTextPresenterDecorators' 'NewTools-MethodBrowsers' 'NewTools-MethodBrowsers-Tests' );
+				with: #( 'Core' 'NewTools-MethodBrowsers' 'NewTools-MethodBrowsers-Tests' );
 				"Not in the image for the moment, we need a pass on them"group: 'Commands'
 				with: #( 'Core' 'NewTools-Refactoring-Commands' 'NewTools-Refactoring-Commands-Tests' );
 				group: 'CritiqueBrowser' with: #( 'NewTools-CodeCritiques' 'NewTools-CodeCritiques-Tests' );
@@ -192,11 +222,19 @@ BaselineOfNewTools >> graphAlgorithms: spec [
 	spec
 		baseline: 'AIGraphAlgorithms'
 		with: [
-		spec repository: 'github://pharo-ai/graph-algorithms:v1.2.10/src' ]
+		spec
+			repository: 'github://pharo-ai/graph-algorithms:v1.2.10/src';
+			loads: #( 'Core' ) ]
 ]
 
 { #category : 'actions' }
-BaselineOfNewTools >> loadThemeImages [
+BaselineOfNewTools >> installTranscript: loader package: packageSpec [
+
+	(self classNamed: #StThreadSafeTranscript) installThreadSafeAsTranscript
+]
+
+{ #category : 'actions' }
+BaselineOfNewTools >> loadThemeImages: loader package: packageSpec [
 
 	| themeClass location |
 	themeClass := self class environment classNamed: #StWelcomeTheme.
@@ -235,10 +273,6 @@ BaselineOfNewTools >> packageRepositoryURLForSpec: spec [
 BaselineOfNewTools >> postload: loader package: packageSpec [
 
 	MCMethodDefinition initializersEnabled: initializersEnabled.
-	StThreadSafeTranscript installThreadSafeAsTranscript.
-	self loadThemeImages.
-
-	
 ]
 
 { #category : 'actions' }
@@ -262,6 +296,18 @@ BaselineOfNewTools >> repositoryLocation [
 
 	^ locationFromIceberg ifNil: [
 		  self packageRepository directory asFileReference parent ]
+]
+
+{ #category : 'external projects' }
+BaselineOfNewTools >> roassal: spec [
+
+	spec baseline: 'Roassal' with: [
+		spec
+			repository: (self class environment
+						 at: #BaselineOfPharo
+						 ifPresent: [ :baseline | baseline roassalRepository ]
+						 ifAbsent: [ 'github://pharo-graphics/Roassal:Pharo15/src' ]);
+			loads: #( 'Base' ) ]
 ]
 
 { #category : 'external projects' }
@@ -289,6 +335,29 @@ BaselineOfNewTools >> sindarin: spec [
 
 	spec baseline: 'Sindarin' with: [
 		spec
-			repository: (self classNamed: #BaselineOfPharo) scriptableDebuggerRepository;
+			repository: (self class environment
+						 at: #BaselineOfPharo
+						 ifPresent: [ :baseline | baseline scriptableDebuggerRepository ]
+						 ifAbsent: [ 'github://pharo-spec/ScriptableDebugger:Pharo15/src' ]);
 			loads: 'default' ]
+]
+
+{ #category : 'external projects' }
+BaselineOfNewTools >> spec2: spec [
+
+	| repository |
+	repository := self class environment
+		              at: #BaselineOfPharo
+		              ifPresent: [ :baseline | baseline specRepository ]
+		              ifAbsent: [ 'github://pharo-spec/Spec:Pharo15/src' ].
+	spec
+		baseline: 'Spec2' with: [
+				spec
+					repository: repository;
+					loads: #( 'Code' ) ];
+		baseline: 'Spec2Tests' with: [
+				spec
+					className: #BaselineOfSpec2;
+					repository: repository;
+					loads: #( 'Tests' ) ]
 ]

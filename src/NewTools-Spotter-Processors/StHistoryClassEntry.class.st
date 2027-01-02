@@ -4,8 +4,8 @@ I wrap a Class or Trait entry, and store its content printString, then later usi
 Class {
 	#name : 'StHistoryClassEntry',
 	#superclass : 'StHistoryEntry',
-	#category : 'NewTools-Spotter-Entries',
-	#package : 'NewTools-Spotter',
+	#category : 'NewTools-Spotter-Processors-Entries',
+	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Entries'
 }
 

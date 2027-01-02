@@ -118,7 +118,7 @@ StWelcomeSetupPresenter >> newThemePresenter: aTheme [
 { #category : 'actions' }
 StWelcomeSetupPresenter >> openSettingsBrowser [
 
-	(StSettingsBrowser newApplication: self application) open
+	((self application toolNamed: #settingsBrowser) newApplication: self application) open
 ]
 
 { #category : 'private' }

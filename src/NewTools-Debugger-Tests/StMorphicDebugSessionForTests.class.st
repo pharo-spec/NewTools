@@ -7,8 +7,8 @@ Class {
 	#instVars : [
 		'newUIProcessSpawned'
 	],
-	#category : 'NewTools-Debugger-Morphic',
-	#package : 'NewTools-Debugger-Morphic'
+	#category : 'NewTools-Debugger-Tests',
+	#package : 'NewTools-Debugger-Tests'
 }
 
 { #category : 'process' }
