@@ -163,31 +163,12 @@ StMethodListPresenter >> defaultScopes [
 
 { #category : 'private - actions' }
 StMethodListPresenter >> doBrowseHistory [
+	"Iceberg gives the tool. I ask the registry, so that I do not depend on Iceberg"
 
-	| browserClass packageName repositoriesWithPackage repository |
-	packageName := self selectedMethod package name.
-	repositoriesWithPackage := IceRepository registry select: [ :repo | repo includesPackageNamed: packageName ].
+	self application tools using: #commitHistory do: [ :tool |
+			^ tool browseHistoryOf: self selectedMethod application: self application ].
 
-	repositoriesWithPackage ifEmpty: [
-			self application inform: 'No repositories include package ' , packageName.
-			^ self ].
-
-	repository := repositoriesWithPackage size > 1
-		              ifTrue: [
-				              SpSelectDialog new
-					              application: self application;
-					              title: 'Choose a repository';
-					              message: 'Please select the repository for package ' , packageName;
-					              items: repositoriesWithPackage;
-					              display: [ :each | each name ];
-					              openModal ]
-		              ifFalse: [ repositoriesWithPackage anyOne ].
-
-	repository ifNil: [ ^ self ].
-
-	self flag: #pharoTodo.
-	browserClass := #IceTipVersionHistoryBrowser asClassInEnvironment: self class environment.
-	(browserClass onRepository: repository method: self selectedMethod) open
+	self application inform: 'There is no tool to browse the commit history'
 ]
 
 { #category : 'private - actions' }
