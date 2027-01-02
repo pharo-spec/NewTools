@@ -42,5 +42,5 @@ StRemoveMethodsCommand >> canBeExecuted [
 { #category : 'executing' }
 StRemoveMethodsCommand >> execute [
 
-	(ReRemoveMethodDriver new scopes: context owner allScopes methods: context selectedMethods) runRefactoring
+	((ReRemoveMethodDriver newApplication: self application) scopes: context owner allScopes methods: context selectedMethods) runRefactoring
 ]

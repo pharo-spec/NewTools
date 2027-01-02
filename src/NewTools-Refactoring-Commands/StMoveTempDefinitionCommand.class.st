@@ -37,7 +37,7 @@ StMoveTempDefinitionCommand >> canBeExecuted [
 { #category : 'executing' }
 StMoveTempDefinitionCommand >> prepareDriver [
 
-	^ ReMoveTemporaryDefinitionDriver new
+	^ (ReMoveTemporaryDefinitionDriver newApplication: self application)
 		  sourceNode: self codePresenter selectedNode;
 		  method: self codePresenter selectedMethod;
 		  scopes: context allScopes;

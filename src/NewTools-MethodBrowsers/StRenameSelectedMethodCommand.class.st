@@ -44,7 +44,7 @@ StRenameSelectedMethodCommand >> canBeExecuted [
 { #category : 'executing' }
 StRenameSelectedMethodCommand >> execute [
 
-	(ReRenameMethodDriver new
+	((ReRenameMethodDriver newApplication: self application)
 			scopes: context allScopes 
 			model: (RBNamespace onEnvironment: context allScopes first)
 			renameMethodSignature: context selectedMethod 

@@ -35,7 +35,7 @@ StClyMessageListPresenter >> connectPresenters [
 { #category : 'private - actions' }
 StClyMessageListPresenter >> doRemoveMethod [
 
-	(ReRemoveMethodDriver new
+	((ReRemoveMethodDriver newApplication: self application)
 		scopes: self scopes
 		methods: { self selectedMethod }) 
 		runRefactoring	

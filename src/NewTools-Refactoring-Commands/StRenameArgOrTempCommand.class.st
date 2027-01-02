@@ -49,7 +49,7 @@ StRenameArgOrTempCommand >> canBeExecuted [
 { #category : 'executing' }
 StRenameArgOrTempCommand >> prepareDriver [
 
-	^ ReRenameArgumentOrTemporaryDriver new
+	^ (ReRenameArgumentOrTemporaryDriver newApplication: self application)
 		  sourceNode: self codePresenter selectedNode;
 		  method: self codePresenter interactionModel method;
 		  scopes: context allScopes;
