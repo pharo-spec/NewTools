@@ -143,9 +143,8 @@ StDebuggerContext >> printOn: aStream [
 { #category : 'accessing' }
 StDebuggerContext >> receiver [
 
-	^ self context home
-		  ifNotNil: [ :home | home receiver ]
-		  ifNil: [ self context receiver ]
+	^ self context receiver ifNil: [
+		  self context home ifNotNil: [ :home | home receiver ] ]
 ]
 
 { #category : 'nodes' }

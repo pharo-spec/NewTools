@@ -307,3 +307,17 @@ StDebuggerContextTest >> testThisContextNode [
 	self assert: node key equals: 'thisContext'.
 	self assert: node rawValue identicalTo: ctx
 ]
+
+{ #category : 'tests' }
+StDebuggerContextTest >> testReceiverPrefersContextReceiverWhenOuterContextIsNil [
+
+	| block ctx dContext |
+	block := [ 42 ].
+	ctx := Context
+		sender: nil
+		receiver: 1 @ 2
+		method: block compiledBlock
+		arguments: #().
+	dContext := StDebuggerContext new context: ctx.
+	self assert: dContext receiver equals: 1 @ 2
+]

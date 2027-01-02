@@ -1289,9 +1289,7 @@ StDebugger >> stackSelectionMethodSelectorContext [
 { #category : 'commands - support' }
 StDebugger >> stackSelectionReceiver [
 
-	^ self selectedContext home
-		  ifNotNil: [ :home | home receiver ]
-		  ifNil: [ self selectedContext receiver ]
+	^ (StDebuggerContext new context: self selectedContext) receiver
 ]
 
 { #category : 'commands - support' }
