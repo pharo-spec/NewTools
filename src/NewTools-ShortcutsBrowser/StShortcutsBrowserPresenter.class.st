@@ -83,13 +83,14 @@ StShortcutsBrowserPresenter >> defaultLayout [
 	^ SpBoxLayout newTopToBottom
 		  spacing: 6;
 		  add: (SpBoxLayout newLeftToRight
+				   spacing: 5;
 				   add: 'Filter scopes' expand: false;
 				   add: categoryList;
 				   yourself)
 		  expand: false;
 		  add: inputPresenter expand: false;
 		  add: shortcutTable;
-		  add: actionBar withConstraints: [ :c | c height: 25 ];
+		  add: actionBar expand: false;
 		  yourself
 ]
 

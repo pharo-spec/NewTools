@@ -18,7 +18,7 @@ Class {
 StFinderEnvironmentBar >> defaultLayout [
 
 	^ SpBoxLayout newLeftToRight
-		  spacing: 2;
+		  spacing: 5;
 		  vAlignCenter;
 		  add: statusLabel withConstraints: [ :constraints |
 				constraints expand: false ];
