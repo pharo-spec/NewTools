@@ -4,9 +4,9 @@ I am a source that shows all the entries in the spotter history.
 Class {
 	#name : 'StHistorySource',
 	#superclass : 'StCollectionBasedSource',
-	#category : 'NewTools-Spotter-Processors-Processors',
-	#package : 'NewTools-Spotter-Processors',
-	#tag : 'Processors'
+	#category : 'NewTools-Spotter-Model',
+	#package : 'NewTools-Spotter',
+	#tag : 'Model'
 }
 
 { #category : 'default-settings' }

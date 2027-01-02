@@ -13,8 +13,8 @@ Class {
 	#instVars : [
 		'contentString'
 	],
-	#category : 'NewTools-Spotter-Entries',
-	#package : 'NewTools-Spotter',
+	#category : 'NewTools-Spotter-Processors-Entries',
+	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Entries'
 }
 

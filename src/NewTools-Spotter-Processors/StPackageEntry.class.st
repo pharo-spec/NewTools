@@ -4,8 +4,8 @@ I wrap a RPackage entry, to modify its behavior if required for the class
 Class {
 	#name : 'StPackageEntry',
 	#superclass : 'StEntry',
-	#category : 'NewTools-Spotter-Entries',
-	#package : 'NewTools-Spotter',
+	#category : 'NewTools-Spotter-Processors-Entries',
+	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Entries'
 }
 

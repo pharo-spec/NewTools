@@ -4,8 +4,8 @@ I wrap a World menu entry, to modify its behavior if required for the spotter
 Class {
 	#name : 'StWorldMenuEntry',
 	#superclass : 'StEntry',
-	#category : 'NewTools-Spotter-Entries',
-	#package : 'NewTools-Spotter',
+	#category : 'NewTools-Spotter-Processors-Entries',
+	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Entries'
 }
 

@@ -4,8 +4,8 @@ I wrap a CompiledMethod entry, and store its content printString, then later usi
 Class {
 	#name : 'StHistoryMethodEntry',
 	#superclass : 'StHistoryEntry',
-	#category : 'NewTools-Spotter-Entries',
-	#package : 'NewTools-Spotter',
+	#category : 'NewTools-Spotter-Processors-Entries',
+	#package : 'NewTools-Spotter-Processors',
 	#tag : 'Entries'
 }
 

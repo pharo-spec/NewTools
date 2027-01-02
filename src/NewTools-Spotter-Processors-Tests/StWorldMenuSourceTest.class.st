@@ -5,6 +5,12 @@ Class {
 	#package : 'NewTools-Spotter-Processors-Tests'
 }
 
+{ #category : 'accessing' }
+StWorldMenuSourceTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
 { #category : 'asserting' }
 StWorldMenuSourceTest >> assertResultsIncludesMenuEntry: aString [ 
 	
@@ -69,10 +75,10 @@ StWorldMenuSourceTest >> testSearchingSaIncludesSaveAndSaveAs [
 ]
 
 { #category : 'tests' }
-StWorldMenuSourceTest >> testSearchingSettingsFindsTheCorrectEntry [
+StWorldMenuSourceTest >> testSearchingSpotterFindsTheCorrectEntry [
 
-	self runForText: 'settings'.
-	self assertResultsIncludesMenuEntry: 'Settings'
+	self runForText: 'spotter'.
+	self assertResultsIncludesMenuEntry: 'Spotter'
 ]
 
 { #category : 'tests' }

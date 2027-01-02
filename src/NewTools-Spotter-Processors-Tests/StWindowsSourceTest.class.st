@@ -10,6 +10,12 @@ Class {
 	#package : 'NewTools-Spotter-Processors-Tests'
 }
 
+{ #category : 'accessing' }
+StWindowsSourceTest class >> resources [
+
+	^ { SpWorldResource }
+]
+
 { #category : 'running' }
 StWindowsSourceTest >> setUp [
 

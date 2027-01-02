@@ -192,7 +192,7 @@ StPulse class >> openWithText: aText page: index [
 		pulse isVisible ifTrue: [
 			searchText := pulse searchPresenter text.
 			self reset.
-			^ StFinderPresenter openWithText: searchText ] ].
+			^ (self currentApplication toolNamed: #finder) openWithText: searchText ] ].
 	
 	pulse := self newWithText: aText asString.
 	pulse selectPage: index.
