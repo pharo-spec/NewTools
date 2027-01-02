@@ -969,23 +969,19 @@ StMethodBrowser >> searchedString: searchedString in: aString [
 	lowerSearch := searchedString asLowercase.
 	interval := 0 to: 0.
 
-	(lowerSearch includes: $:)
-		ifTrue: [
-				| list |
-				list := lowerSearch substrings: ':'.
-				list size = 1
-					ifTrue: [
-							firstIndex := self findFirstOccurrenceOf: lowerSearch in: lowerString.
-							firstIndex isZero ifFalse: [ interval := firstIndex to: firstIndex + searchedString size - 1 ] ]
-					ifFalse: [
-							| lastIndex |
-							firstIndex := self findFirstOccurrenceOf: list first , ':' in: lowerString.
-							firstIndex > 0 ifTrue: [
-									lastIndex := lowerString findString: list last , ':' startingAt: firstIndex + (list first size - 1).
-									interval := firstIndex to: lastIndex + list last size ] ] ]
-		ifFalse: [
-				firstIndex := self findFirstOccurrenceOf: lowerSearch in: lowerString.
-				firstIndex > 0 ifTrue: [ interval := firstIndex to: firstIndex + searchedString size - 1 ] ].
+	firstIndex := self findFirstOccurrenceOf: lowerSearch in: lowerString.
+	firstIndex > 0 ifTrue: [
+		^ firstIndex to: firstIndex + searchedString size - 1 ].
+
+	((lowerSearch includes: $:) and: [ lowerSearch last = $: ]) ifTrue: [
+		| list |
+		list := lowerSearch substrings: ':'.
+		list size > 1 ifTrue: [
+			| lastIndex |
+			firstIndex := self findFirstOccurrenceOf: list first , ':' in: lowerString.
+			firstIndex > 0 ifTrue: [
+				lastIndex := lowerString findString: list last , ':' startingAt: firstIndex + list first size.
+				lastIndex > 0 ifTrue: [ interval := firstIndex to: lastIndex + list last size ] ] ] ].
 	^ interval
 ]
 
