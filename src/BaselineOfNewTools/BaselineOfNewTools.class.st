@@ -36,7 +36,7 @@ BaselineOfNewTools >> baseline: spec [
 						spec
 							className: #BaselineOfDebugging;
 							loads: #( 'Tests' ) ];
-				baseline: 'DebugPoints' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'DebugPoints' with: [ spec loads: #( 'Tools' ) ];
 				baseline: 'Fuel' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'Fonts';
 				baseline: 'Beacon' with: [ spec loads: #( 'Core' ) ];
