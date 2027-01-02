@@ -16,23 +16,42 @@ BaselineOfNewTools >> baseline: spec [
 			spec preLoadDoIt: #preload:package:.
 			spec postLoadDoIt: #postload:package:.
 
+			spec
+				baseline: 'Collections' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'Commander2' with: [ spec loads: #( 'ui' ) ];
+				baseline: 'Compiler' with: [ spec loads: #( 'UI' ) ];
+				baseline: 'EpiceaCore' with: [
+						spec
+							className: #BaselineOfEpicea;
+							loads: #( 'Epicea' ) ];
+				baseline: 'Fonts';
+				baseline: 'Beacon' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'TaskIt' with: [ spec loads: #( 'TaskIt' ) ];
+				baseline: 'Reflectivity';
+				baseline: 'ZincHTTP' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'SUnit' with: [ spec loads: #( 'Core' ) ].
+
+			self spec2: spec.
 			self sindarin: spec.
 			self chest: spec.
 			self graphAlgorithms: spec.
 
 			spec
-				package: 'NewTools-Core';
-				package: 'NewTools-Core-Tests' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'NewTools-Morphic';
+				package: 'NewTools-Core' with: [ spec requires: #( 'Spec2' ) ];
+				package: 'NewTools-Core-Tests' with: [ spec requires: #( 'NewTools-Core' 'Spec2Tests' ) ];
+				package: 'NewTools-Morphic' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Gtk';
 				"Basic tools (inherited from Spec)"package: 'NewTools-Refactoring-Commands' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Refactoring-Commands-Tests' with: [ spec requires: #( 'NewTools-Refactoring-Commands' ) ];
 				package: 'NewTools-MethodBrowsers'
 				with: [ spec requires: #( 'NewTools-Core' 'NewTools-Refactoring-Commands' ) ];
 				package: 'NewTools-MethodBrowsers-Tests' with: [ spec requires: #( 'NewTools-MethodBrowsers' ) ];
-				"inspector"package: 'NewTools-Inspector' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector-Extensions' ) ];
-				package: 'NewTools-Inspector-Extensions' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'NewTools-Inspector-Tests' with: [ spec requires: #( 'NewTools-Inspector' ) ];
+				"inspector"package: 'NewTools-Inspector' with: [
+						spec
+							requires: #( 'NewTools-Core' 'Fonts' 'TaskIt' );
+							includes: #( 'NewTools-Inspector-Extensions' ) ];
+				package: 'NewTools-Inspector-Extensions' with: [ spec requires: #( 'NewTools-Inspector' 'Compiler' 'Fonts' 'Reflectivity' 'ZincHTTP' ) ];
+				package: 'NewTools-Inspector-Tests' with: [ spec requires: #( 'NewTools-Inspector' 'Spec2Tests' ) ];
 				"debugger"package: 'NewTools-Debugger' with: [
 						spec requires:
 								#( 'NewTools-Core' 'NewTools-Inspector' 'NewTools-Debugger-Commands' 'NewTools-Debugger-Extensions' ) ];
@@ -40,12 +59,12 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-Debugger-Extensions';
 				package: 'NewTools-Debugger-Morphic';
 				package: 'NewTools-Debugger-Tests' with: [ spec requires: #( 'NewTools-Debugger' ) ];
-				"playground"package: 'NewTools-Playground' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
-				package: 'NewTools-Playground-Tests' with: [ spec requires: #( 'NewTools-Playground' ) ];
+				"playground"package: 'NewTools-Playground' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'EpiceaCore' 'ZincHTTP' ) ];
+				package: 'NewTools-Playground-Tests' with: [ spec requires: #( 'NewTools-Playground' 'Spec2Tests' ) ];
 				"profStef"package: 'ProfStef-Core' with: [ spec requires: #( 'NewTools-Playground' ) ];
-				package: 'ProfStef-Tests' with: [ spec requires: #( 'ProfStef-Core' ) ];
-				"closed windows"package: 'NewTools-WindowManager';
-				package: 'NewTools-WindowManager-Tests' with: [ spec requires: #( 'NewTools-Core' 'NewTools-WindowManager' ) ];
+				package: 'ProfStef-Tests' with: [ spec requires: #( 'ProfStef-Core' 'Spec2Tests' ) ];
+				"closed windows"package: 'NewTools-WindowManager' with: [ spec requires: #( 'NewTools-Core' ) ];
+				package: 'NewTools-WindowManager-Tests' with: [ spec requires: #( 'NewTools-WindowManager' 'Spec2Tests' ) ];
 				"browser"package: 'NewTools-SystemBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
 				"system reporter"package: 'NewTools-SystemReporter' with: [ spec requires: #( 'NewTools-Core' ) ];
 				"spotter"package: 'NewTools-Spotter-Processors';
@@ -118,12 +137,18 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-SettingsBrowser' with: [ spec requires: #( 'ColorPicker' ) ];
 				package: 'NewTools-SettingsBrowser-Tests' with: [ spec requires: #( 'NewTools-SettingsBrowser' ) ];
 				package: 'NewTools-Utils' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
-				package: 'NewTools-WelcomeBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' ) ];
+				package: 'NewTools-WelcomeBrowser' with: [
+						spec
+							requires: #( 'NewTools-Core' 'NewTools-Morphic' );
+							postLoadDoIt: #loadThemeImages:package: ];
 				package: 'NewTools-WelcomeBrowser-Tests' with: [ spec requires: #( 'NewTools-WelcomeBrowser' ) ];
 				package: 'NewTools-ShortcutsBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ShortcutsBrowser-Tests' with: [ spec requires: #( 'NewTools-ShortcutsBrowser' ) ];
-				package: 'NewTools-Transcript' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'NewTools-Transcript-Tests' with: [ spec requires: #( 'NewTools-Transcript' ) ];
+				package: 'NewTools-Transcript' with: [
+						spec
+							requires: #( 'NewTools-Core' 'NewTools-Inspector' 'Beacon' 'TaskIt' );
+							postLoadDoIt: #installTranscript:package: ];
+				package: 'NewTools-Transcript-Tests' with: [ spec requires: #( 'NewTools-Transcript' 'Spec2Tests' ) ];
 				"Shout UI"
 				package: 'NewTools-Shout-UI' with: [ spec requires: #( 'NewTools-Core' ) ];
 				"Houston we have a bug, ColorPicker depends on roassal! "
@@ -201,7 +226,13 @@ BaselineOfNewTools >> graphAlgorithms: spec [
 ]
 
 { #category : 'actions' }
-BaselineOfNewTools >> loadThemeImages [
+BaselineOfNewTools >> installTranscript: loader package: packageSpec [
+
+	(self classNamed: #StThreadSafeTranscript) installThreadSafeAsTranscript
+]
+
+{ #category : 'actions' }
+BaselineOfNewTools >> loadThemeImages: loader package: packageSpec [
 
 	| themeClass location |
 	themeClass := self class environment classNamed: #StWelcomeTheme.
@@ -240,10 +271,6 @@ BaselineOfNewTools >> packageRepositoryURLForSpec: spec [
 BaselineOfNewTools >> postload: loader package: packageSpec [
 
 	MCMethodDefinition initializersEnabled: initializersEnabled.
-	StThreadSafeTranscript installThreadSafeAsTranscript.
-	self loadThemeImages.
-
-	
 ]
 
 { #category : 'actions' }
@@ -274,6 +301,29 @@ BaselineOfNewTools >> sindarin: spec [
 
 	spec baseline: 'Sindarin' with: [
 		spec
-			repository: (self classNamed: #BaselineOfPharo) scriptableDebuggerRepository;
+			repository: (self class environment
+						 at: #BaselineOfPharo
+						 ifPresent: [ :baseline | baseline scriptableDebuggerRepository ]
+						 ifAbsent: [ 'github://pharo-spec/ScriptableDebugger:Pharo15' ]);
 			loads: 'default' ]
+]
+
+{ #category : 'external projects' }
+BaselineOfNewTools >> spec2: spec [
+
+	| repository |
+	repository := self class environment
+		              at: #BaselineOfPharo
+		              ifPresent: [ :baseline | baseline specRepository ]
+		              ifAbsent: [ 'github://pharo-spec/Spec:Pharo15' ].
+	spec
+		baseline: 'Spec2' with: [
+				spec
+					repository: repository;
+					loads: #( 'Code' ) ];
+		baseline: 'Spec2Tests' with: [
+				spec
+					className: #BaselineOfSpec2;
+					repository: repository;
+					loads: #( 'Tests' ) ]
 ]
