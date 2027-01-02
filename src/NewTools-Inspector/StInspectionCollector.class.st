@@ -83,7 +83,7 @@ StInspectionCollector >> contextFromPragma: aPragma [
 	"Return the inspection context for a pragma.
 	Safe version: Return an error context if the context cannot be obtained"
 	[ ^ self basicContextFromPragma: aPragma ]
-		on: Exception
+		on: Error , Halt
 		do: [ :error | 
 			^ (StErrorContext fromPragma: aPragma)
 				  inspectedObject: self inspectedObject;

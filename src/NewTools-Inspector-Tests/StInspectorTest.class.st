@@ -143,6 +143,27 @@ StInspectorTest >> testDefineContextInSubclass [
 ]
 
 { #category : 'tests' }
+StInspectorTest >> testDeprecatedExtensionBuildsNormally [
+
+	| mockClass obj ctx app presenter oldRaiseWarning |
+	oldRaiseWarning := Deprecation raiseWarning.
+	[
+		Deprecation raiseWarning: false.
+		mockClass := Object newAnonymousSubclass.
+		mockClass compile: 'inspectionDeprecatedTab: aBuilder
+			<inspectorPresentationOrder: 1 title: ''DeprecatedTab''>
+			self deprecated: ''test deprecation''.
+			^ aBuilder newText text: ''ok'''.
+		obj := mockClass new.
+		app := StPharoApplication current.
+		ctx := (StInspectionCollector on: obj) collectInspectionContexts
+			detect: [ :c | c title = 'DeprecatedTab' ].
+		presenter := ctx newInspectionPresenterOnApplication: app.
+		self assert: (presenter isKindOf: SpTextPresenter) ]
+		ensure: [ Deprecation raiseWarning: oldRaiseWarning ]
+]
+
+{ #category : 'tests' }
 StInspectorTest >> testFirstPage [
 
 	inspector open.

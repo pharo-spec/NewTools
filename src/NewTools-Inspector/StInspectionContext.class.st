@@ -184,7 +184,7 @@ StInspectionContext >> newInspectionPresenterOnApplication: anApplication [
 	"Create an inspection presenter for the current object and pragma.
 	If creation fails, create a debug inspector instead"
 	^ [ self basicNewInspectionPresenter: builder ]
-		on: Exception 
+		on: Error , Halt
 		do: [ :error | self debugInspectorPresenter: builder ]
 ]
 
