@@ -36,12 +36,12 @@ jobs:
         run: ./pharo iso.image metacello install --strict --signalErrorOnWarning SUnit --groups Core
       # The projects of Pharo named in the baselines come from the commit of the image.
       # The groups that are not here need projects that do not load alone yet.
-      # The debugger is loaded by package, because its group also has the Sindarin and the DebugPoints tools.
+      # The debugger is loaded by package, because its group also has tools that do not load alone yet.
       - name: Load NewTools
         working-directory: iso
         run: >-
           ./pharo iso.image metacello install --strict --signalErrorOnWarning tonel://../src NewTools --groups
-          Core,ClosedWindows,Inspector,Playground,ProfStef,Transcript,FileBrowser,FontChooser,ProcessBrowser,SystemReporter,Epicea,Spotter,NewTools-Debugger-Tests,NewTools-Debugger-Fuel-Tests
+          Core,ClosedWindows,Inspector,Playground,ProfStef,Transcript,FileBrowser,FontChooser,ProcessBrowser,SystemReporter,Epicea,Spotter,NewTools-Debugger-Tests,NewTools-Debugger-Fuel-Tests,NewTools-Sindarin-Tools,NewTools-Sindarin-Commands-Tests
       - name: Run Tests
         working-directory: iso
         run: ./pharo iso.image test --junit-xml-output --deprecations-as-errors --fail-on-failure --stage-name NewTools-ISO '(NewTools|ProfStef)-.*'
