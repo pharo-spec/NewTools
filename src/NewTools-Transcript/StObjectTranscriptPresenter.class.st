@@ -195,8 +195,7 @@ StObjectTranscriptPresenter >> initializeLogList [
 		addColumn: (SpStringTableColumn new
 			width: 150;
 			title: 'Timestamp';
-			evaluated: [ :each | each timestamp asLocalStringYMDHM, '.',
-					(each timestamp nanoSecond asString copyFrom: 1 to: 3)];
+			evaluated: [ :each | self printTimestamp: each timestamp ];
 			yourself);
 		addColumn: (SpStringTableColumn new
 			width: 180;
@@ -322,6 +321,22 @@ StObjectTranscriptPresenter >> populateItemsFrom: aLogger [
 StObjectTranscriptPresenter >> printOneLineContents: aSignal [
 
 		^ String streamContents: [ :aStream | aSignal printOneLineContentsOn: aStream ] 
+]
+
+{ #category : 'private' }
+StObjectTranscriptPresenter >> printTimestamp: aDateAndTime [
+
+	| local |
+	local := aDateAndTime asLocal.
+	^ String streamContents: [ :stream |
+		  local printYMDOn: stream.
+		  stream space.
+		  local hour printOn: stream base: 10 length: 2 padded: true.
+		  stream nextPut: $:.
+		  local minute printOn: stream base: 10 length: 2 padded: true.
+		  stream
+			  nextPut: $.;
+			  nextPutAll: (local nanoSecond asString copyFrom: 1 to: 3) ]
 ]
 
 { #category : 'private' }
