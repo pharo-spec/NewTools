@@ -40,21 +40,24 @@ StRewriterRenrakuApplier class >> obtainCritiquesOf: methods forRules: ruleHolde
 	"Take the methods and apply the rule on each of them (in fact on their nodes).
 Take a look on ReCriticEngine for some automation ideas. Also take a look at CompiledMethod >> #critiques"
 
-	| methodsAsSet critiques rewriteNode |
+	| methodsAsSet critiques methodRewriteRule expressionRewriteRule |
 	"Extract all the methods from the needed classes.
 	asSet message is needed because sometimes can return duplicated methods of the same classes."
 	methodsAsSet := methods asSet.
 	critiques := OrderedCollection new.
-	rewriteNode := ReNodeRewriteRule new.
+	methodRewriteRule := ReNodeRewriteRule new.
+	expressionRewriteRule := ReNodeRewriteRule new.
 	ruleHolderCollection do: [ :aRuleHolder |
 		aRuleHolder isRuleForMethod
-			ifTrue: [ rewriteNode addMatchingMethod: aRuleHolder lhs rewriteTo: aRuleHolder rhs ]
-			ifFalse: [ rewriteNode addMatchingExpression: aRuleHolder lhs rewriteTo: aRuleHolder rhs ] ].
+			ifTrue: [ methodRewriteRule addMatchingMethod: aRuleHolder lhs rewriteTo: aRuleHolder rhs ]
+			ifFalse: [ expressionRewriteRule addMatchingExpression: aRuleHolder lhs rewriteTo: aRuleHolder rhs ] ].
 	methodsAsSet do: [ :method |
-		| rulesCritiques |
+		| ast rulesCritiques |
 		"We need to run the rule for each method and combine resulting critiques.
-		In fact rewrite rules check AST nodes. So, we need to run the rule for every AST node of the method and combine the results."
-		rulesCritiques := method ast allChildren flatCollect: [ :node | rewriteNode check: node ].
+		Method rules check the root OCMethodNode, while expression rules check subnodes only."
+		ast := method ast.
+		rulesCritiques := (methodRewriteRule check: ast)
+			, (ast allChildren flatCollect: [ :node | expressionRewriteRule check: node ]).
 
 			"This is a hack. Resulting critiques will tell they reffer to a single AST node.
 			But, as the rewriting functionality requires actual method instances, we go over each critique and reassign the source entity to the method."
