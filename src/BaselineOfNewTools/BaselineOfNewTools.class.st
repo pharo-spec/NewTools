@@ -308,7 +308,6 @@ BaselineOfNewTools >> repositoryLocation [
 
 { #category : 'external projects' }
 BaselineOfNewTools >> roassal: spec [
-	"Roassal does not load in strict mode yet"
 
 	spec baseline: 'Roassal' with: [
 		spec
@@ -316,8 +315,7 @@ BaselineOfNewTools >> roassal: spec [
 						 at: #BaselineOfPharo
 						 ifPresent: [ :baseline | baseline roassalRepository ]
 						 ifAbsent: [ 'github://pharo-graphics/Roassal:Pharo15/src' ]);
-			loads: #( 'Base' );
-			strict: false ]
+			loads: #( 'Base' ) ]
 ]
 
 { #category : 'external projects' }

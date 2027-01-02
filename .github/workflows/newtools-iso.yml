@@ -41,7 +41,7 @@ jobs:
         working-directory: iso
         run: >-
           ./pharo iso.image metacello install --strict --signalErrorOnWarning tonel://../src NewTools --groups
-          Core,ClosedWindows,Inspector,Playground,ProfStef,Transcript,FileBrowser,FontChooser,ProcessBrowser,SystemReporter,Epicea,Spotter,NewTools-Debugger-Tests,NewTools-Debugger-Fuel-Tests,NewTools-Sindarin-Tools,NewTools-Sindarin-Commands-Tests,NewTools-DependencyAnalyser-Tests
+          Core,ClosedWindows,Inspector,Playground,ProfStef,Transcript,FileBrowser,FontChooser,ProcessBrowser,SystemReporter,Epicea,Spotter,ColorPickerGroup,NewTools-Debugger-Tests,NewTools-Debugger-Fuel-Tests,NewTools-Sindarin-Tools,NewTools-Sindarin-Commands-Tests,NewTools-DependencyAnalyser-Tests
       - name: Run Tests
         working-directory: iso
-        run: ./pharo iso.image test --junit-xml-output --deprecations-as-errors --fail-on-failure --stage-name NewTools-ISO '(NewTools|ProfStef)-.*'
+        run: ./pharo iso.image test --junit-xml-output --deprecations-as-errors --fail-on-failure --stage-name NewTools-ISO '(NewTools|ProfStef|ColorPicker)-.*'
