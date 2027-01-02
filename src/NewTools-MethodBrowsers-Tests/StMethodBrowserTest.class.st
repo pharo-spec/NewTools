@@ -363,3 +363,22 @@ StMethodBrowserTest >> testWindowTitleWithFilterRatio [
 	self assert: filtered < total.
 	self assert: (browser windowTitle includesSubstring: filtered asString , '/' , total asString)
 ]
+
+{ #category : 'tests' }
+StMethodBrowserTest >> testSearchedStringWithColonInSourceExpression [
+
+	| source |
+	browser := StMethodBrowser new.
+	source := 'foo ^ col at: i'.
+	self assert: (browser searchedString: 'col at: i' in: source) equals: (7 to: 15).
+	self assert: (browser searchedString: 'col at: i put: v' in: 'foo ^ col at: i put: v') equals: (7 to: 22)
+]
+
+{ #category : 'tests' }
+StMethodBrowserTest >> testSearchedStringMultiKeywordSelector [
+
+	browser := StMethodBrowser new.
+	self assert: (browser searchedString: 'at:put:' in: 'foo ^ col at: 1 put: 2') equals: (11 to: 20).
+	self assert: (browser searchedString: 'at:missing:' in: 'foo ^ col at: 1') equals: (0 to: 0).
+	self assert: (browser searchedString: 'at:put:' in: 'at: i put: v "Like at:put: of Array" ^ v') equals: (1 to: 10)
+]
