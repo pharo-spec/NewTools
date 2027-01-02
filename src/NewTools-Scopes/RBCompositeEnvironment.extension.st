@@ -14,12 +14,6 @@ RBCompositeEnvironment >> addPackage: aPackage [
 ]
 
 { #category : '*NewTools-Scopes' }
-RBCompositeEnvironment >> asScopeNode [
-
-	^ ScopeScopeNode on: self
-]
-
-{ #category : '*NewTools-Scopes' }
 RBCompositeEnvironment >> classEnvironment [
 	^ environment
 ]

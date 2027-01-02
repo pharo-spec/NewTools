@@ -1,8 +1,8 @@
 Class {
 	#name : 'ScopesTest',
 	#superclass : 'TestCase',
-	#category : 'NewTools-Scopes-Tests',
-	#package : 'NewTools-Scopes-Tests'
+	#category : 'NewTools-Scopes-Manager-Tests',
+	#package : 'NewTools-Scopes-Manager-Tests'
 }
 
 { #category : 'private' }
