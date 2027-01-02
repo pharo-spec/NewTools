@@ -828,7 +828,7 @@ StPulse >> listPresenter [
 { #category : 'private - actions' }
 StPulse >> openSettingsBrowser [
 
-	(StSettingsBrowser newApplication: self application)
+	((self application toolNamed: #settingsBrowser) newApplication: self application)
 		selectPath: #(tools pulse);
 		open
 ]

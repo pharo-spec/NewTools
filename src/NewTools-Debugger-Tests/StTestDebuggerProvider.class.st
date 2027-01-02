@@ -45,8 +45,8 @@ StTestDebuggerProvider >> debuggerWithDynamicVariableSuspendedContext [
 	| process progressSemaphore |
 	progressSemaphore := Semaphore new.
 	process := [
-		           TestDynamicVariable value: 42 during: [
-				           self assert: (thisProcess psValueAt: TestDynamicVariable soleInstance index) = 42.
+		           StDynamicVariableForTests value: 42 during: [
+				           self assert: (thisProcess psValueAt: StDynamicVariableForTests soleInstance index) = 42.
 				           "Let's tell our owner that we are inside the block!"
 							  progressSemaphore signal.
 							  "And now we suspend ourselves"
@@ -58,7 +58,7 @@ StTestDebuggerProvider >> debuggerWithDynamicVariableSuspendedContext [
 
 	session := DebugSession named: 'test session providerSessionFor:' on: process startedAt: process suspendedContext.
 	session exception: (OupsNullException fromSignallerContext: process suspendedContext).
-	self assert: (process psValueAt: TestDynamicVariable soleInstance index) = 42.
+	self assert: (process psValueAt: StDynamicVariableForTests soleInstance index) = 42.
 
 	^ self newDebugger
 ]

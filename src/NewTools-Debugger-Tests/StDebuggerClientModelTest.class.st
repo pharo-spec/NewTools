@@ -81,13 +81,11 @@ StDebuggerClientModelTest >> changeSession: aDebugSession [
 
 { #category : 'helper' }
 StDebuggerClientModelTest >> emptyContextForMethod: aCompiledMethod [
-	^ (Context newForMethod: aCompiledMethod)
-		  initializeWith: nil
-		  stackPtr: nil
-		  method: aCompiledMethod
+	^ Context
+		  sender: nil
 		  receiver: nil
-		  sender: nil;
-		  yourself
+		  method: aCompiledMethod
+		  arguments: #(  )
 ]
 
 { #category : 'helper' }
@@ -928,11 +926,10 @@ StDebuggerClientModelTest >> testRecompileMethodToInBlockContextWithDeadHome [
 		notifying: nil.
 	debugActionModel updateTopContext.
 
-	"The new ast scope is the one of the AST of the first interesting bytecode of the method,
-	that is the block declaration:"
-	self assert: (self class >> #methodWithDeadBlockContext) ast formattedCode equals: 'methodWithDeadBlockContext
-
-	^ [ (1 + 1) printString ] yourself'
+	"The code in the embedding method should have been modified"
+	self
+		assert: (self class >> #methodWithDeadBlockContext) ast sourceCode
+		equals: methodWithBlockContextOriginalSource , ' yourself'
 ]
 
 { #category : 'tests - actions' }

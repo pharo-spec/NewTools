@@ -37,7 +37,7 @@ StDebuggerSettingsCommand >> canBeExecuted [
 { #category : 'executing' }
 StDebuggerSettingsCommand >> execute [
 
-	(StSettingsBrowser newApplication: self context application)
+	((self context application toolNamed: #settingsBrowser) newApplication: self context application)
 		selectPath: #(tools debugging);
 		open
 ]

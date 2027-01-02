@@ -4,8 +4,9 @@ I open a table to activate or unactivate debugger extensions
 Class {
 	#name : 'StDebuggerExtensionSettingsCommand',
 	#superclass : 'StDebuggerCommand',
-	#category : 'NewTools-Debugger-Commands',
-	#package : 'NewTools-Debugger-Commands'
+	#category : 'NewTools-Debugger-Model',
+	#package : 'NewTools-Debugger',
+	#tag : 'Model'
 }
 
 { #category : 'default' }

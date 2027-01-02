@@ -64,7 +64,9 @@ StFontChooserPresenterTest >> setUp [
 StFontChooserPresenterTest >> testFamilyListCorrectAtInitialization [
 
 	self deny: presenter fontFamilyList items isEmpty.
-	self assert: presenter fontFamilyList items size equals: 3.
+	self
+		assert: (presenter fontFamilyList items collect: [ :each | each familyName ])
+		equals: (LogicalFontManager current defaultFamilies collect: [ :each | each familyName ]).
 	self assert: presenter fontFamilyList selectedItems equals: { presenter fontFamilyList items first}.
 	self assert: (presenter fontFamilyList displayValueAt: 1) equals: 'Bitmap DejaVu Sans'
 ]
