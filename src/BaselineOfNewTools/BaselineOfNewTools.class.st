@@ -52,6 +52,7 @@ BaselineOfNewTools >> baseline: spec [
 			self roassal: spec.
 			self chest: spec.
 			self graphAlgorithms: spec.
+			self scopes: spec.
 
 			spec
 				package: 'NewTools-Core' with: [ spec requires: #( 'Spec2' ) ];
@@ -61,7 +62,7 @@ BaselineOfNewTools >> baseline: spec [
 				"Basic tools (inherited from Spec)"package: 'NewTools-Refactoring-Commands' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Refactoring-Commands-Tests' with: [ spec requires: #( 'NewTools-Refactoring-Commands' ) ];
 				package: 'NewTools-MethodBrowsers'
-				with: [ spec requires: #( 'NewTools-Core' 'NewTools-Refactoring-Commands' ) ];
+				with: [ spec requires: #( 'NewTools-Core' 'NewTools-Refactoring-Commands' 'Scopes' ) ];
 				package: 'NewTools-MethodBrowsers-Tests' with: [ spec requires: #( 'NewTools-MethodBrowsers' ) ];
 				"inspector"package: 'NewTools-Inspector' with: [
 						spec
@@ -131,16 +132,8 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-ProfilerUI-Tests' with: [ spec requires: #( 'NewTools-ProfilerUI' ) ];
 				"Epicea"package: 'NewTools-Epicea' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' 'NewTools-FileBrowser' 'EpiceaCore' 'Fonts' ) ];
 				package: 'NewTools-Epicea-Tests' with: [ spec requires: #( 'NewTools-Epicea' 'EpiceaTests' 'Compiler' 'Spec2Tests' ) ];
-				"Scopes Editor"package: 'NewTools-Scopes';
-				package: 'NewTools-Scopes-Editor' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Scopes' ) ];
-				package: 'NewTools-Scopes-Tests' with: [
-						spec requires:
-								#( 'NewTools-Scopes' 'NewTools-Scopes-Editor' 'NewTools-MethodBrowsers' 'NewTools-Scopes-Resources-A-Tests' 'NewTools-Scopes-Resources-B-Tests'
-								   'NewTools-Scopes-Resources-C-Tests' ) ];
-				package: 'NewTools-Scopes-Resources-A-Tests';
-				package: 'NewTools-Scopes-Resources-B-Tests';
-				package: 'NewTools-Scopes-Resources-C-Tests';
-				package: 'NewTools-Scopes-Tests';
+				"Scopes Editor"package: 'NewTools-Scopes-Editor' with: [ spec requires: #( 'NewTools-Core' 'Scopes' ) ];
+				package: 'NewTools-Scopes-Tests' with: [ spec requires: #( 'NewTools-Scopes-Editor' 'NewTools-MethodBrowsers' ) ];
 				"Finder"package: 'NewTools-Finder' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Finder-Tests' with: [ spec requires: #( 'NewTools-Finder' ) ];
 				package: 'NewTools-SettingsBrowser' with: [ spec requires: #( 'ColorPicker' ) ];
@@ -197,8 +190,7 @@ BaselineOfNewTools >> baseline: spec [
 					   'NewTools-RewriterTools-Tests' );
 				group: 'Profiler' with: #( 'NewTools-ProfilerUI' 'NewTools-ProfilerUI-Tests' );
 				"ScopesEditor"group: 'ScopesEditor'
-				with: #( 'NewTools-Scopes' 'NewTools-Scopes-Editor' 'NewTools-Scopes-Resources-A-Tests' 'NewTools-Scopes-Resources-B-Tests'
-					   'NewTools-Scopes-Resources-C-Tests' 'NewTools-Scopes-Tests' );
+				with: #( 'Scopes' 'NewTools-Scopes-Editor' 'NewTools-Scopes-Tests' );
 				"Finder"group: 'Finder' with: #( 'NewTools-Finder' 'NewTools-Finder-Tests' );
 				"Settings Browser"group: 'SettingsBrowser' with: #( 'NewTools-SettingsBrowser' 'NewTools-SettingsBrowser-Tests' );
 				group: 'WelcomeBrowser' with: #( 'NewTools-WelcomeBrowser' 'NewTools-WelcomeBrowser-Tests' );
@@ -316,6 +308,26 @@ BaselineOfNewTools >> roassal: spec [
 						 ifPresent: [ :baseline | baseline roassalRepository ]
 						 ifAbsent: [ 'github://pharo-graphics/Roassal:Pharo15/src' ]);
 			loads: #( 'Base' ) ]
+]
+
+{ #category : 'external projects' }
+BaselineOfNewTools >> scopes: spec [
+	"The scopes go to Pharo. Load the ones of NewTools only if Pharo does not have them yet"
+
+	self class environment
+		at: #BaselineOfScopes
+		ifPresent: [ spec baseline: 'Scopes' with: [ spec loads: #( 'Core' ) ] ]
+		ifAbsent: [
+				spec
+					package: 'NewTools-Scopes';
+					package: 'NewTools-Scopes-Resources-A-Tests';
+					package: 'NewTools-Scopes-Resources-B-Tests';
+					package: 'NewTools-Scopes-Resources-C-Tests' with: [ spec requires: #( 'NewTools-Scopes-Resources-A-Tests' ) ];
+					package: 'NewTools-Scopes-Manager-Tests' with: [
+							spec requires:
+									#( 'NewTools-Scopes' 'NewTools-Scopes-Resources-A-Tests' 'NewTools-Scopes-Resources-B-Tests'
+									   'NewTools-Scopes-Resources-C-Tests' ) ];
+					group: 'Scopes' with: #( 'NewTools-Scopes' 'NewTools-Scopes-Manager-Tests' ) ]
 ]
 
 { #category : 'external projects' }

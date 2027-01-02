@@ -1,12 +1,6 @@
 Extension { #name : 'RBBrowserEnvironmentWrapper' }
 
 { #category : '*NewTools-Scopes' }
-RBBrowserEnvironmentWrapper >> asScopeNode [
-
-	self subclassResponsibility
-]
-
-{ #category : '*NewTools-Scopes' }
 RBBrowserEnvironmentWrapper >> isNotEmpty [
 	^ self isEmpty not
 ]

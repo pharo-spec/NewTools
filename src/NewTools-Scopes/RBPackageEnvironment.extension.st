@@ -6,12 +6,6 @@ RBPackageEnvironment >> addClass: aClass [
 ]
 
 { #category : '*NewTools-Scopes' }
-RBPackageEnvironment >> asScopeNode [
-
-	^ ScopePackageNode on: self
-]
-
-{ #category : '*NewTools-Scopes' }
 RBPackageEnvironment >> definedClassesDo: aBlock [ 
 	| enumerated enumerator |
 	enumerated := IdentitySet new.
