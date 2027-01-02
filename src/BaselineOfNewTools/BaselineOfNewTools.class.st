@@ -40,6 +40,7 @@ BaselineOfNewTools >> baseline: spec [
 				baseline: 'Fuel' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'HeuristicCompletion' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'Monticello' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'Manifest' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'Fonts';
 				baseline: 'Beacon' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'TaskIt' with: [ spec loads: #( 'TaskIt' ) ];
@@ -48,6 +49,7 @@ BaselineOfNewTools >> baseline: spec [
 
 			self spec2: spec.
 			self sindarin: spec.
+			self roassal: spec.
 			self chest: spec.
 			self graphAlgorithms: spec.
 
@@ -91,12 +93,12 @@ BaselineOfNewTools >> baseline: spec [
 				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'Compression' 'FileSystem' 'UnifiedFFI' 'ZincHTTP' ) ];
 				package: 'NewTools-FileBrowser-Morphic' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
 				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' 'Spec2Tests' ) ];
-				"dependency analyser"package: 'NewTools-DependencyAnalyser' with: [ spec requires: #( 'AIGraphAlgorithms' ) ];
+				"dependency analyser"package: 'NewTools-DependencyAnalyser' with: [ spec requires: #( 'AIGraphAlgorithms' 'Fuel' ) ];
 				package: 'NewTools-DependencyAnalyser-Tests'
 				with: [ spec requires: #( 'NewTools-DependencyAnalyser' 'NewTools-DependencyAnalyser-Tests-Data' ) ];
 				package: 'NewTools-DependencyAnalyser-Tests-Data';
-				package: 'NewTools-DependencyAnalyser-UI' with: [ spec requires: #( 'NewTools-Core' 'NewTools-DependencyAnalyser' ) ];
-				package: 'NewTools-DependencyAnalyser-UI-Tests' with: [ spec requires: #( 'NewTools-DependencyAnalyser-UI' ) ];
+				package: 'NewTools-DependencyAnalyser-UI' with: [ spec requires: #( 'NewTools-Core' 'NewTools-DependencyAnalyser' 'FileSystem' 'Fuel' 'Manifest' ) ];
+				package: 'NewTools-DependencyAnalyser-UI-Tests' with: [ spec requires: #( 'NewTools-DependencyAnalyser-UI' 'Spec2Tests' ) ];
 				"extras"package: 'HelpCenter' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FlagBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FlagBrowser-Tests' with: [ spec requires: #( 'NewTools-FlagBrowser' ) ];
@@ -158,9 +160,8 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-Transcript-Tests' with: [ spec requires: #( 'NewTools-Transcript' 'Spec2Tests' ) ];
 				"Shout UI"
 				package: 'NewTools-Shout-UI' with: [ spec requires: #( 'NewTools-Core' ) ];
-				"Houston we have a bug, ColorPicker depends on roassal! "
-				package: 'ColorPicker' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'ColorPicker-Tests' with: [ spec requires: #( ColorPicker ) ];
+				package: 'ColorPicker' with: [ spec requires: #( 'NewTools-Core' 'Roassal' ) ];
+				package: 'ColorPicker-Tests' with: [ spec requires: #( 'ColorPicker' 'Spec2Tests' ) ];
 				package: 'NewTools-ProcessBrowser' with: [ spec requires: #( 'NewTools-Core' ) ].
 
 			spec
@@ -229,7 +230,9 @@ BaselineOfNewTools >> graphAlgorithms: spec [
 	spec
 		baseline: 'AIGraphAlgorithms'
 		with: [
-		spec repository: 'github://pharo-ai/graph-algorithms:v1.2.10/src' ]
+		spec
+			repository: 'github://pharo-ai/graph-algorithms:v1.2.10/src';
+			loads: #( 'Core' ) ]
 ]
 
 { #category : 'actions' }
@@ -301,6 +304,20 @@ BaselineOfNewTools >> repositoryLocation [
 
 	^ locationFromIceberg ifNil: [
 		  self packageRepository directory asFileReference parent ]
+]
+
+{ #category : 'external projects' }
+BaselineOfNewTools >> roassal: spec [
+	"Roassal does not load in strict mode yet"
+
+	spec baseline: 'Roassal' with: [
+		spec
+			repository: (self class environment
+						 at: #BaselineOfPharo
+						 ifPresent: [ :baseline | baseline roassalRepository ]
+						 ifAbsent: [ 'github://pharo-graphics/Roassal:Pharo15/src' ]);
+			loads: #( 'Base' );
+			strict: false ]
 ]
 
 { #category : 'external projects' }
