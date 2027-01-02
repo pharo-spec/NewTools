@@ -379,5 +379,6 @@ StMethodBrowserTest >> testSearchedStringMultiKeywordSelector [
 
 	browser := StMethodBrowser new.
 	self assert: (browser searchedString: 'at:put:' in: 'foo ^ col at: 1 put: 2') equals: (11 to: 20).
-	self assert: (browser searchedString: 'at:missing:' in: 'foo ^ col at: 1') equals: (0 to: 0)
+	self assert: (browser searchedString: 'at:missing:' in: 'foo ^ col at: 1') equals: (0 to: 0).
+	self assert: (browser searchedString: 'at:put:' in: 'at: i put: v "Like at:put: of Array" ^ v') equals: (1 to: 10)
 ]

@@ -970,7 +970,7 @@ StMethodBrowser >> searchedString: searchedString in: aString [
 	interval := 0 to: 0.
 
 	firstIndex := self findFirstOccurrenceOf: lowerSearch in: lowerString.
-	firstIndex > 0 ifTrue: [
+	(firstIndex > 0 and: [ searchedString numArgs < 2 ]) ifTrue: [
 		^ firstIndex to: firstIndex + searchedString size - 1 ].
 
 	((lowerSearch includes: $:) and: [ lowerSearch last = $: ]) ifTrue: [
