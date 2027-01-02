@@ -8,8 +8,9 @@ Class {
 		'buttonPresenter',
 		'executeBlock'
 	],
-	#category : 'NewTools-MethodBrowsers-Tests',
-	#package : 'NewTools-MethodBrowsers-Tests'
+	#category : 'NewTools-MethodBrowsers-Base',
+	#package : 'NewTools-MethodBrowsers',
+	#tag : 'Base'
 }
 
 { #category : 'initialization' }
