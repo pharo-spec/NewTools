@@ -23,6 +23,22 @@ StRewriterRenrakuApplierTest >> testExpressionRewriteRuleStillMatchesSubnodes [
 ]
 
 { #category : 'tests' }
+StRewriterRenrakuApplierTest >> testGeneralExpressionRuleDoesNotMatchRootMethodNode [
+
+	| ruleHolder changes |
+	ruleHolder := StRewriterRuleHolder
+		lhs: '`@x'
+		rhs: '`@x'
+		isForMethod: false.
+
+	changes := StRewriterRenrakuApplier
+		calculateChangesForClasses: { Point >> #x }
+		transformationRules: { ruleHolder }.
+
+	self assert: changes isNotEmpty
+]
+
+{ #category : 'tests' }
 StRewriterRenrakuApplierTest >> testMethodRewriteRuleMatchesRootMethodNode [
 
 	| ruleHolder changes |
