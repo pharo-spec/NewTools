@@ -77,3 +77,11 @@ StCritiqueBrowserPresenterTest >> testOpen [
 	self assert: window isBuilt.
 	window close
 ]
+
+{ #category : 'tests' }
+StCritiqueBrowserPresenterTest >> testUseTheApplicationOfTheTools [
+
+	| application |
+	application := StPharoApplication new.
+	SpToolCurrentApplication value: application during: [ self assert: StCritiqueBrowserPresenter new application identicalTo: application ]
+]

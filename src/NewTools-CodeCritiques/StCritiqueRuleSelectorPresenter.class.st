@@ -13,7 +13,7 @@ You can open me whit:
 "
 Class {
 	#name : 'StCritiqueRuleSelectorPresenter',
-	#superclass : 'SpPresenter',
+	#superclass : 'StPresenter',
 	#instVars : [
 		'selectedList',
 		'selectedItems',

@@ -600,6 +600,22 @@ StDebuggerTest >> testCreateMissingMethodWithUnfilteredStackUpdatesCodePane [
 ]
 
 { #category : 'tests - initialization' }
+StDebuggerTest >> testDebugSessionOpensDebuggerInProcessOfUserInterface [
+	"The backends that have no debug session of their own, such as Toplo, use DebugSession directly"
+
+	| application |
+	application := StDeferringApplicationForTests new.
+	dbg := self debuggerOn: session.
+	dbg application: application.
+
+	session deferDebuggerOpeningToBackend: dbg.
+	self deny: dbg isDisplayed.
+
+	application executeDeferredActions.
+	self assert: dbg isDisplayed
+]
+
+{ #category : 'tests - initialization' }
 StDebuggerTest >> testDebuggerApplication [
 	self
 		assert: (self debuggerOn: session) application

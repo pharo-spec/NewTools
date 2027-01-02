@@ -46,3 +46,11 @@ StResetWindowPresenterTest >> testOpenPackagesChooser [
 	self assert: applier isBuilt.
 	applier window close
 ]
+
+{ #category : 'tests' }
+StResetWindowPresenterTest >> testUseTheApplicationOfTheTools [
+
+	| application |
+	application := StPharoApplication new.
+	SpToolCurrentApplication value: application during: [ self assert: StResetWindowPresenter new application identicalTo: application ]
+]
