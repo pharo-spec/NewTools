@@ -38,6 +38,8 @@ BaselineOfNewTools >> baseline: spec [
 							loads: #( 'Tests' ) ];
 				baseline: 'DebugPoints' with: [ spec loads: #( 'Tools' ) ];
 				baseline: 'Fuel' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'HeuristicCompletion' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'Monticello' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'Fonts';
 				baseline: 'Beacon' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'TaskIt' with: [ spec loads: #( 'TaskIt' ) ];
@@ -78,19 +80,14 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-WindowManager-Tests' with: [ spec requires: #( 'NewTools-WindowManager' 'Spec2Tests' ) ];
 				"browser"package: 'NewTools-SystemBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
 				"system reporter"package: 'NewTools-SystemReporter' with: [ spec requires: #( 'NewTools-Core' 'Fonts' ) ];
-				"spotter"package: 'NewTools-Spotter-Processors';
-				package: 'NewTools-Spotter' with: [
-						spec
-							requires: #( 'NewTools-Core' 'NewTools-Spotter-Processors' );
-							includes: #( 'NewTools-Spotter-Compleshion' ) ];
-				package: 'NewTools-Spotter-Extensions' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-SettingsBrowser' ) ];
-				package: 'NewTools-Spotter-Processors-Tests' with: [ spec requires: #( 'NewTools-Spotter-Processors' ) ];
-				package: 'NewTools-Spotter-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Compleshion' ) ];
-				"Uses HeuristicCompletion-Model, which is part of Pharo"package: 'NewTools-Spotter-Compleshion'
-				with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Processors' ) ];
-				package: 'NewTools-Spotter-Compleshion-Tests'
-				with: [ spec requires: #( 'NewTools-Spotter-Compleshion' 'NewTools-Spotter-Processors-Tests' ) ];
-				package: 'NewTools-Morphic-Spotter' with: [ spec requires: #( 'NewTools-Morphic' ) ];
+				"spotter"package: 'NewTools-Spotter-Processors' with: [ spec requires: #( 'NewTools-Core' 'HeuristicCompletion' ) ];
+				package: 'NewTools-Spotter' with: [ spec requires: #( 'NewTools-Morphic' 'NewTools-Spotter-Processors' 'NewTools-Spotter-Compleshion' 'TaskIt' ) ];
+				package: 'NewTools-Spotter-Extensions' with: [ spec requires: #( 'NewTools-Spotter' 'FileSystem' 'Monticello' ) ];
+				package: 'NewTools-Spotter-Processors-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'Spec2Tests' ) ];
+				package: 'NewTools-Spotter-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'Spec2Tests' ) ];
+				"Uses HeuristicCompletion-Model, which is part of Pharo"package: 'NewTools-Spotter-Compleshion' with: [ spec requires: #( 'NewTools-Spotter-Processors' 'HeuristicCompletion' ) ];
+				package: 'NewTools-Spotter-Compleshion-Tests' with: [ spec requires: #( 'NewTools-Spotter' 'NewTools-Spotter-Processors-Tests' ) ];
+				package: 'NewTools-Morphic-Spotter' with: [ spec requires: #( 'NewTools-Morphic' 'Fonts' ) ];
 				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'Compression' 'FileSystem' 'UnifiedFFI' 'ZincHTTP' ) ];
 				package: 'NewTools-FileBrowser-Morphic' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
 				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' 'Spec2Tests' ) ];
