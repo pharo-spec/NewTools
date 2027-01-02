@@ -17,6 +17,7 @@ BaselineOfNewTools >> baseline: spec [
 			spec postLoadDoIt: #postload:package:.
 
 			spec
+				baseline: 'BasicTools' with: [ spec loads: #( 'System-Changes' ) ];
 				baseline: 'Compiler' with: [ spec loads: #( 'UI' ) ];
 				baseline: 'EpiceaCore' with: [
 						spec
@@ -44,7 +45,11 @@ BaselineOfNewTools >> baseline: spec [
 				baseline: 'Fonts';
 				baseline: 'Beacon' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'TaskIt' with: [ spec loads: #( 'TaskIt' ) ];
+				baseline: 'MorphicWidgets';
+				baseline: 'Refactoring' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'Reflectivity';
+				baseline: 'ReflectivityTools' with: [ spec className: #BaselineOfReflectivity; loads: #( 'tools' ) ];
+				baseline: 'Ring' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'ZincHTTP' with: [ spec loads: #( 'Core' ) ].
 
 			self spec2: spec.
@@ -59,11 +64,13 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-Core-Tests' with: [ spec requires: #( 'NewTools-Core' 'Spec2Tests' ) ];
 				package: 'NewTools-Morphic' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Gtk';
-				"Basic tools (inherited from Spec)"package: 'NewTools-Refactoring-Commands' with: [ spec requires: #( 'NewTools-Core' ) ];
+				"Basic tools (inherited from Spec)"package: 'NewTools-Refactoring-Commands' with: [ spec requires: #( 'NewTools-Core' 'Refactoring' ) ];
 				package: 'NewTools-Refactoring-Commands-Tests' with: [ spec requires: #( 'NewTools-Refactoring-Commands' ) ];
 				package: 'NewTools-MethodBrowsers'
-				with: [ spec requires: #( 'NewTools-Core' 'NewTools-Refactoring-Commands' 'Scopes' ) ];
-				package: 'NewTools-MethodBrowsers-Tests' with: [ spec requires: #( 'NewTools-MethodBrowsers' ) ];
+				with: [ spec requires:
+						#( 'NewTools-Morphic' 'NewTools-Refactoring-Commands' 'BasicTools' 'DebugPoints' 'MorphicWidgets'
+						   'ReflectivityTools' 'Ring' 'Scopes' ) ];
+				package: 'NewTools-MethodBrowsers-Tests' with: [ spec requires: #( 'NewTools-MethodBrowsers' 'Spec2Tests' ) ];
 				"inspector"package: 'NewTools-Inspector' with: [
 						spec
 							requires: #( 'NewTools-Core' 'Fonts' 'TaskIt' );
