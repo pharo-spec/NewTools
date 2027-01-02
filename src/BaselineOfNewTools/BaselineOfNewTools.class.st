@@ -17,19 +17,32 @@ BaselineOfNewTools >> baseline: spec [
 			spec postLoadDoIt: #postload:package:.
 
 			spec
-				baseline: 'Collections' with: [ spec loads: #( 'Core' ) ];
-				baseline: 'Commander2' with: [ spec loads: #( 'ui' ) ];
 				baseline: 'Compiler' with: [ spec loads: #( 'UI' ) ];
 				baseline: 'EpiceaCore' with: [
 						spec
 							className: #BaselineOfEpicea;
-							loads: #( 'Epicea' ) ];
+							loads: #( 'Epicea' 'Hiedra' ) ];
+				baseline: 'EpiceaTests' with: [
+						spec
+							className: #BaselineOfEpicea;
+							loads: #( 'Epicea-Tests' ) ];
+				baseline: 'Compression' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'FileSystem' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'UnifiedFFI' with: [ spec loads: #( 'default' ) ];
+				baseline: 'FreeType';
+				baseline: 'Settings' with: [ spec loads: #( 'default' ) ];
+				baseline: 'Debugging' with: [ spec loads: #( 'Core' 'Utils' ) ];
+				baseline: 'DebuggingTests' with: [
+						spec
+							className: #BaselineOfDebugging;
+							loads: #( 'Tests' ) ];
+				baseline: 'DebugPoints' with: [ spec loads: #( 'Core' ) ];
+				baseline: 'Fuel' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'Fonts';
 				baseline: 'Beacon' with: [ spec loads: #( 'Core' ) ];
 				baseline: 'TaskIt' with: [ spec loads: #( 'TaskIt' ) ];
 				baseline: 'Reflectivity';
-				baseline: 'ZincHTTP' with: [ spec loads: #( 'Core' ) ];
-				baseline: 'SUnit' with: [ spec loads: #( 'Core' ) ].
+				baseline: 'ZincHTTP' with: [ spec loads: #( 'Core' ) ].
 
 			self spec2: spec.
 			self sindarin: spec.
@@ -52,13 +65,11 @@ BaselineOfNewTools >> baseline: spec [
 							includes: #( 'NewTools-Inspector-Extensions' ) ];
 				package: 'NewTools-Inspector-Extensions' with: [ spec requires: #( 'NewTools-Inspector' 'Compiler' 'Fonts' 'Reflectivity' 'ZincHTTP' ) ];
 				package: 'NewTools-Inspector-Tests' with: [ spec requires: #( 'NewTools-Inspector' 'Spec2Tests' ) ];
-				"debugger"package: 'NewTools-Debugger' with: [
-						spec requires:
-								#( 'NewTools-Core' 'NewTools-Inspector' 'NewTools-Debugger-Commands' 'NewTools-Debugger-Extensions' ) ];
-				package: 'NewTools-Debugger-Commands';
-				package: 'NewTools-Debugger-Extensions';
-				package: 'NewTools-Debugger-Morphic';
-				package: 'NewTools-Debugger-Tests' with: [ spec requires: #( 'NewTools-Debugger' ) ];
+				"debugger"package: 'NewTools-Debugger' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'NewTools-Morphic' 'NewTools-Debugger-Commands' 'NewTools-Debugger-Extensions' 'Compiler' 'DebugPoints' 'Debugging' ) ];
+				package: 'NewTools-Debugger-Commands' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Debugger-Extensions' ) ];
+				package: 'NewTools-Debugger-Extensions' with: [ spec requires: #( 'Debugging' 'Spec2' ) ];
+				package: 'NewTools-Debugger-Morphic' with: [ spec requires: #( 'NewTools-Debugger' ) ];
+				package: 'NewTools-Debugger-Tests' with: [ spec requires: #( 'NewTools-Debugger' 'NewTools-Debugger-Morphic' 'DebuggingTests' 'Spec2Tests' ) ];
 				"playground"package: 'NewTools-Playground' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'EpiceaCore' 'ZincHTTP' ) ];
 				package: 'NewTools-Playground-Tests' with: [ spec requires: #( 'NewTools-Playground' 'Spec2Tests' ) ];
 				"profStef"package: 'ProfStef-Core' with: [ spec requires: #( 'NewTools-Playground' ) ];
@@ -66,7 +77,7 @@ BaselineOfNewTools >> baseline: spec [
 				"closed windows"package: 'NewTools-WindowManager' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-WindowManager-Tests' with: [ spec requires: #( 'NewTools-WindowManager' 'Spec2Tests' ) ];
 				"browser"package: 'NewTools-SystemBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' ) ];
-				"system reporter"package: 'NewTools-SystemReporter' with: [ spec requires: #( 'NewTools-Core' ) ];
+				"system reporter"package: 'NewTools-SystemReporter' with: [ spec requires: #( 'NewTools-Core' 'Fonts' ) ];
 				"spotter"package: 'NewTools-Spotter-Processors';
 				package: 'NewTools-Spotter' with: [
 						spec
@@ -80,9 +91,9 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-Spotter-Compleshion-Tests'
 				with: [ spec requires: #( 'NewTools-Spotter-Compleshion' 'NewTools-Spotter-Processors-Tests' ) ];
 				package: 'NewTools-Morphic-Spotter' with: [ spec requires: #( 'NewTools-Morphic' ) ];
-				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
+				"file browser"package: 'NewTools-FileBrowser' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Inspector' 'Compression' 'FileSystem' 'UnifiedFFI' 'ZincHTTP' ) ];
 				package: 'NewTools-FileBrowser-Morphic' with: [ spec requires: #( 'NewTools-FileBrowser' ) ];
-				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' ) ];
+				package: 'NewTools-FileBrowser-Tests' with: [ spec requires: #( 'NewTools-FileBrowser' 'NewTools-FileBrowser-Morphic' 'Spec2Tests' ) ];
 				"dependency analyser"package: 'NewTools-DependencyAnalyser' with: [ spec requires: #( 'AIGraphAlgorithms' ) ];
 				package: 'NewTools-DependencyAnalyser-Tests'
 				with: [ spec requires: #( 'NewTools-DependencyAnalyser' 'NewTools-DependencyAnalyser-Tests-Data' ) ];
@@ -92,8 +103,8 @@ BaselineOfNewTools >> baseline: spec [
 				"extras"package: 'HelpCenter' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FlagBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-FlagBrowser-Tests' with: [ spec requires: #( 'NewTools-FlagBrowser' ) ];
-				package: 'NewTools-FontChooser' with: [ spec requires: #( 'NewTools-Core' ) ];
-				package: 'NewTools-FontChooser-Tests' with: [ spec requires: #( 'NewTools-FontChooser' ) ];
+				package: 'NewTools-FontChooser' with: [ spec requires: #( 'NewTools-Core' 'Fonts' 'FreeType' 'Settings' ) ];
+				package: 'NewTools-FontChooser-Tests' with: [ spec requires: #( 'NewTools-FontChooser' 'Spec2Tests' ) ];
 				"Debug points"package: 'NewTools-DebugPointsBrowser'
 				with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-DebugPointsBrowser-Tests' with: [ spec requires: #( 'NewTools-DebugPointsBrowser' ) ];
@@ -101,10 +112,9 @@ BaselineOfNewTools >> baseline: spec [
 				with: [ spec requires: #( 'NewTools-DebugPointsBrowser' 'NewTools-Inspector' 'NewTools-Debugger' ) ];
 				package: 'NewTools-ProjectLoader' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ProjectLoader-Microdown';
-				"Sindarin"package: 'NewTools-Sindarin-Commands';
-				package: 'NewTools-Sindarin-Commands-Tests' with: [ spec requires: #( 'NewTools-Sindarin-Commands'
-						   'Sindarin' ) ];
-				package: 'NewTools-Sindarin-Tools' with: [ spec requires: #( 'NewTools-Sindarin-Commands' 'Sindarin' ) ];
+				"Sindarin"package: 'NewTools-Sindarin-Commands' with: [ spec requires: #( 'NewTools-Debugger' ) ];
+				package: 'NewTools-Sindarin-Commands-Tests' with: [ spec requires: #( 'NewTools-Sindarin-Commands' 'NewTools-Debugger-Tests' 'Sindarin' ) ];
+				package: 'NewTools-Sindarin-Tools' with: [ spec requires: #( 'NewTools-Debugger' 'NewTools-Sindarin-Commands' 'Sindarin' ) ];
 				"package: 'NewTools-Sindarin-ProcessInspector' with: [ spec requires: #('NewTools-Sindarin-Commands' 'Sindarin') ];""Debugger Selector"
 				package: 'NewTools-DebuggerSelector';
 				package: 'NewTools-DebuggerSelector-Tests' with: [ spec requires: #( 'NewTools-DebuggerSelector' ) ];
@@ -112,16 +122,16 @@ BaselineOfNewTools >> baseline: spec [
 				package: 'NewTools-CodeCritiques-Tests';
 				"Window Profile"package: 'NewTools-Window-Profiles' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-Window-Profiles-Tests' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Window-Profiles' ) ];
-				"Fuel"package: 'NewTools-Debugger-Fuel';
-				package: 'NewTools-Debugger-Fuel-Tests' with: [ spec requires: #( 'NewTools-Debugger-Fuel' ) ];
+				"Fuel"package: 'NewTools-Debugger-Fuel' with: [ spec requires: #( 'NewTools-Debugger' 'Fuel' ) ];
+				package: 'NewTools-Debugger-Fuel-Tests' with: [ spec requires: #( 'NewTools-Debugger-Fuel' 'NewTools-Debugger-Tests' ) ];
 				"Rewriter Tools"package: 'NewTools-RewriterTools-Backend';
 				package: 'NewTools-RewriterTools' with: [ spec requires: #( 'NewTools-Core' 'NewTools-RewriterTools-Backend' ) ];
 				package: 'NewTools-RewriterTools-Backend-Tests' with: [ spec requires: #( 'NewTools-RewriterTools-Backend' ) ];
 				package: 'NewTools-RewriterTools-Tests' with: [ spec requires: #( 'NewTools-RewriterTools' ) ];
 				"Profiler"package: 'NewTools-ProfilerUI' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ProfilerUI-Tests' with: [ spec requires: #( 'NewTools-ProfilerUI' ) ];
-				"Epicea"package: 'NewTools-Epicea' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' ) ];
-				package: 'NewTools-Epicea-Tests' with: [ spec requires: #( 'NewTools-Epicea' ) ];
+				"Epicea"package: 'NewTools-Epicea' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Morphic' 'NewTools-FileBrowser' 'EpiceaCore' 'Fonts' ) ];
+				package: 'NewTools-Epicea-Tests' with: [ spec requires: #( 'NewTools-Epicea' 'EpiceaTests' 'Compiler' 'Spec2Tests' ) ];
 				"Scopes Editor"package: 'NewTools-Scopes';
 				package: 'NewTools-Scopes-Editor' with: [ spec requires: #( 'NewTools-Core' 'NewTools-Scopes' ) ];
 				package: 'NewTools-Scopes-Tests' with: [
@@ -141,7 +151,7 @@ BaselineOfNewTools >> baseline: spec [
 						spec
 							requires: #( 'NewTools-Core' 'NewTools-Morphic' );
 							postLoadDoIt: #loadThemeImages:package: ];
-				package: 'NewTools-WelcomeBrowser-Tests' with: [ spec requires: #( 'NewTools-WelcomeBrowser' ) ];
+				package: 'NewTools-WelcomeBrowser-Tests' with: [ spec requires: #( 'NewTools-WelcomeBrowser' 'Spec2Tests' ) ];
 				package: 'NewTools-ShortcutsBrowser' with: [ spec requires: #( 'NewTools-Core' ) ];
 				package: 'NewTools-ShortcutsBrowser-Tests' with: [ spec requires: #( 'NewTools-ShortcutsBrowser' ) ];
 				package: 'NewTools-Transcript' with: [
@@ -304,7 +314,7 @@ BaselineOfNewTools >> sindarin: spec [
 			repository: (self class environment
 						 at: #BaselineOfPharo
 						 ifPresent: [ :baseline | baseline scriptableDebuggerRepository ]
-						 ifAbsent: [ 'github://pharo-spec/ScriptableDebugger:Pharo15' ]);
+						 ifAbsent: [ 'github://pharo-spec/ScriptableDebugger:Pharo15/src' ]);
 			loads: 'default' ]
 ]
 
@@ -315,7 +325,7 @@ BaselineOfNewTools >> spec2: spec [
 	repository := self class environment
 		              at: #BaselineOfPharo
 		              ifPresent: [ :baseline | baseline specRepository ]
-		              ifAbsent: [ 'github://pharo-spec/Spec:Pharo15' ].
+		              ifAbsent: [ 'github://pharo-spec/Spec:Pharo15/src' ].
 	spec
 		baseline: 'Spec2' with: [
 				spec
