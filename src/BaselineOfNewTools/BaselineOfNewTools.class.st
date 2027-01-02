@@ -312,22 +312,8 @@ BaselineOfNewTools >> roassal: spec [
 
 { #category : 'external projects' }
 BaselineOfNewTools >> scopes: spec [
-	"The scopes go to Pharo. Load the ones of NewTools only if Pharo does not have them yet"
 
-	self class environment
-		at: #BaselineOfScopes
-		ifPresent: [ spec baseline: 'Scopes' with: [ spec loads: #( 'Core' ) ] ]
-		ifAbsent: [
-				spec
-					package: 'NewTools-Scopes';
-					package: 'NewTools-Scopes-Resources-A-Tests';
-					package: 'NewTools-Scopes-Resources-B-Tests';
-					package: 'NewTools-Scopes-Resources-C-Tests' with: [ spec requires: #( 'NewTools-Scopes-Resources-A-Tests' ) ];
-					package: 'NewTools-Scopes-Manager-Tests' with: [
-							spec requires:
-									#( 'NewTools-Scopes' 'NewTools-Scopes-Resources-A-Tests' 'NewTools-Scopes-Resources-B-Tests'
-									   'NewTools-Scopes-Resources-C-Tests' ) ];
-					group: 'Scopes' with: #( 'NewTools-Scopes' 'NewTools-Scopes-Manager-Tests' ) ]
+	spec baseline: 'Scopes' with: [ spec loads: #( 'Core' ) ]
 ]
 
 { #category : 'external projects' }
