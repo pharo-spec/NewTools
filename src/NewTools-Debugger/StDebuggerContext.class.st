@@ -140,17 +140,24 @@ StDebuggerContext >> printOn: aStream [
 	aStream nextPutAll: context asString 
 ]
 
+{ #category : 'accessing' }
+StDebuggerContext >> receiver [
+
+	^ self context receiver ifNil: [
+		  self context home ifNotNil: [ :home | home receiver ] ]
+]
+
 { #category : 'nodes' }
 StDebuggerContext >> receiverNodes [
 
-	^ self context receiver allInspectorNodes reject: [ :node | 
+	^ self receiver allInspectorNodes reject: [ :node |
 		  node label = 'self' ]
 ]
 
 { #category : 'nodes' }
 StDebuggerContext >> selfNode [
 
-	^ StInspectorSelfNode hostObject: (self context home ifNotNil: [:home | home receiver])
+	^ StInspectorSelfNode hostObject: self receiver
 ]
 
 { #category : 'nodes' }

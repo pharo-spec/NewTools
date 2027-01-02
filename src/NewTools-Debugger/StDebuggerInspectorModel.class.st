@@ -42,6 +42,6 @@ StDebuggerInspectorModel >> inspectedObject [
 { #category : 'accessing' }
 StDebuggerInspectorModel >> labelString [
 
-	^ (self descriptionStringFor: self inspectedObject context receiver) 
+	^ (self descriptionStringFor: self inspectedObject receiver)
 		  truncateWithElipsisTo: 30
 ]

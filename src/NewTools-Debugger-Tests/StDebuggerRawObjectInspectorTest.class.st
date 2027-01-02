@@ -19,3 +19,15 @@ StDebuggerRawObjectInspectorTest >> testSelectedObject [
 	inspector := StDebuggerRawObjectInspector onObject: debuggerContext.
 	self assert: inspector selectedObject identicalTo: context receiver
 ]
+
+{ #category : 'tests' }
+StDebuggerRawObjectInspectorTest >> testSelectedObjectReturnsHomeReceiverForCleanBlock [
+
+	| block blockCtx dCtx insp |
+	block := [ :a | a + 1 ].
+	blockCtx := block asContextWithSender: thisContext.
+	self assert: blockCtx receiver isNil.
+	dCtx := StDebuggerContext new context: blockCtx.
+	insp := StDebuggerRawObjectInspector on: (StDebuggerInspectorModel on: dCtx).
+	self assert: insp selectedObject identicalTo: self
+]

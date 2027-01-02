@@ -57,6 +57,12 @@ StDebuggerContextTest >> contextWithTemps [
 	^ context
 ]
 
+{ #category : 'helpers' }
+StDebuggerContextTest >> helperCleanBlockContext [
+
+	^ [ thisContext copy ] value
+]
+
 { #category : 'running' }
 StDebuggerContextTest >> setUp [
 	super setUp.
@@ -139,6 +145,34 @@ StDebuggerContextTest >> testBuildInspectorNodesForException [
 	self assert: (nodes at: (nodes size - 1)) rawValue identicalTo: exception.
 	self assert: (nodes last) key equals: 'DNU receiver'. 
 	self assert: (nodes last) rawValue identicalTo: object
+]
+
+{ #category : 'tests' }
+StDebuggerContextTest >> testCleanBlockContextShowsHomeReceiverAndInstanceVariables [
+
+	| ctx labels inspectorModel |
+	ctx := self helperCleanBlockContext.
+	self assert: ctx receiver isNil.
+
+	debuggerContext context: ctx.
+	self assert: debuggerContext receiver identicalTo: self.
+	self assert: debuggerContext selfNode rawValue identicalTo: self.
+
+	labels := debuggerContext receiverNodes collect: #label.
+	self assert: (labels includes: 'hostObject').
+
+	inspectorModel := StDebuggerInspectorModel on: debuggerContext.
+	self deny: inspectorModel labelString equals: 'nil'
+]
+
+{ #category : 'tests' }
+StDebuggerContextTest >> testCleanBlockWithoutHomeFallsBackToContextReceiver [
+
+	debuggerContext context: [ ] asContext.
+
+	self assert: debuggerContext receiver isNil.
+	self assert: debuggerContext selfNode rawValue isNil.
+	self assert: debuggerContext receiverNodes isEmpty
 ]
 
 { #category : 'tests' }
@@ -272,4 +306,18 @@ StDebuggerContextTest >> testThisContextNode [
 	node := debuggerContext thisContextNode.	
 	self assert: node key equals: 'thisContext'.
 	self assert: node rawValue identicalTo: ctx
+]
+
+{ #category : 'tests' }
+StDebuggerContextTest >> testReceiverPrefersContextReceiverWhenOuterContextIsNil [
+
+	| block ctx dContext |
+	block := [ 42 ].
+	ctx := Context
+		sender: nil
+		receiver: 1 @ 2
+		method: block compiledBlock
+		arguments: #().
+	dContext := StDebuggerContext new context: ctx.
+	self assert: dContext receiver equals: 1 @ 2
 ]

@@ -1288,7 +1288,8 @@ StDebugger >> stackSelectionMethodSelectorContext [
 
 { #category : 'commands - support' }
 StDebugger >> stackSelectionReceiver [
-	^self selectedContext receiver
+
+	^ (StDebuggerContext new context: self selectedContext) receiver
 ]
 
 { #category : 'commands - support' }
